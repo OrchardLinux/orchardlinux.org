@@ -45,7 +45,7 @@ code, .mono { font-family: var(--mono); }
 .muted { color: var(--muted); }
 
 /* Buttons: square, Tokyo Night */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 26px; font-weight: 600; font-size: 17px; border: 1px solid transparent; cursor: pointer; font-family: var(--sans); }
+.btn { background: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 26px; font-weight: 600; font-size: 17px; border: 1px solid transparent; cursor: pointer; font-family: var(--sans); }
 .btn.primary { background: var(--blue); color: #16161e; }
 .btn.primary:hover { background: #8fb1fa; }
 .btn.secondary { border-color: var(--border); color: var(--bright); background: rgba(26, 27, 38, 0.7); }

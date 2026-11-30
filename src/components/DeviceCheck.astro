@@ -8,6 +8,8 @@ const { title = 'Does my device work?', tone = 'dark', id = 'devices' } = Astro.
 const { devices } = await catalog();
 // Every board orchard's device table lists: all install requirements met (storage writes may still be untested).
 const shown = devices.filter((d) => d.installState !== 'missing').sort(byChip);
+// The list starts collapsed to its first rows; a search or the expander shows the rest.
+const FIRST = 16;
 const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d) => d.family === f).length] as const).filter(([, n]) => n);
 ---
 <section class:list={['section', 'check', { dark: tone === 'dark' }]} id={id} data-check>
@@ -35,9 +37,9 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
       </ul>
     </div>
     <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, untested</li><li><i class="off"></i>Not yet</li></ul>
-    <ul class="rows" style={`--half: ${Math.ceil(shown.length / 2)}`}>
-      {shown.map((d) => (
-        <li data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family}>
+    <ul class="rows" style={`--half: ${Math.ceil(Math.min(FIRST, shown.length) / 2)}`}>
+      {shown.map((d, i) => (
+        <li hidden={i >= FIRST} data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family}>
           <a href={`/devices/${d.slug}`}>
             <span class="glyph"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /></span>
             <span class="name"><strong>{d.model}</strong>{d.variant && <em>{d.variant}</em>}<small>{d.chip.name}</small></span>
@@ -47,7 +49,7 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
       ))}
     </ul>
     <p class="empty" hidden data-empty>No match. See <a class="link" href="/devices">every device Orchard knows</a>.</p>
-    <div class="more"><span></span><a class="btn ghost" href="/devices">All devices <Icon name="arrow-right" size={15} /></a><span></span></div>
+    <div class="more"><span></span>{shown.length > FIRST && <button type="button" class="btn ghost" data-expand aria-expanded="false"><span class="swap"><span class="idle">Show {shown.length - FIRST} more models</span><span class="done">Show fewer</span></span><Icon name="chevron-down" size={15} class="chev" /></button>}<a class="btn ghost" href="/devices">All devices <Icon name="arrow-right" size={15} /></a><span></span></div>
   </div>
 </section>
 
@@ -82,7 +84,14 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
   .name small { font-family: var(--mono); color: var(--comment); font-size: 12px; margin-left: auto; padding-right: 12px; }
   .empty { color: var(--muted); padding: 24px 0; }
   .more { display: flex; align-items: center; gap: 16px; margin-top: 32px; }
-  .more span { flex: 1; height: 1px; background: var(--border); }
+  .more > span { flex: 1; height: 1px; background: var(--border); }
+  .more .swap { display: inline-grid; }
+  .more .swap > * { grid-area: 1 / 1; }
+  .more .done { visibility: hidden; }
+  [aria-expanded='true'] .idle { visibility: hidden; }
+  [aria-expanded='true'] .done { visibility: visible; }
+  .more :global(.chev) { transition: transform .15s; }
+  [aria-expanded='true'] :global(.chev) { transform: rotate(180deg); }
   @media (max-width: 1100px) { .rows { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; } }
   @media (max-width: 900px) {
     .check-head { flex-direction: column; gap: 20px; margin-bottom: 20px; }
@@ -102,17 +111,29 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
     const search = section.querySelector<HTMLInputElement>('[data-search]')!;
     const rows = [...section.querySelectorAll<HTMLElement>('.rows li')];
     const empty = section.querySelector<HTMLElement>('[data-empty]')!;
+    const list = section.querySelector<HTMLElement>('.rows')!;
+    const expand = section.querySelector<HTMLButtonElement>('[data-expand]');
+    const FIRST = 16;
     let family = '';
+    let open = false;
     const update = () => {
-      let visible = 0;
-      for (const row of rows) {
-        const show = (!family || row.dataset.fam === family)
-          && matches(row, search.value);
-        row.hidden = !show;
-        visible += show ? 1 : 0;
-      }
+      // A search shows every match; otherwise the list stays at its first rows until expanded.
+      const searching = search.value.trim() !== '';
+      const matching = rows.filter((row) => (!family || row.dataset.fam === family) && matches(row, search.value));
+      const limit = searching || open ? Infinity : FIRST;
+      rows.forEach((row) => (row.hidden = true));
+      matching.slice(0, limit).forEach((row) => (row.hidden = false));
+      const visible = Math.min(matching.length, limit);
+      list.style.setProperty('--half', String(Math.ceil(visible / 2)));
       empty.hidden = visible > 0;
+      if (expand) {
+        const more = matching.length - FIRST;
+        expand.hidden = searching || more <= 0;
+        expand.querySelector('.idle')!.textContent = `Show ${more} more models`;
+        expand.setAttribute('aria-expanded', String(open));
+      }
     };
+    expand?.addEventListener('click', () => { open = !open; update(); });
     search.addEventListener('input', update);
     for (const button of section.querySelectorAll<HTMLButtonElement>('[data-family]')) {
       button.addEventListener('click', () => {
