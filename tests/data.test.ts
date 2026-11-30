@@ -50,3 +50,11 @@ test('news takes the first sentence of each point, wrapped lines joined', () => 
   const body = 'Built on orchard 0.3.16.\n\n### Desktop\n\n- Rebooting shows its notice before the\n  desktop goes. More detail here.\n- About shows the `version`.\n- A third.\n';
   assert.deepEqual(highlights(body), ['Rebooting shows its notice before the desktop goes.', 'About shows the version.']);
 });
+
+test('devices sort by family, then model with numbers in order, then variant', async () => {
+  const { byName } = await import('../src/lib/catalog.ts');
+  const d = (family: string, model: string, variant = '') => ({ family, model, variant, profile: model + variant }) as any;
+  const sorted = [d('iPhone', 'iPhone X'), d('iPad', 'iPad mini 2', 'Wi-Fi'), d('iPad', 'iPad 10'), d('iPad', 'iPad 7'), d('iPad', 'iPad mini 2', 'Cellular'), d('iPod touch', 'iPod touch 6'), d('iPad', 'iPad Air')]
+    .sort(byName).map((x) => `${x.model} ${x.variant}`.trim());
+  assert.deepEqual(sorted, ['iPad 7', 'iPad 10', 'iPad Air', 'iPad mini 2 Cellular', 'iPad mini 2 Wi-Fi', 'iPhone X', 'iPod touch 6']);
+});

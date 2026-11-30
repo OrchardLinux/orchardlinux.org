@@ -175,10 +175,13 @@ const chipNumber = (chip: Chip) => {
   return m ? Number(m[1]) * 10 + (m[2] ? 1 : 0) : 0;
 };
 
-// Newest chips first, then the most complete boards: what someone holding a device looks for.
-export function byRelevance(a: Device, b: Device): number {
-  const score = (d: Device) => (d.installs ? 1000 : 0) + Object.values(d.glance).filter((s) => s === 'working').length * 10;
-  return score(b) - score(a) || chipNumber(b.chip) - chipNumber(a.chip) || a.name.localeCompare(b.name);
+// The order people look a model up in: family, then the model name with its numbers in order
+// (iPad 5, iPad 6, iPad 7, iPad Air, iPad Air 2, iPad mini 1 …), then the variant.
+const FAMILY_ORDER = ['iPad', 'iPhone', 'iPod touch'];
+const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+export function byName(a: Device, b: Device): number {
+  return FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family)
+    || collator.compare(a.model, b.model) || collator.compare(a.variant, b.variant) || collator.compare(a.profile, b.profile);
 }
 
 let cached: Promise<Catalog> | undefined;
