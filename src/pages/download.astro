@@ -38,7 +38,7 @@ const tabs = [
         ))}
       </div>
 
-      <div class="panel" role="tabpanel" id="omarchy-a" data-panel="omarchy-a">
+      <div class="panel" role="tabpanel" data-panel="omarchy-a">
         <h2>Install Omarchy A</h2>
         <Cmd command={OMARCHY} label="Get the Omarchy A installer and open it" />
         <ol class="steps">
@@ -49,7 +49,7 @@ const tabs = [
         <p class="alt">No screen, or scripting it? Add <code>-s -- --cli</code> to install from the terminal.</p>
       </div>
 
-      <div class="panel" role="tabpanel" id="minimal-linux" data-panel="minimal-linux" hidden>
+      <div class="panel" role="tabpanel" data-panel="minimal-linux" hidden>
         <h2>Install Minimal Linux</h2>
         <Cmd command={MINIMAL} label="Get the Minimal Linux installer and open it" />
         <ol class="steps">
@@ -60,7 +60,7 @@ const tabs = [
         <p class="alt">No screen, or scripting it? Add <code>-s -- --cli</code> to install from the terminal.</p>
       </div>
 
-      <div class="panel" role="tabpanel" id="orchard" data-panel="orchard" hidden>
+      <div class="panel" role="tabpanel" data-panel="orchard" hidden>
         <h2>Install the orchard command</h2>
         <Cmd command={CLI} label="Install the orchard command" />
         <ol class="steps">
@@ -71,7 +71,7 @@ const tabs = [
         <p class="alt"><a class="link" href="https://github.com/OrchardLinux/tools/blob/main/docs/README.md">Every command <Icon name="arrow-right" size={15} /></a></p>
       </div>
 
-      <div class="panel" role="tabpanel" id="resize-apfs" data-panel="resize-apfs" hidden>
+      <div class="panel" role="tabpanel" data-panel="resize-apfs" hidden>
         <h2>Make room with Resize APFS</h2>
         <Cmd command={CLI} label="Install the orchard command" />
         <Cmd command="orchard resize" label="Start Resize APFS on the device in DFU mode" />
