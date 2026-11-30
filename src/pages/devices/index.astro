@@ -1,10 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, byName, GLANCE } from '../../lib/catalog';
+import { catalog, byRelease, GLANCE } from '../../lib/catalog';
 
 const { devices, chips } = await catalog();
-const all = [...devices].sort(byName);
+const all = [...devices].sort(byRelease);
 const inBuild = devices.filter((d) => d.inBuild).length;
 const installs = devices.filter((d) => d.installs).length;
 const chipNames = [...new Set(chips.map((c) => c.name.replace(/X$/, '')))]
@@ -41,13 +41,14 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
       </div>
       <div class="table" role="table">
         <div class="thead" role="row">
-          <span class="c-dev">Device</span><span class="c-chip">Chip</span>
+          <span class="c-dev">Device</span><span class="c-year">Year</span><span class="c-chip">Chip</span>
           <span class="c-feat">{columns.map((c) => <span><Icon name={c.icon} size={15} /><em>{c.label}</em></span>)}</span>
           <span class="c-by">Tested by</span>
         </div>
         {all.map((d) => (
           <div class="tr" role="row" data-name={`${d.model} ${d.variant} ${d.name} ${d.products.join(' ')} ${d.profile}`.toLowerCase()} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
             <span class="c-dev"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
+            <span class="c-year">{d.released?.slice(0, 4)}</span>
             <span class="c-chip">{d.chip.name}</span>
             <span class="c-feat feat">
               <span class={d.installs ? 'on' : 'off'} title="Installs"><Icon name="download" size={17} /></span>
@@ -89,13 +90,15 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .tr[hidden] { display: none; }
   /* One header style for every column. */
   .thead, .thead * { font: 600 13px var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--comment) !important; font-style: normal !important; }
-  .c-dev { width: 330px; display: flex; align-items: center; gap: 12px; }
+  .c-year { width: 70px; flex-shrink: 0; color: var(--muted); font-size: 14.5px; }
+  .c-dev { width: 270px; display: flex; align-items: center; gap: 12px; }
   .c-dev :global(.icon) { color: var(--muted); width: 20px; }
   .c-dev strong { color: var(--bright); font-size: 16.5px; }
   .c-dev small { color: var(--comment); font-size: 14.5px; }
   .c-chip { width: 110px; font: 13.5px var(--mono); color: var(--fg); }
   .c-feat { flex: 1; display: flex; gap: 0; }
   .c-dev, .c-chip, .c-by { flex-shrink: 0; }
+  .c-chip { width: 90px; }
   .c-feat > span { width: 54px; display: flex; justify-content: center; }
   .thead .c-feat :global(.icon) { display: none; }
   .c-by { width: 210px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14.5px; }
@@ -115,6 +118,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
     .tr { flex-wrap: wrap; padding: 14px 16px; row-gap: 10px; }
     .c-dev { width: auto; flex: 1; }
     .c-chip { width: auto; font-size: 12.5px; }
+    .c-year { width: auto; font-size: 12.5px; margin-right: 8px; }
     .c-feat { order: 3; flex-basis: 100%; justify-content: space-between; padding-left: 32px; }
     .c-feat > span { width: auto; }
     .c-by { width: auto; margin-left: 10px; font-size: 0; }

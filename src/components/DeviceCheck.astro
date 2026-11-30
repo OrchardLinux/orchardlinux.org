@@ -1,11 +1,11 @@
 ---
 // "Does my device work?": every board that installs, from the catalog. Same component on / and /omarchy-a.
 import Icon from './Icon.astro';
-import { catalog, byName, GLANCE } from '../lib/catalog';
+import { catalog, byRelease, GLANCE } from '../lib/catalog';
 interface Props { title?: string; tone?: 'dark' | 'light'; id?: string }
 const { title = 'Does my device work?', tone = 'dark', id = 'devices' } = Astro.props;
 const { devices } = await catalog();
-const shown = devices.filter((d) => d.installs).sort(byName);
+const shown = devices.filter((d) => d.installs).sort(byRelease);
 const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d) => d.family === f).length] as const).filter(([, n]) => n);
 ---
 <section class:list={['section', 'check', { dark: tone === 'dark' }]} id={id} data-check>
@@ -37,7 +37,7 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
         <li data-name={`${d.model} ${d.variant} ${d.products.join(' ')}`.toLowerCase()} data-fam={d.family}>
           <a href={`/devices/${d.slug}`}>
             <span class="glyph"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /></span>
-            <span class="name"><strong>{d.model}</strong>{d.variant && <em>{d.variant}</em>}<small>{d.chip.name}</small></span>
+            <span class="name"><strong>{d.model}</strong>{d.variant && <em>{d.variant}</em>}<small>{d.released?.slice(0, 4)}{d.released && ' · '}{d.chip.name}</small></span>
             <span class="feat">{GLANCE.map((g) => <span class={d.glance[g.key] === 'working' ? 'on' : 'off'} title={g.label}><Icon name={g.icon} size={17} /></span>)}</span>
           </a>
         </li>

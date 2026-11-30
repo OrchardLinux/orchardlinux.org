@@ -51,10 +51,10 @@ test('news takes the first sentence of each point, wrapped lines joined', () => 
   assert.deepEqual(highlights(body), ['Rebooting shows its notice before the desktop goes.', 'About shows the version.']);
 });
 
-test('devices sort by family, then model with numbers in order, then variant', async () => {
-  const { byName } = await import('../src/lib/catalog.ts');
-  const d = (family: string, model: string, variant = '') => ({ family, model, variant, profile: model + variant }) as any;
-  const sorted = [d('iPhone', 'iPhone X'), d('iPad', 'iPad mini 2', 'Wi-Fi'), d('iPad', 'iPad 10'), d('iPad', 'iPad 7'), d('iPad', 'iPad mini 2', 'Cellular'), d('iPod touch', 'iPod touch 6'), d('iPad', 'iPad Air')]
-    .sort(byName).map((x) => `${x.model} ${x.variant}`.trim());
-  assert.deepEqual(sorted, ['iPad 7', 'iPad 10', 'iPad Air', 'iPad mini 2 Cellular', 'iPad mini 2 Wi-Fi', 'iPhone X', 'iPod touch 6']);
+test('devices sort chronologically, by launch date', async () => {
+  const { byRelease } = await import('../src/lib/catalog.ts');
+  const d = (model: string, released?: string) => ({ family: 'iPad', model, variant: '', profile: model, released }) as any;
+  const sorted = [d('iPad 7', '2019-09-25'), d('iPad mini 1', '2012-11-02'), d('Unknown'), d('iPad 6', '2018-03-28'), d('iPad Air', '2013-11-01')]
+    .sort(byRelease).map((x) => x.model);
+  assert.deepEqual(sorted, ['iPad mini 1', 'iPad Air', 'iPad 6', 'iPad 7', 'Unknown']);
 });
