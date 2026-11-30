@@ -107,3 +107,30 @@ code, .mono { font-family: var(--mono); }
   .footer { flex-direction: column-reverse; padding: 32px 20px 40px; gap: 18px; }
   .footer nav { flex-wrap: wrap; gap: 18px; }
 }
+
+/* Interaction states for everything clickable: hover, pressed and keyboard focus.
+   `body` raises specificity above the pages' scoped styles. */
+body a, body button { transition: color .12s, background-color .12s, border-color .12s, opacity .12s; -webkit-tap-highlight-color: transparent; }
+body :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+body .btn:active, body .copy-btn:active, body .seg button:active, body .filter button:active { transform: translateY(1px); }
+body .btn.primary:active { background: #6b93e6; }
+body .btn.secondary:hover { background: var(--surface); border-color: #3b4261; }
+body .btn.ghost:hover { border-color: rgba(192, 202, 245, 0.5); background: rgba(192, 202, 245, 0.06); }
+body .copy-btn:hover { color: var(--bright); border-color: #3b4261; background: var(--surface); }
+body .menu-btn:hover { color: var(--blue); }
+body .nav-links .gh:hover { color: var(--bright); }
+body .brand:hover { color: #fff; }
+/* Segmented controls and filters: the unselected options light up under the pointer. */
+body .seg button:not(.on):hover, body .filter button:not(.on):hover { color: var(--fg); background: rgba(41, 46, 66, 0.7); }
+body .filter button:not(.on):hover { border-color: var(--border); }
+/* Rows that open a page: the whole row answers. */
+body .rows a:hover, body .tr:hover { background: rgba(31, 35, 53, 0.65); }
+body .rows a, body .tr { margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
+body .tr { margin: 0; padding-left: 24px; padding-right: 24px; }
+body .list a:hover .icon:last-child { color: var(--blue); }
+body .list a:hover { background: linear-gradient(90deg, rgba(31, 35, 53, 0.65), rgba(31, 35, 53, 0.65)); }
+body .tabs a:not([aria-selected='true']):hover { background: #1b1c27; color: var(--muted); }
+body .tabs a:not([aria-selected='true']):hover strong { color: var(--bright); }
+body .search:focus-within { border-color: #3b4261; }
+body .search:focus-within input { outline: none; }
+body .search input:focus-visible { outline: none; }

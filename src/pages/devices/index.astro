@@ -81,19 +81,18 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .thead, .tr { display: flex; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); }
   .tr:last-child { border-bottom: 0; }
   .tr[hidden] { display: none; }
-  .thead { font: 12px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); }
+  /* One header style for every column. */
+  .thead, .thead * { font: 600 13px var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--comment) !important; font-style: normal !important; }
   .c-dev { width: 330px; display: flex; align-items: center; gap: 12px; }
   .c-dev :global(.icon) { color: var(--muted); width: 20px; }
   .c-dev strong { color: var(--bright); font-size: 16.5px; }
   .c-dev small { color: var(--comment); font-size: 14.5px; }
   .c-chip { width: 110px; font: 13.5px var(--mono); color: var(--fg); }
-  .thead .c-chip { font-size: 12px; color: var(--comment); }
-  .c-feat { flex: 1; display: flex; }
+  .c-feat { flex: 1; display: flex; gap: 0; }
+  .c-dev, .c-chip, .c-by { flex-shrink: 0; }
   .c-feat > span { width: 54px; display: flex; justify-content: center; }
   .thead .c-feat :global(.icon) { display: none; }
-  .thead .c-feat em { font: 12px var(--sans); letter-spacing: 0; text-transform: none; font-style: normal; }
   .c-by { width: 210px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14.5px; }
-  .thead .c-by { font-size: 12px; color: var(--comment); }
   .tr:hover strong { color: var(--blue); }
   .none { color: var(--muted); padding: 24px 0; }
   @media (max-width: 900px) {
