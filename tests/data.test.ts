@@ -74,3 +74,15 @@ test('should work sorts together with works, in chip order', async () => {
     .sort(bySupportThenChip).map((x) => x.shortName);
   assert.deepEqual(sorted, ['iPad Air', 'iPad 5 Cellular', 'iPad 6', 'iPad 2']);
 });
+
+test('each product gets the drawing of its button layout', async () => {
+  const { frameOf } = await import('../src/lib/catalog.ts');
+  assert.equal(frameOf(['iPhone11,8']), 'iphone-no-home');   // iPhone XR
+  assert.equal(frameOf(['iPhone10,3']), 'iphone-no-home');   // iPhone X
+  assert.equal(frameOf(['iPhone10,2']), 'iphone-home');      // iPhone 8 Plus
+  assert.equal(frameOf(['iPhone12,8']), 'iphone-home');      // iPhone SE 2020
+  assert.equal(frameOf(['iPod7,1']), 'iphone-home');
+  assert.equal(frameOf(['iPad7,5']), 'ipad-home');           // iPad 6
+  assert.equal(frameOf(['iPad11,6']), 'ipad-home');          // iPad 8
+  assert.equal(frameOf(['iPad8,1']), 'ipad-no-home');        // iPad Pro 11-inch
+});

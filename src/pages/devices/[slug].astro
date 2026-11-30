@@ -1,10 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import { catalog, GROUPS, chipLabel, tip, type Device } from '../../lib/catalog';
-import ipad from '../../assets/frames/ipad-ink-portrait.png';
-import iphone from '../../assets/frames/iphone-jade-portrait.png';
+import DeviceFrame from '../../components/DeviceFrame.astro';
 
 export async function getStaticPaths() {
   const { devices, labels } = await catalog();
@@ -24,7 +22,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
 <Layout title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={`What works on the ${d.name} with Orchard.`} current="devices">
   <section class="top">
     <div class="wrap dev-head">
-      <div class="shot"><Image format="png" src={d.family === 'iPad' ? ipad : iphone} alt={d.name} widths={[200, 400, 600]} sizes="(max-width: 900px) 120px, 300px" loading="eager" /></div>
+      <div class="shot"><DeviceFrame device={d} /></div>
       <div class="info">
         <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
         <h1><span>{d.model}</span>{d.variant && <small>{d.variant}</small>}</h1>
@@ -35,7 +33,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
         </dl>
         <div class="act">
           {d.installs
-            ? <a class="btn primary" href="/download#omarchy-a"><Icon name="download" size={17} />Install Omarchy A</a>
+            ? <a class="btn primary" href="/download"><Icon name="download" size={17} />Install a system</a>
             : <a class="btn ghost" href="https://github.com/OrchardLinux/orchard">Bring it up in Orchard <Icon name="arrow-right" size={15} /></a>}
           {d.testedBy.length > 0 && <div class="by"><span>Tested by</span><p>{d.testedBy.map((h, i) => <>{i > 0 && ' · '}<a class="person" href={`https://github.com/${h}`}>{h}</a></>)}</p></div>}
         </div>

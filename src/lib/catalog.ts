@@ -208,4 +208,20 @@ export function catalog(): Promise<Catalog> {
   return cached;
 }
 
+// Which of the installer's four device drawings a product is, by its button layout. The rule of
+// OrchardLinux/tools runtime layout(), with every model without a Home button: the iPhone X and
+// iPhone 11 and later except the SE models, the 2018 and later iPad Pros (iPad8,x) and iPad13,x on.
+export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home';
+export function frameOf(products: string[]): Frame {
+  const product = products[0] ?? '';
+  const [, family, generation] = product.match(/^(iPhone|iPad|iPod)(\d+),/) ?? [];
+  const g = Number(generation);
+  if (family === 'iPhone') {
+    const homeless = ['iPhone10,3', 'iPhone10,6'].includes(product) || (g >= 11 && !['iPhone12,8', 'iPhone14,6'].includes(product));
+    return homeless ? 'iphone-no-home' : 'iphone-home';
+  }
+  if (family === 'iPod') return 'iphone-home';
+  return g === 8 || g >= 13 ? 'ipad-no-home' : 'ipad-home';
+}
+
 export const chipLabel = (chip: Chip) => (chip.foundry ? `${chip.name}, ${chip.foundry}` : chip.name);
