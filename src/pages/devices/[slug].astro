@@ -27,7 +27,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
       <div class="shot"><Image format="png" src={d.family === 'iPad' ? ipad : iphone} alt={d.name} widths={[200, 400, 600]} sizes="(max-width: 900px) 120px, 300px" loading="eager" /></div>
       <div class="info">
         <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
-        <h1><span>{d.model}</span>{(d.variant || d.released) && <small>{[d.variant, d.released?.slice(0, 4)].filter(Boolean).join(' · ')}</small>}</h1>
+        <h1><span>{d.model}</span>{d.variant && <small>{d.variant}</small>}</h1>
         <dl class="ids">
           <div><dt>Chip</dt><dd>{chipLabel(d.chip)} · {d.chip.soc.toUpperCase()}</dd></div>
           <div><dt>Board</dt><dd>{d.profile.toUpperCase().replace(/^([A-Z]+\d+)([A-Z]*)$/, (_, a, b) => a + b.toLowerCase())}</dd></div>

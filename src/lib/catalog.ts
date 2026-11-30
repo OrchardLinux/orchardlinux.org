@@ -46,6 +46,7 @@ export interface Device {
   profile: string;          // the board: j71b
   slug: string;             // its page: ipad-6-wi-fi
   name: string;             // iPad 6 (Wi-Fi)
+  shortName: string;        // the name orchard's table sorts by: short_name, else name
   model: string;            // iPad 6
   variant: string;          // Wi-Fi
   family: 'iPad' | 'iPhone' | 'iPod touch';
@@ -57,7 +58,6 @@ export interface Device {
   glance: Record<string, State>;
   testedBy: string[];
   routes: string[];         // boot routes its chip takes, in orchard's order
-  released?: string;        // launch date: the first iOS Apple published for it (YYYY-MM-DD)
 }
 
 export interface Catalog {
@@ -152,7 +152,7 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
     devices.push({
       profile,
       slug: slugify(`${model} ${variant}`) || profile,
-      name: fullName, model, variant,
+      name: fullName, shortName: short, model, variant,
       family: familyOf(d.device.apple_products ?? []),
       products: d.device.apple_products ?? [],
       chip,
@@ -171,54 +171,23 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
   return { devices, labels, chips, commit };
 }
 
-// Chronological: by launch date, oldest first; family and model name only break ties.
-const FAMILY_ORDER = ['iPad', 'iPhone', 'iPod touch'];
-const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
-export function byRelease(a: Device, b: Device): number {
-  return (a.released ?? '9999').localeCompare(b.released ?? '9999')
-    || FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family)
-    || collator.compare(a.model, b.model) || collator.compare(a.variant, b.variant) || collator.compare(a.profile, b.profile);
-}
-
-// A device's launch date is the release date of the first iOS Apple published for its product
-// identifiers, as api.ipsw.me lists them (orchard's catalog generator reads the same service).
-// The iPad 6 (iPad7,5): iOS 11.3 on 2018-03-28; Apple launched it on 2018-03-27. The iPad 2: iOS 4.3
-// uploaded 2011-03-03, launched 2011-03-11.
-async function firstRelease(product: string): Promise<string | undefined> {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await fetch(`https://api.ipsw.me/v4/device/${encodeURIComponent(product)}?type=ipsw`,
-        { headers: { 'User-Agent': 'orchardlinux.org site build' }, signal: AbortSignal.timeout(15000) });
-      if (response.status === 404) return undefined;
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      // Older firmware has no release date there, only Apple's upload date of the file: take that then.
-      const dates = ((await response.json()).firmwares ?? []).map((f: any) => f.releasedate ?? f.uploaddate).filter(Boolean).sort();
-      return dates[0]?.slice(0, 10);
-    } catch (error) {
-      if (attempt === 2) throw new Error(`api.ipsw.me ${product}: ${error}`);
-      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
-    }
-  }
-}
-
-async function addReleases(devices: Device[]): Promise<void> {
-  const products = [...new Set(devices.flatMap((d) => d.products))];
-  const dates = new Map<string, string | undefined>();
-  for (let i = 0; i < products.length; i += 8) {
-    await Promise.all(products.slice(i, i + 8).map(async (p) => dates.set(p, await firstRelease(p))));
-  }
-  for (const device of devices) {
-    device.released = device.products.map((p) => dates.get(p)).filter(Boolean).sort()[0];
-  }
+// The order of orchard's device table (tools/catalog/generate, render_glance): by chip
+// generation and its suffix (A8, A8X, A9 …), then by the device's name.
+const chipOrder = (chip: Chip): [number, string] => {
+  const m = chip.name.match(/A(\d+)(.*)/);
+  return m ? [Number(m[1]), m[2]] : [0, ''];
+};
+export function byChip(a: Device, b: Device): number {
+  const [an, as] = chipOrder(a.chip), [bn, bs] = chipOrder(b.chip);
+  return an - bn || (as < bs ? -1 : as > bs ? 1 : 0) || (a.shortName < b.shortName ? -1 : a.shortName > b.shortName ? 1 : 0)
+    || a.chip.name.localeCompare(b.chip.name) || (a.chip.foundry ?? '').localeCompare(b.chip.foundry ?? '');
 }
 
 let cached: Promise<Catalog> | undefined;
 export function catalog(): Promise<Catalog> {
   cached ??= (async () => {
     const source = process.env.ORCHARD_DATA ? local(process.env.ORCHARD_DATA) : await download();
-    const result = build(source.files, (source as any).commit);
-    await addReleases(result.devices);
-    return result;
+    return build(source.files, (source as any).commit);
   })();
   return cached;
 }
