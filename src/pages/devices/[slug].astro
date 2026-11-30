@@ -25,17 +25,18 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
       <div class="shot"><DeviceFrame device={d} /></div>
       <div class="info">
         <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
-        <h1><span>{d.model}</span>{d.variant && <small>{d.variant}</small>}</h1>
-        <dl class="ids">
-          <div><dt>Chip</dt><dd>{chipLabel(d.chip)} · {d.chip.soc.toUpperCase()}</dd></div>
+        <h1>{d.model}</h1>
+        {d.variant && <p class="variant">{d.variant}</p>}
+        <dl class="specs">
+          <div><dt>Chip</dt><dd>{chipLabel(d.chip)} <span>{d.chip.soc.toUpperCase()}</span></dd></div>
           <div><dt>Board</dt><dd>{d.profile.toUpperCase().replace(/^([A-Z]+\d+)([A-Z]*)$/, (_, a, b) => a + b.toLowerCase())}</dd></div>
           <div><dt>Model</dt><dd>{d.products.join(', ')}</dd></div>
+          {d.testedBy.length > 0 && <div><dt>Tested by</dt><dd>{d.testedBy.map((h, i) => <>{i > 0 && ', '}<a class="person" href={`https://github.com/${h}`}>{h}</a></>)}</dd></div>}
         </dl>
         <div class="act">
           {d.installs
             ? <a class="btn primary" href="/download"><Icon name="download" size={17} />Install a system</a>
             : <a class="btn ghost" href="https://github.com/OrchardLinux/orchard">Bring it up in Orchard <Icon name="arrow-right" size={15} /></a>}
-          {d.testedBy.length > 0 && <div class="by"><span>Tested by</span><p>{d.testedBy.map((h, i) => <>{i > 0 && ' · '}<a class="person" href={`https://github.com/${h}`}>{h}</a></>)}</p></div>}
         </div>
       </div>
     </div>
@@ -72,16 +73,17 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
   .crumbs { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin-bottom: 22px; }
   .crumbs a:hover { color: var(--bright); }
   .crumbs span { color: var(--fg); }
-  h1 { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  h1 span { color: var(--bright); font-size: 64px; font-weight: 600; letter-spacing: -1.6px; line-height: 1; }
-  h1 small { color: var(--muted); font-size: 22px; font-weight: 400; }
-  .ids { display: flex; gap: 20px; margin-top: 18px; flex-wrap: wrap; font-family: var(--mono); }
-  .ids div { display: flex; gap: 8px; align-items: center; }
-  .ids dt { font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); }
-  .ids dd { margin: 0; font-size: 13.5px; color: var(--fg); }
-  .act { display: flex; align-items: center; gap: 28px; margin-top: 34px; flex-wrap: wrap; }
-  .by span { font: 11.5px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); }
-  .by p { color: var(--fg); font-size: 15px; }
+  h1 { color: var(--bright); font-size: 64px; font-weight: 600; letter-spacing: -1.6px; line-height: 1; }
+  .variant { color: var(--muted); font-size: 22px; margin-top: 10px; }
+  .info { flex: 1; min-width: 0; }
+  .specs { margin-top: 32px; width: 100%; max-width: 460px; border-top: 1px solid var(--border); }
+  .specs div { display: flex; gap: 24px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15.5px; }
+  .specs dt { width: 92px; flex: none; color: var(--comment); }
+  .specs dd { margin: 0; color: var(--fg); }
+  .specs dd span { color: var(--comment); margin-left: 6px; }
+  .act { margin-top: 32px; }
+  .act .btn { padding: 13px 22px; font-size: 16px; }
+  .person { color: var(--fg); }
   .person:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .parts { background: var(--bg-dark); padding: 80px 0 90px; }
   .parts-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; gap: 20px; flex-wrap: wrap; }
@@ -108,10 +110,10 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
     .dev-head { flex-direction: column; align-items: stretch; gap: 0; }
     .shot { width: 120px; float: left; margin-right: 20px; }
     .crumbs { order: -1; }
-    h1 span { font-size: 38px; }
-    h1 small { font-size: 16px; }
-    .ids { flex-direction: column; gap: 4px; }
-    .act { flex-direction: column; align-items: stretch; gap: 14px; clear: both; padding-top: 24px; margin-top: 0; }
+    h1 { font-size: 38px; }
+    .variant { font-size: 16px; margin-top: 6px; }
+    .specs { clear: both; margin-top: 24px; max-width: none; }
+    .act { margin-top: 24px; }
     .act .btn { width: 100%; }
     .parts { padding: 48px 0 56px; }
     .parts-head h2 { font-size: 28px; }
