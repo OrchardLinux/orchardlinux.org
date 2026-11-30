@@ -17,7 +17,7 @@ const SHORT: Record<string, string> = { screen_off: 'Screen off', touch: 'Touch'
 const label = (key: string) => SHORT[key] ?? labels[key] ?? key;
 const groups = GROUPS.map(([title, keys]) => [title, keys.filter((k) => d.features[k] && d.features[k] !== 'none')] as const).filter(([, keys]) => keys.length);
 const ROUTE: Record<string, string> = { ibss: 'gaster + iBSS' };
-const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described';
+const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.inBuild ? 'in the build' : 'described';
 ---
 <Layout title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={`What works on the ${d.name} with Orchard.`} current="devices">
   <section class="top">
@@ -33,10 +33,12 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
           <div><dt>Model</dt><dd>{d.products.join(', ')}</dd></div>
           {d.testedBy.length > 0 && <div><dt>Tested by</dt><dd>{d.testedBy.map((h, i) => <>{i > 0 && ', '}<a class="person" href={`https://github.com/${h}`}>{h}</a></>)}</dd></div>}
         </dl>
+        {d.installState === 'untested' && <p class="untested"><span></span>Should work, untested: everything it needs to install is in place, and nobody has tried it on this model yet.</p>}
         <div class="act">
-          {d.installs
+          {d.installState !== 'missing'
             ? <a class="btn primary" href="/download"><Icon name="download" size={17} />Install a system</a>
             : <a class="btn ghost" href="https://github.com/OrchardLinux/orchard">Bring it up in Orchard <Icon name="arrow-right" size={15} /></a>}
+          {d.installState === 'untested' && <a class="btn ghost" href={`https://github.com/OrchardLinux/orchard/issues/new?title=${encodeURIComponent(`${d.name}: test report`)}`}>Report how it went <Icon name="arrow-right" size={15} /></a>}
         </div>
       </div>
     </div>
@@ -81,7 +83,9 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
   .specs dt { width: 92px; flex: none; color: var(--comment); }
   .specs dd { margin: 0; color: var(--fg); }
   .specs dd span { color: var(--comment); margin-left: 6px; }
-  .act { margin-top: 32px; }
+  .act { margin-top: 32px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .untested { display: flex; gap: 10px; align-items: baseline; margin-top: 24px; max-width: 460px; color: var(--fg); font-size: 15.5px; }
+  .untested span { width: 10px; height: 10px; flex: none; background: var(--maybe); transform: translateY(1px); }
   .act .btn { padding: 13px 22px; font-size: 16px; }
   .person { color: var(--fg); }
   .person:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
