@@ -109,9 +109,10 @@ const CLI = 'curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/mai
   /* The row scales as one picture: positions and sizes are shares of its width, its height follows. */
   .lineup { position: relative; width: 1080px; max-width: calc(100% - 40px); aspect-ratio: 1080 / 480; margin: 60px auto 0; }
   .lineup :global(img) { position: absolute; }
-  .lineup :global(.p) { left: 6.5%; top: 4%; width: 30.5%; }
-  .lineup :global(.l) { left: 30.5%; top: 0; width: 59.3%; z-index: 1; }
-  .lineup :global(.i) { left: 85.2%; top: 12.5%; width: 21.1%; max-width: none; z-index: 2; }
+  /* One group, centred: the portrait iPad behind on the left, the phone in front overlapping the right edge. */
+  .lineup :global(.p) { left: 5%; top: 4%; width: 30.5%; }
+  .lineup :global(.l) { left: 27.5%; top: 0; width: 59.3%; z-index: 1; }
+  .lineup :global(.i) { left: 74%; top: 14%; width: 21.1%; max-width: none; z-index: 2; }
   .lineup { padding-right: 0; }
   @media (min-width: 901px) { .lineup { width: min(1080px, calc(100% - 140px)); } }
 
