@@ -46,7 +46,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
     <div class="wrap">
       <div class="parts-head">
         <h2>What works</h2>
-        <ul class="key"><li><Icon name="check" size={15} class="w" />Works</li><li><Icon name="circle-dashed" size={15} class="u" />Should work, nobody has tried it yet</li><li><Icon name="minus" size={15} class="x" />Not yet</li></ul>
+        <ul class="key"><li><Icon name="check" size={15} class="w" />Works</li><li><Icon name="circle-dashed" size={15} class="u" />Should work, untested</li><li><Icon name="minus" size={15} class="x" />Not yet</li></ul>
       </div>
       {groups.length === 0
         ? <p class="known">Orchard knows this {d.family}'s identity and boot data, from public sources. It doesn't build for it yet: bring it up and its parts show here.</p>

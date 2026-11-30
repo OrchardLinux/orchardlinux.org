@@ -33,7 +33,7 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
         {GLANCE.map((g) => <li><Icon name={g.icon} size={15} />{g.label}</li>)}
       </ul>
     </div>
-    <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, nobody has tried it yet</li><li><i class="off"></i>Not yet</li></ul>
+    <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, untested</li><li><i class="off"></i>Not yet</li></ul>
     <ul class="rows" style={`--half: ${Math.ceil(shown.length / 2)}`}>
       {shown.map((d) => (
         <li data-name={[`${d.model} ${d.variant}`, d.name, ...d.products].join('|').toLowerCase()} data-fam={d.family}>

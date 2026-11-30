@@ -185,7 +185,7 @@ const chipOrder = (chip: Chip): [number, string] => {
 // describes; each group in chip order.
 // A state as the lists show it: works, should work (a driver exists, nobody has tried it), not yet.
 export const look = (state: State) => (state === 'working' ? 'on' : state === 'untested' ? 'maybe' : 'off');
-export const LOOK_LABEL: Record<string, string> = { on: 'works', maybe: 'should work, nobody has tried it yet', off: 'not yet' };
+export const LOOK_LABEL: Record<string, string> = { on: 'works', maybe: 'should work, untested', off: 'not yet' };
 export function bySupportThenChip(a: Device, b: Device): number {
   return b.supportLevel - a.supportLevel || byChip(a, b);
 }
