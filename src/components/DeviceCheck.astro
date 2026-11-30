@@ -1,13 +1,13 @@
 ---
 // "Does my device work?": every board that installs, from the catalog. Same component on / and /omarchy-a.
 import Icon from './Icon.astro';
-import { catalog, byChip, GLANCE, look, tip } from '../lib/catalog';
+import { catalog, byCompleteness, GLANCE, look, tip } from '../lib/catalog';
 import { searchNames, searchTags } from '../lib/search';
 interface Props { title?: string; tone?: 'dark' | 'light'; id?: string }
 const { title = 'Does my device work?', tone = 'dark', id = 'devices' } = Astro.props;
 const { devices } = await catalog();
 // Every board orchard's device table lists: all install requirements met (storage writes may still be untested).
-const shown = devices.filter((d) => d.installState !== 'missing').sort(byChip);
+const shown = devices.filter((d) => d.installState !== 'missing').sort(byCompleteness);
 // The list starts collapsed to its first rows; a search or the expander shows the rest.
 const FIRST = 16;
 const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d) => d.family === f).length] as const).filter(([, n]) => n);

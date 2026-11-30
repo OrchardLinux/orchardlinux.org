@@ -186,6 +186,17 @@ export const LOOK_LABEL: Record<string, string> = { on: 'works', maybe: 'should 
 // The tooltip of a feature icon: "Sound: should work".
 const TIP_STATE: Record<string, string> = { on: 'works', maybe: 'should work', off: 'not yet' };
 export const tip = (label: string, state: State) => `${label}: ${TIP_STATE[look(state)]}`;
+// Most complete support first: tested installs, then how many of the glance features work, then how
+// many should work; chip order breaks ties.
+export function byCompleteness(a: Device, b: Device): number {
+  const score = (d: Device) => {
+    const states = Object.values(d.glance);
+    return (d.installState === 'working' ? 1000 : d.installState === 'untested' ? 500 : 0)
+      + states.filter((s) => s === 'working').length * 10 + states.filter((s) => s === 'untested').length;
+  };
+  return score(b) - score(a) || byChip(a, b);
+}
+
 export function bySupportThenChip(a: Device, b: Device): number {
   return Number(b.supportLevel > 0) - Number(a.supportLevel > 0) || byChip(a, b);
 }

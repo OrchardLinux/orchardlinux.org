@@ -101,3 +101,15 @@ test("how a device starts comes from its board data and methods.toml, nothing el
   assert.deepEqual(routes('j71b'), ['palera1n', 'checkra1n']);
   assert.deepEqual(routes('p105'), ['pico-checkm8', 'kdfu']);
 });
+
+test('the device check puts the most complete support first', async () => {
+  const { byCompleteness } = await import('../src/lib/catalog.ts');
+  const d = (shortName: string, chip: string, installState: string, glance: Record<string, string>) => ({ shortName, chip: { name: chip }, installState, glance }) as any;
+  const sorted = [
+    d('iPhone X', 'A11', 'working', { touch: 'working' }),
+    d('iPad 5 Cellular', 'A9', 'untested', { touch: 'untested', wifi: 'untested' }),
+    d('iPad 6', 'A10', 'working', { touch: 'working', wifi: 'working', gpu: 'working' }),
+    d('iPad Air', 'A7', 'working', { touch: 'working', wifi: 'working', gpu: 'missing' }),
+  ].sort(byCompleteness).map((x) => x.shortName);
+  assert.deepEqual(sorted, ['iPad 6', 'iPad Air', 'iPhone X', 'iPad 5 Cellular']);
+});
