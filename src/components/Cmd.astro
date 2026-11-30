@@ -2,12 +2,14 @@
 import Icon from './Icon.astro';
 interface Props { command: string; label?: string }
 const { command, label } = Astro.props;
+// Where a narrow screen wraps the command: after a slash or before a space, never inside a word.
+const parts = command.split(/(?<=\/)/);
 ---
 <div class="cmd-wrap">
   {label && <p class="cmd-label">{label}</p>}
   <div class="cmd">
     <span class="prompt">$</span>
-    <code>{command}</code>
+    <code>{parts.map((part, i) => <>{part}{i < parts.length - 1 && <wbr />}</>)}</code>
     <button class="copy-btn" type="button" data-copy={command} aria-label="Copy command"><Icon name="copy" size={14} /><span>Copy</span></button>
   </div>
 </div>
