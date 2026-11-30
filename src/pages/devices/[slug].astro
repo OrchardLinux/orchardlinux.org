@@ -37,7 +37,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
           {d.installs
             ? <a class="btn primary" href="/download#omarchy-a"><Icon name="download" size={17} />Install Omarchy A</a>
             : <a class="btn ghost" href="https://github.com/OrchardLinux/orchard">Bring it up in Orchard <Icon name="arrow-right" size={15} /></a>}
-          {d.testedBy.length > 0 && <div class="by"><span>Tested by</span><p>{d.testedBy.join(' · ')}</p></div>}
+          {d.testedBy.length > 0 && <div class="by"><span>Tested by</span><p>{d.testedBy.map((h, i) => <>{i > 0 && ' · '}<a class="person" href={`https://github.com/${h}`}>{h}</a></>)}</p></div>}
         </div>
       </div>
     </div>
@@ -84,6 +84,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
   .act { display: flex; align-items: center; gap: 28px; margin-top: 34px; flex-wrap: wrap; }
   .by span { font: 11.5px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); }
   .by p { color: var(--fg); font-size: 15px; }
+  .person:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .parts { background: var(--bg-dark); padding: 80px 0 90px; }
   .parts-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; gap: 20px; flex-wrap: wrap; }
   .parts-head h2 { color: var(--bright); font-size: 36px; font-weight: 600; letter-spacing: -0.6px; }
