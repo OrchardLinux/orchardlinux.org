@@ -15,7 +15,7 @@
   --yellow: #e0af68;
   --red: #f7768e;
   --off: #2f3549;
-  --maybe: rgba(122, 162, 247, 0.42); /* should work: a driver exists, nobody has tried it */
+  --maybe: rgba(187, 154, 247, 0.62); /* should work, untested: the installer's pink-violet (#bb9af7), faint */
   --sans: 'Source Sans 3', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   --page: 1200px;
