@@ -1,2 +1,27 @@
 # orchardlinux.org
-orchardlinux.org: Linux on iPad and iPhone
+
+The website: Linux on iPad and iPhone, Omarchy A, the downloads, the devices and the tools.
+
+Nothing on it about devices or releases is written by hand:
+
+- **Devices** come from the device catalog orchard publishes for its CLI (the
+  `catalog-v1` release of OrchardLinux/orchard: every board's `device.toml`,
+  checked against its SHA-256). The device list, the device check and one page
+  per device are generated from it.
+- **News** comes from the GitHub releases of omarchy-a, orchard and tools.
+
+The site rebuilds on every push to main, when those repositories send a
+`data-changed` dispatch, and once a day. It deploys to Cloudflare Pages.
+
+## Work on it
+
+```sh
+npm ci
+npm run dev        # http://localhost:4321
+npm run check      # tests
+npm run build      # into dist/
+```
+
+`ORCHARD_DATA=../orchard npm run dev` reads the device data from an orchard
+checkout instead of the published catalog. The designs are in
+`designs/orchardlinux-website.pen` of the OrchardLinux workspace.

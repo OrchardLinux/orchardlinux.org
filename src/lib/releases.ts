@@ -1,0 +1,67 @@
+// News: the published releases of the projects, read from GitHub Releases at build time.
+// Nothing is written by hand; a release's notes are its news.
+const PROJECTS: { repo: string; name: string }[] = [
+  { repo: 'OrchardLinux/omarchy-a', name: 'Omarchy A' },
+  { repo: 'OrchardLinux/orchard', name: 'Orchard' },
+  { repo: 'OrchardLinux/tools', name: 'orchard CLI' },
+];
+
+export interface NewsItem {
+  project: string;
+  repo: string;
+  version: string;
+  date: Date;
+  url: string;
+  highlights: string[]; // the first points of the notes, as plain text
+}
+
+function plain(markdown: string): string {
+  return markdown.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// The notes' points, in order: "- text" lines with their wrapped continuation lines.
+export function highlights(body: string, count = 2): string[] {
+  const points: string[] = [];
+  let current: string | null = null;
+  for (const line of body.split('\n')) {
+    if (/^\s*[-*] /.test(line)) {
+      if (current) points.push(current);
+      current = line.replace(/^\s*[-*] /, '');
+    } else if (current !== null && /^\s{2,}\S/.test(line)) {
+      current += ' ' + line.trim();
+    } else if (current !== null) {
+      points.push(current);
+      current = null;
+    }
+  }
+  if (current) points.push(current);
+  // Each point's first sentence: the news is a headline, the release notes hold the rest.
+  return points.slice(0, count).map((point) => plain(point).split(/(?<=[.!?])\s+(?=[A-Z])/)[0]);
+}
+
+async function releasesOf(repo: string): Promise<any[]> {
+  const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=30`, { headers });
+  if (!response.ok) throw new Error(`${repo} releases: HTTP ${response.status}`);
+  return response.json();
+}
+
+let cached: Promise<NewsItem[]> | undefined;
+export function news(): Promise<NewsItem[]> {
+  cached ??= (async () => {
+    const all = await Promise.all(PROJECTS.map(async ({ repo, name }) =>
+      (await releasesOf(repo)).filter((r) => !r.prerelease && !r.draft && /^v?\d/.test(r.tag_name)).map((r) => ({
+        project: name, repo,
+        version: r.tag_name.replace(/^v/, ''),
+        date: new Date(r.published_at),
+        url: r.html_url,
+        highlights: highlights(r.body ?? '', 3),
+      }))));
+    return all.flat().sort((a, b) => b.date.getTime() - a.date.getTime());
+  })();
+  return cached;
+}
+
+export const shortDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase();

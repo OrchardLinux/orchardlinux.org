@@ -1,0 +1,240 @@
+// The device catalog, as orchard publishes it for its CLI: the `catalog-v1` release of
+// OrchardLinux/orchard holds catalog.json, a pointer naming one tar.gz of the raw board data
+// (devices/*/device.toml, boot.json, chips/*.toml, features.toml, methods.toml, routes.toml).
+// Nothing here is maintained by hand: every page that shows a device reads it from this.
+//
+// ORCHARD_DATA=/path/to/orchard reads the same files from a checkout instead (offline work).
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'smol-toml';
+
+const RELEASE = 'https://github.com/OrchardLinux/orchard/releases/download/catalog-v1';
+
+// The boot methods the orchard CLI implements; a board installs only through one of them.
+// Same set as tools/catalog/generate IMPLEMENTED_METHODS in OrchardLinux/orchard.
+const IMPLEMENTED_METHODS = new Set(['checkm8-pongo', 'custom-dfu-recovery', 'recovery-autogo']);
+
+export type State = 'working' | 'untested' | 'missing' | 'none';
+
+// The at-a-glance columns, as orchard's matrix defines them: several features must all work.
+export const GLANCE: { key: string; label: string; icon: string; features: string[] }[] = [
+  { key: 'gpu', label: 'GPU', icon: 'cpu', features: ['gpu_desktop'] },
+  { key: 'touch', label: 'Touch', icon: 'hand', features: ['touch'] },
+  { key: 'wifi', label: 'Wi-Fi', icon: 'wifi', features: ['wifi'] },
+  { key: 'bluetooth', label: 'Bluetooth', icon: 'bluetooth', features: ['bluetooth_input'] },
+  { key: 'sound', label: 'Sound', icon: 'volume-2', features: ['audio_output'] },
+  { key: 'charging', label: 'Charging', icon: 'battery-charging', features: ['charging'] },
+  { key: 'sleep', label: 'Sleep', icon: 'moon', features: ['suspend', 'resume'] },
+  { key: 'rotation', label: 'Rotation', icon: 'rotate-cw', features: ['accelerometer'] },
+];
+
+// How the device page groups the full feature list (features.toml names).
+export const GROUPS: [string, string[]][] = [
+  ['Display and input', ['display', 'screen_off', 'backlight', 'gpu_desktop', 'touch', 'buttons']],
+  ['Wireless', ['wifi', 'bluetooth_input', 'bluetooth_audio', 'cellular']],
+  ['Power', ['battery', 'charging', 'charging_control', 'suspend', 'resume']],
+  ['Sound and camera', ['audio_output', 'audio_input', 'camera', 'video_decode_hevc']],
+  ['Sensors', ['accelerometer', 'gyroscope', 'light_sensor', 'touch_id']],
+  ['Storage and USB', ['storage_read', 'storage_write', 'usb_serial', 'usb_network', 'usb_host']],
+];
+
+export interface Chip { name: string; soc: string; cpid: number; foundry?: string; platform?: string }
+
+export interface Device {
+  profile: string;          // the board: j71b
+  slug: string;             // its page: ipad-6-wi-fi
+  name: string;             // iPad 6 (Wi-Fi)
+  shortName: string;        // the name orchard's table sorts by: short_name, else name
+  model: string;            // iPad 6
+  variant: string;          // Wi-Fi
+  family: 'iPad' | 'iPhone' | 'iPod touch';
+  products: string[];       // iPad7,5
+  chip: Chip;
+  inBuild: boolean;         // orchard builds a kernel for it
+  installs: boolean;        // every install requirement is met and storage writes work
+  installState: State;      // as orchard's table: storage_write's state where every other requirement is met, else missing
+  supportLevel: 0 | 1 | 2;  // 2: something works, 1: something should work (untested), 0: only described
+  features: Record<string, State>;
+  glance: Record<string, State>;
+  testedBy: string[];
+  routes: string[];         // how it starts: the board's [boot] entries, else its boot methods' entries (methods.toml)
+}
+
+export interface Catalog {
+  devices: Device[];
+  labels: Record<string, string>;
+  chips: Chip[];
+  commit?: string;
+}
+
+function combined(states: State[]): State {
+  for (const state of ['missing', 'untested', 'none'] as State[]) if (states.includes(state)) return state;
+  return 'working';
+}
+
+function untar(data: Buffer): Map<string, Buffer> {
+  const files = new Map<string, Buffer>();
+  for (let at = 0; at + 512 <= data.length;) {
+    const header = data.subarray(at, at + 512);
+    const name = header.subarray(0, 100).toString('utf8').replace(/\0.*$/s, '');
+    if (!name) break;
+    const size = parseInt(header.subarray(124, 136).toString('utf8').replace(/\0.*$/s, '').trim(), 8) || 0;
+    files.set(name, data.subarray(at + 512, at + 512 + size));
+    at += 512 + Math.ceil(size / 512) * 512;
+  }
+  return files;
+}
+
+async function download(): Promise<{ files: Map<string, Buffer>; commit?: string }> {
+  const pointer = await (await fetch(`${RELEASE}/catalog.json`)).json();
+  const response = await fetch(`${RELEASE}/${pointer.file}`);
+  if (!response.ok) throw new Error(`catalog ${pointer.file}: HTTP ${response.status}`);
+  const archive = Buffer.from(await response.arrayBuffer());
+  const digest = createHash('sha256').update(archive).digest('hex');
+  if (digest !== pointer.sha256) throw new Error(`catalog ${pointer.file}: sha256 ${digest}, expected ${pointer.sha256}`);
+  return { files: untar(gunzipSync(archive)), commit: pointer.commit };
+}
+
+function local(root: string): { files: Map<string, Buffer> } {
+  const files = new Map<string, Buffer>();
+  for (const name of ['features.toml', 'methods.toml', 'routes.toml']) files.set(name, readFileSync(join(root, name)));
+  for (const name of readdirSync(join(root, 'chips'))) files.set(`chips/${name}`, readFileSync(join(root, 'chips', name)));
+  for (const board of readdirSync(join(root, 'devices'))) {
+    for (const name of ['device.toml', 'boot.json', 'firmware.json']) {
+      const path = join(root, 'devices', board, name);
+      if (existsSync(path)) files.set(`devices/${board}/${name}`, readFileSync(path));
+    }
+  }
+  return { files };
+}
+
+const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function familyOf(products: string[]): Device['family'] {
+  const product = products[0] ?? '';
+  if (product.startsWith('iPod')) return 'iPod touch';
+  if (product.startsWith('iPhone')) return 'iPhone';
+  return 'iPad';
+}
+
+export function build(files: Map<string, Buffer>, commit?: string): Catalog {
+  const text = (name: string) => files.get(name)!.toString('utf8');
+  const labels = parse(text('features.toml')) as Record<string, string>;
+  const methods = parse(text('methods.toml')) as Record<string, { boot_json: boolean; entries?: string[] }>;
+  const chips: Chip[] = [...files.keys()].filter((n) => n.startsWith('chips/') && n.endsWith('.toml'))
+    .map((n) => parse(text(n)) as unknown as Chip);
+  const byCpid = new Map(chips.map((chip) => [chip.cpid, chip]));
+
+  const devices: Device[] = [];
+  for (const name of files.keys()) {
+    const match = name.match(/^devices\/([^/]+)\/device\.toml$/);
+    if (!match) continue;
+    const profile = match[1];
+    const d = parse(text(name)) as any;
+    const chip = byCpid.get(d.match?.dfu?.chip);
+    if (!chip) continue;
+    const features: Record<string, State> = d.features ?? {};
+    const bootJson = files.has(`devices/${profile}/boot.json`) ? JSON.parse(text(`devices/${profile}/boot.json`)) : { methods: {} };
+    const usable = (d.boot?.methods ?? []).some((method: string) => IMPLEMENTED_METHODS.has(method)
+      && (!methods[method]?.boot_json
+        || (Array.isArray(bootJson.methods) ? bootJson.methods.includes(method) : method in (bootJson.methods ?? {}))));
+    const canInstall = 'kernel' in d && usable && 'firmware' in d && (features.storage_write ?? 'missing') !== 'missing';
+    const fullName: string = d.device.name;
+    const short: string = d.device.short_name ?? fullName;
+    // A name can carry the chip, (S8000), where Apple used two foundries: show the foundry instead.
+    const inParens = fullName.match(/\(([^)]+)\)\s*$/)?.[1] ?? '';
+    const variant = /^[ST]\d{4}/i.test(inParens) ? (chip.foundry ?? '') : inParens;
+    const model = short.replace(/\s*\([^)]*\)\s*$/, '');
+    const glance: Record<string, State> = {};
+    for (const column of GLANCE) glance[column.key] = 'kernel' in d ? combined(column.features.map((f) => features[f] ?? 'missing')) : 'missing';
+    devices.push({
+      profile,
+      slug: slugify(`${model} ${variant}`) || profile,
+      name: fullName, shortName: short, model, variant,
+      family: familyOf(d.device.apple_products ?? []),
+      products: d.device.apple_products ?? [],
+      chip,
+      inBuild: 'kernel' in d,
+      installs: canInstall && features.storage_write === 'working',
+      installState: canInstall ? features.storage_write : 'missing',
+      supportLevel: Object.values(features).includes('working') ? 2 : 'kernel' in d && Object.values(features).includes('untested') ? 1 : 0,
+      features, glance,
+      testedBy: d.support?.tested_by ?? [],
+      routes: d.boot?.entries ?? [...new Set((d.boot?.methods ?? []).flatMap((m: string) => methods[m]?.entries ?? []))],
+    });
+  }
+  // Slugs must be unique: a clash keeps the board name.
+  const seen = new Map<string, number>();
+  for (const device of devices) seen.set(device.slug, (seen.get(device.slug) ?? 0) + 1);
+  for (const device of devices) if (seen.get(device.slug)! > 1) device.slug = `${device.slug}-${device.profile}`;
+  return { devices, labels, chips, commit };
+}
+
+// The order of orchard's device table (tools/catalog/generate, render_glance): by chip
+// generation and its suffix (A8, A8X, A9 …), then by the device's name.
+const chipOrder = (chip: Chip): [number, string] => {
+  const m = chip.name.match(/A(\d+)(.*)/);
+  return m ? [Number(m[1]), m[2]] : [0, ''];
+};
+// Devices where something works or should work first, then those Orchard only describes; each group in
+// chip order.
+// A state as the lists show it: works, should work (a driver exists, nobody has tried it), not yet.
+export const look = (state: State) => (state === 'working' ? 'on' : state === 'untested' ? 'maybe' : 'off');
+export const LOOK_LABEL: Record<string, string> = { on: 'works', maybe: 'should work, untested', off: 'not yet' };
+// The tooltip of a feature icon: "Sound: should work".
+const TIP_STATE: Record<string, string> = { on: 'works', maybe: 'should work', off: 'not yet' };
+export const tip = (label: string, state: State) => `${label}: ${TIP_STATE[look(state)]}`;
+export function bySupportThenChip(a: Device, b: Device): number {
+  return Number(b.supportLevel > 0) - Number(a.supportLevel > 0) || byChip(a, b);
+}
+
+export function byChip(a: Device, b: Device): number {
+  const [an, as] = chipOrder(a.chip), [bn, bs] = chipOrder(b.chip);
+  return an - bn || (as < bs ? -1 : as > bs ? 1 : 0) || (a.shortName < b.shortName ? -1 : a.shortName > b.shortName ? 1 : 0)
+    || a.chip.name.localeCompare(b.chip.name) || (a.chip.foundry ?? '').localeCompare(b.chip.foundry ?? '');
+}
+
+let cached: Promise<Catalog> | undefined;
+export function catalog(): Promise<Catalog> {
+  cached ??= (async () => {
+    const source = process.env.ORCHARD_DATA ? local(process.env.ORCHARD_DATA) : await download();
+    return build(source.files, (source as any).commit);
+  })();
+  return cached;
+}
+
+// Which of the installer's four device drawings a product is, by its button layout. The rule of
+// OrchardLinux/tools runtime layout(), with every model without a Home button: the iPhone X and
+// iPhone 11 and later except the SE models, the 2018 and later iPad Pros (iPad8,x) and iPad13,x on.
+export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home';
+export function frameOf(products: string[]): Frame {
+  const product = products[0] ?? '';
+  const [, family, generation] = product.match(/^(iPhone|iPad|iPod)(\d+),/) ?? [];
+  const g = Number(generation);
+  if (family === 'iPhone') {
+    const homeless = ['iPhone10,3', 'iPhone10,6'].includes(product) || (g >= 11 && !['iPhone12,8', 'iPhone14,6'].includes(product));
+    return homeless ? 'iphone-no-home' : 'iphone-home';
+  }
+  if (family === 'iPod') return 'iphone-home';
+  return g === 8 || g >= 13 ? 'ipad-no-home' : 'ipad-home';
+}
+
+// A board as Apple writes it: J71b, N841, J72t.
+export const boardLabel = (profile: string) => profile.toUpperCase().replace(/^([A-Z]+\d+)([A-Z]*)$/, (_, a, b) => a + b.toLowerCase());
+
+// A device's description for search results and link previews, from its states.
+export function describe(d: Device): string {
+  const list = (items: string[]) => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0];
+  const by = (state: State) => GLANCE.filter((g) => d.glance[g.key] === state).map((g) => ['GPU', 'Wi-Fi', 'Bluetooth'].includes(g.label) ? g.label : g.label.toLowerCase());
+  const install = d.installState === 'working' ? 'installs' : d.installState === 'untested' ? 'should install, untested' : 'not installable yet';
+  const parts = [`Linux on the ${d.name} (${d.chip.name}): ${install}`];
+  const works = by('working'), should = by('untested'), not = by('missing');
+  if (works.length) parts.push(`${list(works)} ${works.length > 1 ? 'work' : 'works'}`);
+  if (should.length) parts.push(`${list(should)} should work, untested`);
+  if (not.length && (works.length || should.length)) parts.push(`${list(not)} not yet`);
+  return parts.join('; ') + '.';
+}
+
+export const chipLabel = (chip: Chip) => (chip.foundry ? `${chip.name}, ${chip.foundry}` : chip.name);

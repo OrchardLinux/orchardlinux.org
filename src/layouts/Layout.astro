@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+interface Props {
+  title: string;
+  description: string;
+  current?: 'omarchy-a' | 'devices' | 'tools' | 'news';
+  about?: string;
+  image?: string; // the share card's path, e.g. /og/home.png
+}
+const { title, description, current, about = 'Orchard Linux is an independent community project.', image = '/og/home.png' } = Astro.props;
+const site = Astro.site ?? new URL('https://orchardlinux.org');
+const imageUrl = new URL(image, site).href;
+const pageUrl = new URL(Astro.url.pathname, site).href;
+const links = [
+  { href: '/omarchy-a', label: 'Omarchy A', key: 'omarchy-a' },
+  { href: '/devices', label: 'Devices', key: 'devices' },
+  { href: '/tools', label: 'Tools', key: 'tools' },
+  { href: '/news', label: 'News', key: 'news' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Orchard Linux" />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <link rel="canonical" href={pageUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'WebSite', name: 'Orchard Linux', url: site.href,
+      publisher: { '@type': 'Organization', name: 'Orchard Linux', url: site.href, logo: new URL('/brand/pear.svg', site).href, sameAs: ['https://github.com/OrchardLinux'] },
+    })} />
+    <slot name="head" />
+    <link rel="icon" href="/brand/pear.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <slot name="top" />
+    <header class="nav" data-nav>
+      <a class="brand" href="/"><img src="/brand/pear-mono.svg" alt="" />Orchard Linux</a>
+      <nav class="nav-links" aria-label="Main">
+        {links.map((link) => (
+          <a href={link.href} class={current === link.key ? 'current' : ''} aria-current={current === link.key ? 'page' : undefined}><span class="bw" data-text={link.label}>{link.label}</span></a>
+        ))}
+        <a class="gh" href="https://github.com/OrchardLinux" aria-label="GitHub" data-tip="GitHub" data-tip-below><Icon name="github" size={20} /></a>
+        <a class="gh" href="https://discord.gg/rVzrXCg5Sd" aria-label="Discord" data-tip="Discord" data-tip-below><Icon name="discord" size={21} /></a>
+        <a class="btn primary" href="/download">Download</a>
+        <button class="menu-btn" type="button" aria-label="Menu" data-menu data-tip="Menu" data-tip-below><Icon name="menu" size={24} /></button>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="footer">
+      <div class="about">
+        <p>{about}</p>
+        <p>Not affiliated with Apple. iPad, iPhone and iPod touch are trademarks of Apple Inc.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/OrchardLinux">GitHub</a>
+        <a href="https://discord.gg/rVzrXCg5Sd">Discord</a>
+        <a href="/news">News</a>
+        <a href="https://github.com/OrchardLinux/omarchy-a/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/OrchardLinux/omarchy-a/blob/main/docs/troubleshooting.md">Troubleshooting</a>
+      </nav>
+    </footer>
+    <script>
+      document.querySelector('[data-menu]')?.addEventListener('click', () => document.querySelector('[data-nav]')?.classList.toggle('open'));
+      for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        button.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(button.dataset.copy ?? '');
+          button.classList.add('copied');
+          clearTimeout(Number(button.dataset.timer));
+          button.dataset.timer = String(setTimeout(() => button.classList.remove('copied'), 1500));
+        });
+      }
+    </script>
+  </body>
+</html>

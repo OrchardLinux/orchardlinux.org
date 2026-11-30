@@ -1,0 +1,127 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import { catalog, GROUPS, boardLabel, chipLabel, describe, tip, type Device } from '../../lib/catalog';
+import { deviceCardPath } from '../../lib/og';
+import DeviceFrame from '../../components/DeviceFrame.astro';
+
+export async function getStaticPaths() {
+  const { devices, labels } = await catalog();
+  return devices.map((device) => ({ params: { slug: device.slug }, props: { device, labels } }));
+}
+interface Props { device: Device; labels: Record<string, string> }
+const { device: d, labels } = Astro.props;
+// Labels as the page shows them; the catalog's own where it has none here.
+const SHORT: Record<string, string> = { screen_off: 'Screen off', touch: 'Touch', storage_read: 'Storage read', storage_write: 'Storage write',
+  bluetooth_input: 'Bluetooth input', battery: 'Battery', suspend: 'Sleep', resume: 'Wake', audio_output: 'Speakers', audio_input: 'Microphones',
+  camera: 'Camera', video_decode_hevc: 'HEVC video decode' };
+const label = (key: string) => SHORT[key] ?? labels[key] ?? key;
+const groups = GROUPS.map(([title, keys]) => [title, keys.filter((k) => d.features[k] && d.features[k] !== 'none')] as const).filter(([, keys]) => keys.length);
+const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.inBuild ? 'in the build' : 'described';
+---
+<Layout image={deviceCardPath(d)} title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={describe(d)} current="devices">
+  <section class="top">
+    <div class="wrap dev-head">
+      <div class="shot"><DeviceFrame device={d} /></div>
+      <div class="info">
+        <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
+        <h1>{d.model}</h1>
+        {d.variant && <p class="variant">{d.variant}</p>}
+        <dl class="specs">
+          <div><dt>Chip</dt><dd>{chipLabel(d.chip)} <span>{d.chip.soc.toUpperCase()}</span></dd></div>
+          <div><dt>Board</dt><dd>{boardLabel(d.profile)}</dd></div>
+          <div><dt>Model</dt><dd>{d.products.join(', ')}</dd></div>
+          {d.testedBy.length > 0 && <div><dt>Tested by</dt><dd>{d.testedBy.map((h, i) => <>{i > 0 && ', '}<a class="person" href={`https://github.com/${h}`}>{h}</a></>)}</dd></div>}
+        </dl>
+        {d.installState === 'untested' && <p class="install-note"><span></span>Should work, untested: everything it needs to install is in place, and nobody has tried it on this model yet.</p>}
+        <div class="act">
+          {d.installState !== 'missing'
+            ? <a class="btn primary" href="/download"><Icon name="download" size={17} />Install a system</a>
+            : <a class="btn ghost" href="https://github.com/OrchardLinux/orchard">Bring it up in Orchard <Icon name="arrow-right" size={15} /></a>}
+          {d.installState === 'untested' && <a class="btn ghost" href={`https://github.com/OrchardLinux/orchard/issues/new?title=${encodeURIComponent(`${d.name}: test report`)}`}>Report how it went <Icon name="arrow-right" size={15} /></a>}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="parts">
+    <div class="wrap">
+      <div class="parts-head">
+        <h2>What works</h2>
+        <ul class="key"><li><Icon name="check" size={15} class="w" />Works</li><li><Icon name="circle-dashed" size={15} class="u" />Should work, untested</li><li><Icon name="minus" size={15} class="x" />Not yet</li></ul>
+      </div>
+      {groups.length === 0
+        ? <p class="known">Orchard knows this {d.family}'s identity and boot data, from public sources. It doesn't build for it yet: bring it up and its parts show here.</p>
+        : <div class="groups">
+            {groups.map(([title, keys]) => (
+              <div class="group">
+                <h3>{title}</h3>
+                <ul>{keys.map((k) => {
+                  const s = d.features[k];
+                  return <li class={s}><span>{label(k)}</span><span class="state" data-tip={tip(label(k), s)} aria-label={tip(label(k), s)}><Icon name={s === 'working' ? 'check' : s === 'untested' ? 'circle-dashed' : 'minus'} size={16} /></span></li>;
+                })}</ul>
+              </div>
+            ))}
+          </div>}
+      {d.routes.length > 0 && <div class="routes"><span>Starts with</span>{d.routes.map((r) => <code>{r}</code>)}</div>}
+      <p class="status">Status: {status}.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .top { position: relative; padding: 40px 0 72px; }
+  .dev-head { display: flex; gap: 72px; align-items: center; }
+  .shot { width: 300px; flex: none; }
+  .crumbs { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  .crumbs a:hover { color: var(--bright); }
+  .crumbs span { color: var(--fg); }
+  h1 { color: var(--bright); font-size: 64px; font-weight: 600; letter-spacing: -1.6px; line-height: 1; }
+  .variant { color: var(--muted); font-size: 22px; margin-top: 10px; }
+  .info { flex: 1; min-width: 0; }
+  .specs { margin-top: 32px; width: 100%; max-width: 460px; border-top: 1px solid var(--border); }
+  .specs div { display: flex; gap: 24px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15.5px; }
+  .specs dt { width: 92px; flex: none; color: var(--comment); }
+  .specs dd { margin: 0; color: var(--fg); }
+  .specs dd span { color: var(--comment); margin-left: 6px; }
+  .act { margin-top: 32px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .install-note { display: flex; gap: 10px; align-items: baseline; margin-top: 24px; max-width: 460px; color: var(--fg); font-size: 15.5px; }
+  .install-note span { width: 10px; height: 10px; flex: none; background: var(--maybe); transform: translateY(1px); }
+  .act .btn { padding: 13px 22px; font-size: 16px; }
+  .person { color: var(--fg); }
+  .person:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .parts { background: var(--bg-dark); padding: 80px 0 90px; }
+  .parts-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; gap: 20px; flex-wrap: wrap; }
+  .parts-head h2 { color: var(--bright); font-size: 36px; font-weight: 600; letter-spacing: -0.6px; }
+  .key { list-style: none; padding: 0; display: flex; gap: 22px; color: var(--muted); font-size: 14px; }
+  .key li { display: flex; gap: 7px; align-items: center; }
+  :global(.w) { color: var(--blue); } :global(.u) { color: var(--maybe); } :global(.x) { color: #3b4261; }
+  .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .group { background: var(--bg); border: 1px solid var(--border); }
+  .group h3 { font: 12px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); padding: 16px 22px; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .group ul { list-style: none; padding: 8px 22px; }
+  .group li { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-size: 15.5px; color: var(--muted); }
+  .group li.working { color: var(--fg); }
+  .group li.working :global(.icon) { color: var(--blue); }
+  .group li.untested :global(.icon) { color: var(--maybe); }
+  .group li.missing :global(.icon) { color: #3b4261; }
+  .known { color: var(--muted); max-width: 640px; }
+  .routes { display: flex; align-items: center; gap: 16px; margin-top: 36px; flex-wrap: wrap; }
+  .routes span { font: 12px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); }
+  .routes code { padding: 7px 12px; border: 1px solid var(--border); background: var(--bg); font-size: 13px; color: var(--fg); }
+  .status { color: var(--comment); font-size: 14px; margin-top: 24px; }
+  @media (max-width: 900px) {
+    .top { padding: 20px 0 40px; }
+    .dev-head { flex-direction: column; align-items: stretch; gap: 0; }
+    .shot { width: min(240px, 62vw); margin: 4px auto 32px; }
+    .crumbs { order: -1; }
+    h1 { font-size: 38px; }
+    .variant { font-size: 16px; margin-top: 6px; }
+    .specs { clear: both; margin-top: 24px; max-width: none; }
+    .act { margin-top: 24px; }
+    .act .btn { width: 100%; }
+    .parts { padding: 48px 0 56px; }
+    .parts-head h2 { font-size: 28px; }
+    .groups { grid-template-columns: 1fr; gap: 14px; }
+    .group ul { padding: 6px 16px; } .group h3 { padding: 13px 16px; }
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+interface Props { subline: string; last: string; tone?: 'dark' | 'light' }
+const { subline, last, tone = 'dark' } = Astro.props;
+const steps = [
+  ['Get Orchard', "Your device's boot data is already in it."],
+  ["Build what's missing", 'The drivers, patches and firmware recipes your device needs.'],
+  ['Send a pull request', 'Fixes go into the code your chip shares, so every device with it gets them.'],
+  [last, 'The installer offers your device once it boots and its storage can be written.'],
+];
+---
+<section class:list={['section', 'bring', { dark: tone === 'dark' }]}>
+  <div class="wrap">
+    <div class="title">
+      <h2 class="h2">Bring your device.</h2>
+      <p class="lead">{subline}</p>
+    </div>
+    <ol class="path">
+      {steps.map(([t, d], i) => (
+        <li style={`--c: ${['#7aa2f7', '#8fa0f7', '#a59df7', '#bb9af7'][i]}; --n: ${['#8fa0f7', '#a59df7', '#bb9af7', '#bb9af7'][i]}`}>
+          <span class="node">{i + 1}</span>
+          <h3>{t}</h3>
+          <p>{d}</p>
+        </li>
+      ))}
+    </ol>
+    <a class="btn primary" href="https://github.com/OrchardLinux/orchard">Start with Orchard <Icon name="arrow-right" size={16} /></a>
+  </div>
+</section>
+
+<style>
+  .path { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); margin: 56px 0 48px; }
+  .path li { position: relative; padding-right: 32px; }
+  .path li::before { content: ''; position: absolute; left: 28px; right: 0; top: 13px; height: 1.5px; background: linear-gradient(90deg, var(--c), var(--n)); }
+  .path li:last-child::before { display: none; }
+  .node { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1.5px solid var(--c); color: var(--c); font: 13px var(--mono); margin-bottom: 24px; position: relative; }
+  .path h3 { color: var(--bright); font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .path p { color: var(--muted); font-size: 16px; }
+  @media (max-width: 900px) {
+    .path { grid-template-columns: 1fr; margin: 32px 0; }
+    .path li { padding: 0 0 24px 44px; }
+    .path li::before { left: 13px; right: auto; top: 28px; bottom: 0; width: 1.5px; height: auto; background: linear-gradient(180deg, var(--c), var(--n)); }
+    .node { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: 0; }
+    .path h3 { font-size: 17px; margin-bottom: 4px; }
+    .path p { font-size: 15px; }
+    .btn { width: 100%; }
+  }
+</style>

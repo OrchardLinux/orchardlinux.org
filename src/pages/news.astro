@@ -1,0 +1,118 @@
+---
+// News, grouped: one heading per day, and under it one block per project with the versions it
+// released that day and their points, newest first. All from the projects' GitHub releases.
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { news, type NewsItem } from '../lib/releases';
+
+const items = await news();
+const PROJECTS = ['Omarchy A', 'Orchard', 'orchard CLI'];
+const COLOR: Record<string, string> = { 'Omarchy A': 'var(--green)', Orchard: 'var(--blue)', 'orchard CLI': 'var(--purple)' };
+const dayOf = (d: Date) => d.toISOString().slice(0, 10);
+const days: { day: string; date: Date; blocks: { project: string; releases: NewsItem[] }[] }[] = [];
+for (const item of items) {
+  let day = days.find((d) => d.day === dayOf(item.date));
+  if (!day) days.push((day = { day: dayOf(item.date), date: item.date, blocks: [] }));
+  let block = day.blocks.find((b) => b.project === item.project);
+  if (!block) day.blocks.push((block = { project: item.project, releases: [] }));
+  block.releases.push(item);
+}
+const MAX = 4;
+const versions = (rs: NewsItem[]) => (rs.length === 1 ? rs[0].version : `${rs[rs.length - 1].version} – ${rs[0].version}`);
+const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<Layout image="/og/news.png" title="News · Orchard Linux" description="Every release of Omarchy A, Orchard and the orchard command." current="news">
+  <section class="top">
+    <div class="wrap">
+      <h1 class="h1">News</h1>
+      <p class="lead">Every release of Omarchy A, Orchard and the orchard command.</p>
+      <div class="filter" role="group" aria-label="Project">
+        <button type="button" class="on" data-project=""><span class="bw" data-text="All">All</span></button>
+        {PROJECTS.map((p) => <button type="button" data-project={p}><i style={`background: ${COLOR[p]}`}></i><span class="bw" data-text={p}>{p}</span></button>)}
+      </div>
+    </div>
+  </section>
+  <section class="days">
+    <div class="wrap">
+      {days.map((day) => (
+        <div class="day" data-day>
+          <h2><time datetime={day.day}>{longDate(day.date)}</time></h2>
+          <div class="blocks">
+            {day.blocks.map((b) => {
+              const points = b.releases.flatMap((r) => r.highlights.map((h) => ({ h, v: r.version })));
+              return (
+                <article class="block" data-block={b.project}>
+                  <header>
+                    <span class="project"><i style={`background: ${COLOR[b.project]}`}></i>{b.project}</span>
+                    <span class="ver">{versions(b.releases)}</span>
+                  </header>
+                  <ul>{points.slice(0, MAX).map((p) => <li>{p.h}{b.releases.length > 1 && <span class="pv">{p.v}</span>}</li>)}</ul>
+                  <footer>
+                    {points.length > MAX && <span class="more">{points.length - MAX} more in the release notes</span>}
+                    <span class="notes">
+                      {b.releases.map((r) => <a class="link" href={r.url}>{b.releases.length > 1 ? r.version : 'Release notes'} <Icon name="arrow-up-right" size={14} /></a>)}
+                    </span>
+                  </footer>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .top { padding: 64px 0 32px; }
+  .top .lead { margin-top: 14px; font-size: 21px; }
+  .filter { display: flex; gap: 8px; margin-top: 28px; flex-wrap: wrap; }
+  .filter button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid rgba(41,46,66,.6); background: none; color: var(--muted); font: 14.5px var(--sans); cursor: pointer; }
+  .filter button.on { background: var(--surface); border-color: var(--border); color: var(--bright); font-weight: 600; }
+  .filter i, .project i { width: 8px; height: 8px; flex: none; }
+  .days { padding-bottom: 120px; }
+  .day { display: grid; grid-template-columns: 200px 1fr; gap: 40px; padding: 28px 0; border-top: 1px solid var(--border); }
+  .day[hidden] { display: none; }
+  .day h2 { color: var(--bright); font-size: 17px; font-weight: 600; position: sticky; top: 24px; align-self: start; }
+  .blocks { display: flex; flex-direction: column; gap: 16px; }
+  .block { background: var(--bg-dark); border: 1px solid var(--border); padding: 20px 24px; }
+  .block[hidden] { display: none; }
+  .block header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .project { display: inline-flex; align-items: center; gap: 8px; color: var(--bright); font-weight: 600; font-size: 16px; }
+  .ver { font: 13px var(--mono); color: var(--muted); }
+  .block ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .block li { position: relative; padding-left: 18px; color: var(--fg); font-size: 15.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  .block li::before { content: ''; position: absolute; left: 2px; top: .7em; width: 5px; height: 5px; background: var(--comment); }
+  .pv { font: 12px var(--mono); color: var(--comment); margin-left: 8px; white-space: nowrap; }
+  .block footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+  .more { color: var(--comment); font-size: 14px; }
+  .notes { display: flex; gap: 16px; margin-left: auto; flex-wrap: wrap; }
+  .notes .link { font-size: 14px; gap: 4px; }
+  @media (max-width: 900px) {
+    .top { padding: 36px 0 20px; } .top .lead { font-size: 17px; }
+    .filter { flex-wrap: nowrap; overflow-x: auto; }
+    .filter button { white-space: nowrap; }
+    .day { grid-template-columns: 1fr; gap: 14px; padding: 22px 0; }
+    .day h2 { position: static; }
+    .block { padding: 16px 18px; }
+    .days { padding-bottom: 56px; }
+  }
+</style>
+
+<script>
+  const days = [...document.querySelectorAll<HTMLElement>('[data-day]')];
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-project]')) {
+    button.addEventListener('click', () => {
+      const project = button.dataset.project ?? '';
+      document.querySelectorAll('[data-project]').forEach((b) => b.classList.toggle('on', b === button));
+      for (const day of days) {
+        let any = false;
+        for (const block of day.querySelectorAll<HTMLElement>('[data-block]')) {
+          block.hidden = !!project && block.dataset.block !== project;
+          any ||= !block.hidden;
+        }
+        day.hidden = !any;
+      }
+    });
+  }
+</script>

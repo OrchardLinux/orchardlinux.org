@@ -1,0 +1,163 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import { catalog, bySupportThenChip, GLANCE, look, tip } from '../../lib/catalog';
+import { searchNames, searchTags } from '../../lib/search';
+
+const { devices, chips } = await catalog();
+const all = [...devices].sort(bySupportThenChip);
+const inBuild = devices.filter((d) => d.inBuild).length;
+const installs = devices.filter((d) => d.installs).length;
+const chipNames = [...new Set(chips.map((c) => c.name.replace(/X$/, '')))]
+  .filter((name) => devices.some((d) => d.chip.name.replace(/X$/, '') === name))
+  .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GLANCE];
+---
+<Layout image="/og/devices.png" title="Devices · Orchard Linux" description="Every iPad and iPhone Orchard knows, and what works on each." current="devices">
+  <section class="top">
+    <div class="wrap head-row">
+      <div>
+        <h1 class="h1">Devices</h1>
+        <p class="lead">Every iPad and iPhone Orchard knows, and what works on each.</p>
+      </div>
+      <dl class="stats">
+        <div><dt>{devices.length}</dt><dd>described</dd></div>
+        <div><dt>{inBuild}</dt><dd>in the build</dd></div>
+        <div><dt>{installs}</dt><dd>install today</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="body" data-devices>
+    <div class="wrap">
+      <div class="toolbar">
+        <label class="search"><Icon name="search" size={16} /><input type="search" placeholder="Type your model" aria-label="Type your model" data-q /></label>
+        <div class="seg" data-group="fam">
+          <button type="button" class="on" data-v=""><span class="bw" data-text="All">All</span></button>
+          {['iPad', 'iPhone', 'iPod touch'].map((f) => <button type="button" data-v={f}><span class="bw" data-text={f}>{f}</span></button>)}
+        </div>
+        <div class="seg chips" data-group="chip">
+          <button type="button" class="on" data-v=""><span class="bw" data-text="All chips">All chips</span></button>
+          {chipNames.map((c) => <button type="button" data-v={c}><span class="bw" data-text={c}>{c}</span></button>)}
+        </div>
+      </div>
+      <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, untested</li><li><i class="off"></i>Not yet</li></ul>
+      <div class="table" role="table">
+        <div class="thead" role="row">
+          <span class="c-dev">Device</span><span class="c-chip">Chip</span>
+          <span class="c-feat">{columns.map((c) => <span><Icon name={c.icon} size={15} /><em>{c.label}</em></span>)}</span>
+          <span class="c-by">Tested by</span>
+        </div>
+        {all.map((d) => (
+          <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
+            <span class="c-dev"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
+            <span class="c-chip">{d.chip.name}</span>
+            <span class="c-feat feat">
+              <span class={look(d.installState)} data-tip={tip('Installs', d.installState)} aria-label={tip('Installs', d.installState)}><Icon name="download" size={17} /></span>
+              {GLANCE.map((g) => <span class={look(d.glance[g.key])} data-tip={tip(g.label, d.glance[g.key])} aria-label={tip(g.label, d.glance[g.key])}><Icon name={g.icon} size={17} /></span>)}
+            </span>
+            <span class="c-by"><span class="who">{d.testedBy.length > 0 && <a class="person" href={`https://github.com/${d.testedBy[0]}`}>{d.testedBy[0]}</a>}{d.testedBy.length > 1 && <span class="more">+{d.testedBy.length - 1}</span>}</span><Icon name="chevron-right" size={16} /></span>
+          </div>
+        ))}
+      </div>
+      <p class="none" hidden data-none>No device matches.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .top { position: relative; padding: 64px 0 40px; }
+  .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+  .top .lead { margin-top: 14px; font-size: 21px; }
+  .stats { display: flex; gap: 48px; }
+  .stats dt { color: var(--bright); font-size: 36px; font-weight: 600; letter-spacing: -0.8px; line-height: 1.1; }
+  .stats dd { color: var(--muted); font-size: 15px; margin: 0; }
+  .body { padding-bottom: 120px; }
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
+  .search { display: flex; align-items: center; gap: 10px; width: 320px; padding: 12px 16px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--muted); }
+  .search input { flex: 1; background: none; border: 0; outline: 0; color: var(--bright); font: 15.5px var(--sans); }
+  .seg { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border); background: var(--bg-dark); }
+  .seg button { background: none; border: 0; padding: 8px 13px; color: var(--muted); font: 14.5px var(--sans); cursor: pointer; white-space: nowrap; }
+  .seg button.on { background: var(--surface); color: var(--bright); font-weight: 600; }
+  .chips { margin-left: auto; }
+  .table { border: 1px solid var(--border); background: var(--bg-dark); }
+  .thead, .tr { display: flex; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+  .tr:last-child { border-bottom: 0; }
+  .tr { position: relative; cursor: pointer; }
+  .row-link { display: flex; align-items: center; gap: 12px; }
+  .row-link::after { content: ''; position: absolute; inset: 0; }
+  .person { position: relative; z-index: 1; color: var(--muted); }
+  /* Feature icons sit above the row's link so their tooltips show; a click on one still opens the device. */
+  .tr .c-feat > span { position: relative; z-index: 1; cursor: pointer; }
+  .person:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .more { color: var(--comment); margin-left: 6px; }
+  .tr[hidden] { display: none; }
+  /* One header style for every column. */
+  .thead, .thead * { font: 600 13px var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--comment) !important; font-style: normal !important; }
+  .c-dev { width: 330px; display: flex; align-items: center; gap: 12px; }
+  .c-dev :global(.icon) { color: var(--muted); width: 20px; }
+  .c-dev strong { color: var(--bright); font-size: 16.5px; }
+  .c-dev small { color: var(--comment); font-size: 14.5px; }
+  .c-chip { width: 110px; font: 13.5px var(--mono); color: var(--fg); }
+  .c-feat { flex: 1; display: flex; gap: 0; }
+  .c-dev, .c-chip, .c-by { flex-shrink: 0; }
+  .c-feat > span { width: 54px; display: flex; justify-content: center; }
+  .thead .c-feat :global(.icon) { display: none; }
+  .c-by { width: 210px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14.5px; }
+  .tr:hover strong { color: var(--blue); }
+  .none { color: var(--muted); padding: 24px 0; }
+  .key { list-style: none; padding: 0; display: flex; gap: 22px; margin: 0 0 16px; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
+  .key li { display: flex; align-items: center; gap: 8px; }
+  .key i { width: 10px; height: 10px; }
+  .key .on { background: var(--blue); } .key .maybe { background: var(--maybe); } .key .off { background: var(--off); }
+  @media (max-width: 900px) {
+    .top { padding: 36px 0 24px; }
+    .head-row { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .top .lead { font-size: 17px; }
+    .stats { gap: 32px; }
+    .stats dt { font-size: 28px; }
+    .body { padding-bottom: 56px; }
+    .search { width: 100%; }
+    .seg { overflow-x: auto; max-width: 100%; }
+    .chips { margin-left: 0; }
+    .thead { display: none; }
+    .tr { flex-wrap: wrap; padding: 14px 16px; row-gap: 10px; }
+    .c-dev { width: auto; flex: 1; }
+    .c-chip { width: auto; font-size: 12.5px; }
+    .c-feat { order: 3; flex-basis: 100%; justify-content: space-between; padding-left: 32px; }
+    .c-feat > span { width: auto; }
+    .c-by { width: auto; margin-left: 10px; font-size: 0; }
+  }
+</style>
+
+<script>
+  import { matches } from '../../scripts/match';
+  const root = document.querySelector<HTMLElement>('[data-devices]')!;
+  const rows = [...root.querySelectorAll<HTMLElement>('.tr')];
+  const state: Record<string, string> = { fam: '', chip: '' };
+  const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+  const update = () => {
+    let n = 0;
+    for (const row of rows) {
+      const show = (!state.fam || row.dataset.fam === state.fam) && (!state.chip || row.dataset.chip === state.chip)
+        && matches(row, q.value);
+      row.hidden = !show; n += show ? 1 : 0;
+    }
+    root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+  };
+  q.addEventListener('input', update);
+  root.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('a')) return;
+    const link = target.closest('.tr')?.querySelector<HTMLAnchorElement>('.row-link');
+    if (link) location.href = link.href;
+  });
+  for (const group of root.querySelectorAll<HTMLElement>('[data-group]')) {
+    for (const button of group.querySelectorAll<HTMLButtonElement>('button')) {
+      button.addEventListener('click', () => {
+        state[group.dataset.group!] = button.dataset.v ?? '';
+        group.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === button));
+        update();
+      });
+    }
+  }
+</script>
