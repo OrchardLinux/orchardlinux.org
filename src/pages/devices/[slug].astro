@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, GROUPS, boardLabel, chipLabel, tip, type Device } from '../../lib/catalog';
+import { catalog, GROUPS, boardLabel, chipLabel, describe, tip, type Device } from '../../lib/catalog';
 import { deviceCardPath } from '../../lib/og';
 import DeviceFrame from '../../components/DeviceFrame.astro';
 
@@ -19,7 +19,7 @@ const label = (key: string) => SHORT[key] ?? labels[key] ?? key;
 const groups = GROUPS.map(([title, keys]) => [title, keys.filter((k) => d.features[k] && d.features[k] !== 'none')] as const).filter(([, keys]) => keys.length);
 const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.inBuild ? 'in the build' : 'described';
 ---
-<Layout image={deviceCardPath(d)} title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={`What works on the ${d.name} with Orchard.`} current="devices">
+<Layout image={deviceCardPath(d)} title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={describe(d)} current="devices">
   <section class="top">
     <div class="wrap dev-head">
       <div class="shot"><DeviceFrame device={d} /></div>

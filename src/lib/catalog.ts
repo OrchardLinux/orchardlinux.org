@@ -224,4 +224,17 @@ export function frameOf(products: string[]): Frame {
 // A board as Apple writes it: J71b, N841, J72t.
 export const boardLabel = (profile: string) => profile.toUpperCase().replace(/^([A-Z]+\d+)([A-Z]*)$/, (_, a, b) => a + b.toLowerCase());
 
+// A device's description for search results and link previews, from its states.
+export function describe(d: Device): string {
+  const list = (items: string[]) => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0];
+  const by = (state: State) => GLANCE.filter((g) => d.glance[g.key] === state).map((g) => ['GPU', 'Wi-Fi', 'Bluetooth'].includes(g.label) ? g.label : g.label.toLowerCase());
+  const install = d.installState === 'working' ? 'installs' : d.installState === 'untested' ? 'should install, untested' : 'not installable yet';
+  const parts = [`Linux on the ${d.name} (${d.chip.name}): ${install}`];
+  const works = by('working'), should = by('untested'), not = by('missing');
+  if (works.length) parts.push(`${list(works)} ${works.length > 1 ? 'work' : 'works'}`);
+  if (should.length) parts.push(`${list(should)} should work, untested`);
+  if (not.length && (works.length || should.length)) parts.push(`${list(not)} not yet`);
+  return parts.join('; ') + '.';
+}
+
 export const chipLabel = (chip: Chip) => (chip.foundry ? `${chip.name}, ${chip.foundry}` : chip.name);

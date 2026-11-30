@@ -43,6 +43,9 @@ const commands = [
 const CLI = 'curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/main/install.sh | sh';
 ---
 <Layout title="Orchard Linux: Linux on iPad and iPhone" description="Orchard is the open platform that builds, boots and installs Linux on Apple's iPads and iPhones.">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'orchard',
+    description: "The open platform that builds, boots and installs Linux on Apple's iPads and iPhones.", url: 'https://orchardlinux.org/',
+    operatingSystem: 'Linux, macOS', applicationCategory: 'DeveloperApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })} />
   <section class="hero">
     <div class="wrap hero-copy">
       <h1 class="big">Linux on iPad and iPhone.</h1>
@@ -51,7 +54,7 @@ const CLI = 'curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/mai
       <p class="alt">Just want a desktop? <a class="link" href="/omarchy-a">Try Omarchy A <Icon name="arrow-right" size={15} /></a></p>
     </div>
     <div class="lineup">
-      <Image format="png" class="p" src={ipadPortrait} alt="" widths={[200, 330, 660]} sizes="(max-width: 900px) 0px, 330px" loading="eager" />
+      <Image format="png" class="p" src={ipadPortrait} alt="Linux on an iPad held upright" widths={[200, 330, 660]} sizes="(max-width: 900px) 0px, 330px" loading="eager" />
       <Image format="png" class="l" src={ipadLandscape} alt="Linux on an iPad" widths={[400, 640, 1280]} sizes="(max-width: 900px) 80vw, 640px" loading="eager" />
       <Image format="png" class="i" src={iphone} alt="Linux on an iPhone" widths={[160, 228, 456]} sizes="(max-width: 900px) 28vw, 228px" loading="eager" />
     </div>

@@ -39,6 +39,11 @@ const links = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     <link rel="canonical" href={pageUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'WebSite', name: 'Orchard Linux', url: site.href,
+      publisher: { '@type': 'Organization', name: 'Orchard Linux', url: site.href, logo: new URL('/brand/pear.svg', site).href, sameAs: ['https://github.com/OrchardLinux'] },
+    })} />
+    <slot name="head" />
     <link rel="icon" href="/brand/pear.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
