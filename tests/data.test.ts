@@ -58,3 +58,11 @@ test("devices sort like orchard's device table: chip, then name", async () => {
     .sort(byChip).map((x) => x.shortName);
   assert.deepEqual(sorted, ['iPad Air', 'iPad mini 4', 'iPad Air 2', 'iPad 5', 'iPad 6', 'iPad 7']);
 });
+
+test('devices where anything works come first, each group in chip order', async () => {
+  const { bySupportThenChip } = await import('../src/lib/catalog.ts');
+  const d = (shortName: string, chip: string, works: boolean) => ({ shortName, chip: { name: chip }, installs: false, features: works ? { touch: 'working' } : {} }) as any;
+  const sorted = [d('iPhone 8', 'A11', false), d('iPad 6', 'A10', true), d('iPad 2', 'A5', false), d('iPad Air', 'A7', true)]
+    .sort(bySupportThenChip).map((x) => x.shortName);
+  assert.deepEqual(sorted, ['iPad Air', 'iPad 6', 'iPad 2', 'iPhone 8']);
+});

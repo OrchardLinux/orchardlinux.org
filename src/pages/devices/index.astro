@@ -1,10 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, byChip, GLANCE } from '../../lib/catalog';
+import { catalog, bySupportThenChip, GLANCE } from '../../lib/catalog';
 
 const { devices, chips } = await catalog();
-const all = [...devices].sort(byChip);
+const all = [...devices].sort(bySupportThenChip);
 const inBuild = devices.filter((d) => d.inBuild).length;
 const installs = devices.filter((d) => d.installs).length;
 const chipNames = [...new Set(chips.map((c) => c.name.replace(/X$/, '')))]

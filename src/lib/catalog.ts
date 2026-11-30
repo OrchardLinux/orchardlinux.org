@@ -177,6 +177,12 @@ const chipOrder = (chip: Chip): [number, string] => {
   const m = chip.name.match(/A(\d+)(.*)/);
   return m ? [Number(m[1]), m[2]] : [0, ''];
 };
+// Devices where anything works come before those Orchard only describes; each group in chip order.
+export const hasSupport = (d: Device) => d.installs || Object.values(d.features).some((state) => state === 'working');
+export function bySupportThenChip(a: Device, b: Device): number {
+  return Number(hasSupport(b)) - Number(hasSupport(a)) || byChip(a, b);
+}
+
 export function byChip(a: Device, b: Device): number {
   const [an, as] = chipOrder(a.chip), [bn, bs] = chipOrder(b.chip);
   return an - bn || (as < bs ? -1 : as > bs ? 1 : 0) || (a.shortName < b.shortName ? -1 : a.shortName > b.shortName ? 1 : 0)
