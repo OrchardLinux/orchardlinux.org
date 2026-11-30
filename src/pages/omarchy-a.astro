@@ -41,8 +41,8 @@ const steps = [
       </div>
     </div>
     <div class="devices">
-      <Image class="ipad" src={ipadInk} alt="Omarchy A on an iPad" widths={[480, 980, 1400]} sizes="(max-width: 900px) 82vw, 980px" loading="eager" />
-      <Image class="phone" src={iphone} alt="Omarchy A on an iPhone" widths={[240, 372]} sizes="(max-width: 900px) 28vw, 288px" loading="eager" />
+      <Image format="png" class="ipad" src={ipadInk} alt="Omarchy A on an iPad" widths={[480, 980, 1400]} sizes="(max-width: 900px) 82vw, 980px" loading="eager" />
+      <Image format="png" class="phone" src={iphone} alt="Omarchy A on an iPhone" widths={[240, 372]} sizes="(max-width: 900px) 28vw, 288px" loading="eager" />
     </div>
   </section>
 
@@ -61,8 +61,8 @@ const steps = [
         </ul>
       </div>
       <div class="desk-shot">
-        <Image class="ipad" src={ipadExpose} alt="The app switcher on an iPad" widths={[480, 704, 1400]} sizes="(max-width: 900px) 82vw, 704px" />
-        <Image class="phone" src={iphone} alt="" widths={[200, 372]} sizes="(max-width: 900px) 27vw, 267px" />
+        <Image format="png" class="ipad" src={ipadExpose} alt="The app switcher on an iPad" widths={[480, 704, 1400]} sizes="(max-width: 900px) 82vw, 704px" />
+        <Image format="png" class="phone" src={iphone} alt="" widths={[200, 372]} sizes="(max-width: 900px) 27vw, 267px" />
       </div>
     </div>
   </section>
@@ -111,8 +111,8 @@ const steps = [
   .tag { color: var(--bright); font-size: 44px; font-weight: 600; letter-spacing: -0.9px; margin-top: 38px; }
   .actions { display: flex; gap: 14px; margin-top: 72px; }
   .devices { position: relative; width: 1034px; max-width: 100%; margin: 104px auto 0; }
-  .devices .ipad { width: 980px; max-width: 95%; margin-left: auto; filter: drop-shadow(0 30px 50px rgba(0,0,0,.53)); }
-  .devices .phone { position: absolute; left: 0; bottom: -40px; width: 288px; max-width: 28%; filter: drop-shadow(0 30px 50px rgba(0,0,0,.53)); }
+  .devices .ipad { width: 980px; max-width: 95%; margin-left: auto; }
+  .devices .phone { position: absolute; left: 0; bottom: -40px; width: 288px; max-width: 28%; }
 
   .split-2 { display: flex; gap: 56px; align-items: center; }
   .desk-copy { width: 440px; flex: none; display: flex; flex-direction: column; gap: 30px; }
@@ -123,7 +123,7 @@ const steps = [
   .features span { color: var(--muted); font-size: 14.5px; }
   .desk-shot { position: relative; flex: 1; padding-bottom: 58px; }
   .desk-shot .ipad { width: 100%; }
-  .desk-shot .phone { position: absolute; right: -46px; bottom: 0; width: 38%; filter: drop-shadow(0 30px 50px rgba(0,0,0,.53)); }
+  .desk-shot .phone { position: absolute; right: -46px; bottom: 0; width: 38%; }
 
   .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 56px 0; }
   .steps :global(img) { width: 100%; border-radius: 10px; border: 1px solid var(--border); }

@@ -13,7 +13,6 @@ const chipNames = [...new Set(chips.map((c) => c.name.replace(/X$/, '')))]
 const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GLANCE];
 ---
 <Layout title="Devices · Orchard Linux" description="Every iPad and iPhone Orchard knows, and what works on each." current="devices">
-  <div slot="top" class="glow" aria-hidden="true"></div>
   <section class="top">
     <div class="wrap head-row">
       <div>
@@ -64,7 +63,6 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
 </Layout>
 
 <style>
-  .glow { position: absolute; inset: 0 0 auto 0; height: 600px; background: radial-gradient(ellipse 80% 100% at 50% 0%, rgba(122,162,247,.15), transparent 70%); pointer-events: none; }
   .top { position: relative; padding: 64px 0 40px; }
   .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
   .top .lead { margin-top: 14px; font-size: 21px; }

@@ -22,10 +22,9 @@ const ROUTE: Record<string, string> = { ibss: 'gaster + iBSS' };
 const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described';
 ---
 <Layout title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={`What works on the ${d.name} with Orchard.`} current="devices">
-  <div slot="top" class="glow" aria-hidden="true"></div>
   <section class="top">
     <div class="wrap dev-head">
-      <div class="shot"><Image src={d.family === 'iPad' ? ipad : iphone} alt={d.name} widths={[200, 400, 600]} sizes="(max-width: 900px) 120px, 300px" loading="eager" /></div>
+      <div class="shot"><Image format="png" src={d.family === 'iPad' ? ipad : iphone} alt={d.name} widths={[200, 400, 600]} sizes="(max-width: 900px) 120px, 300px" loading="eager" /></div>
       <div class="info">
         <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
         <h1><span>{d.model}</span>{d.variant && <small>{d.variant}</small>}</h1>
@@ -69,7 +68,6 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
 </Layout>
 
 <style>
-  .glow { position: absolute; inset: 0 0 auto 0; height: 700px; background: radial-gradient(ellipse 70% 100% at 30% 20%, rgba(122,162,247,.13), transparent 70%); pointer-events: none; }
   .top { position: relative; padding: 40px 0 72px; }
   .dev-head { display: flex; gap: 72px; align-items: center; }
   .shot { width: 300px; flex: none; }
