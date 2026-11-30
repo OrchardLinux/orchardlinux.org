@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, bySupportThenChip, GLANCE, look, LOOK_LABEL } from '../../lib/catalog';
+import { catalog, bySupportThenChip, GLANCE, look, tip } from '../../lib/catalog';
 
 const { devices, chips } = await catalog();
 const all = [...devices].sort(bySupportThenChip);
@@ -51,8 +51,8 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
             <span class="c-dev"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
             <span class="c-chip">{d.chip.name}</span>
             <span class="c-feat feat">
-              <span class={look(d.installState)} title={`Installs: ${LOOK_LABEL[look(d.installState)]}`}><Icon name="download" size={17} /></span>
-              {GLANCE.map((g) => <span class={look(d.glance[g.key])} title={`${g.label}: ${LOOK_LABEL[look(d.glance[g.key])]}`}><Icon name={g.icon} size={17} /></span>)}
+              <span class={look(d.installState)} data-tip={tip('Installs', d.installState)} aria-label={tip('Installs', d.installState)}><Icon name="download" size={17} /></span>
+              {GLANCE.map((g) => <span class={look(d.glance[g.key])} data-tip={tip(g.label, d.glance[g.key])} aria-label={tip(g.label, d.glance[g.key])}><Icon name={g.icon} size={17} /></span>)}
             </span>
             <span class="c-by"><span class="who">{d.testedBy.length > 0 && <a class="person" href={`https://github.com/${d.testedBy[0]}`}>{d.testedBy[0]}</a>}{d.testedBy.length > 1 && <span class="more">+{d.testedBy.length - 1}</span>}</span><Icon name="chevron-right" size={16} /></span>
           </div>
@@ -85,6 +85,8 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .row-link { display: flex; align-items: center; gap: 12px; }
   .row-link::after { content: ''; position: absolute; inset: 0; }
   .person { position: relative; z-index: 1; color: var(--muted); }
+  /* Feature icons sit above the row's link so their tooltips show; a click on one still opens the device. */
+  .tr .c-feat > span { position: relative; z-index: 1; cursor: pointer; }
   .person:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .more { color: var(--comment); margin-left: 6px; }
   .tr[hidden] { display: none; }
@@ -142,6 +144,12 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
     root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
   };
   q.addEventListener('input', update);
+  root.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('a')) return;
+    const link = target.closest('.tr')?.querySelector<HTMLAnchorElement>('.row-link');
+    if (link) location.href = link.href;
+  });
   for (const group of root.querySelectorAll<HTMLElement>('[data-group]')) {
     for (const button of group.querySelectorAll<HTMLButtonElement>('button')) {
       button.addEventListener('click', () => {

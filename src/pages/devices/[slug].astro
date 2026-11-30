@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, GROUPS, chipLabel, type Device } from '../../lib/catalog';
+import { catalog, GROUPS, chipLabel, tip, type Device } from '../../lib/catalog';
 import ipad from '../../assets/frames/ipad-ink-portrait.png';
 import iphone from '../../assets/frames/iphone-jade-portrait.png';
 
@@ -56,7 +56,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
                 <h3>{title}</h3>
                 <ul>{keys.map((k) => {
                   const s = d.features[k];
-                  return <li class={s}><span>{label(k)}</span><Icon name={s === 'working' ? 'check' : s === 'untested' ? 'circle-dashed' : 'minus'} size={16} /></li>;
+                  return <li class={s}><span>{label(k)}</span><span class="state" data-tip={tip(label(k), s)} aria-label={tip(label(k), s)}><Icon name={s === 'working' ? 'check' : s === 'untested' ? 'circle-dashed' : 'minus'} size={16} /></span></li>;
                 })}</ul>
               </div>
             ))}

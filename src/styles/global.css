@@ -140,3 +140,23 @@ body .search input:focus-visible { outline: none; }
 /* Labels that turn bold when selected keep one width: an invisible bold copy holds the space. */
 .bw { display: inline-flex; flex-direction: column; align-items: center; }
 .bw::after { content: attr(data-text); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; user-select: none; pointer-events: none; speak: never; }
+
+/* Tooltip: any element with data-tip shows it above itself (data-tip-below: under it) on hover or focus. */
+[data-tip] { position: relative; }
+[data-tip]::after, [data-tip]::before { position: absolute; left: 50%; pointer-events: none; opacity: 0; transition: opacity .1s, transform .1s; z-index: 50; }
+[data-tip]::after {
+  content: attr(data-tip); bottom: calc(100% + 9px); transform: translate(-50%, 3px);
+  padding: 6px 10px; background: var(--surface); color: var(--bright); border: 1px solid #3b4261;
+  font: 600 13px/1.2 var(--sans); letter-spacing: 0; text-transform: none; white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+}
+[data-tip]::before {
+  content: ''; bottom: calc(100% + 4px); width: 8px; height: 8px; background: var(--surface);
+  border-right: 1px solid #3b4261; border-bottom: 1px solid #3b4261; transform: translate(-50%, 3px) rotate(45deg);
+}
+[data-tip-below]::after { bottom: auto; top: calc(100% + 9px); transform: translate(-50%, -3px); }
+[data-tip-below]::before { bottom: auto; top: calc(100% + 4px); transform: translate(-50%, -3px) rotate(225deg); }
+[data-tip]:hover::after, [data-tip]:hover::before, [data-tip]:focus-visible::after, [data-tip]:focus-visible::before { opacity: 1; transform: translate(-50%, 0); }
+[data-tip]:hover::before, [data-tip]:focus-visible::before { transform: translate(-50%, 0) rotate(45deg); }
+[data-tip-below]:hover::before, [data-tip-below]:focus-visible::before { transform: translate(-50%, 0) rotate(225deg); }
+@media (hover: none) { [data-tip]::after, [data-tip]::before { display: none; } }

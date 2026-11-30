@@ -181,13 +181,16 @@ const chipOrder = (chip: Chip): [number, string] => {
   const m = chip.name.match(/A(\d+)(.*)/);
   return m ? [Number(m[1]), m[2]] : [0, ''];
 };
-// Devices where something works first, then those where something should work, then those Orchard only
-// describes; each group in chip order.
+// Devices where something works or should work first, then those Orchard only describes; each group in
+// chip order.
 // A state as the lists show it: works, should work (a driver exists, nobody has tried it), not yet.
 export const look = (state: State) => (state === 'working' ? 'on' : state === 'untested' ? 'maybe' : 'off');
 export const LOOK_LABEL: Record<string, string> = { on: 'works', maybe: 'should work, untested', off: 'not yet' };
+// The tooltip of a feature icon: "Sound: should work".
+const TIP_STATE: Record<string, string> = { on: 'works', maybe: 'should work', off: 'not yet' };
+export const tip = (label: string, state: State) => `${label}: ${TIP_STATE[look(state)]}`;
 export function bySupportThenChip(a: Device, b: Device): number {
-  return b.supportLevel - a.supportLevel || byChip(a, b);
+  return Number(b.supportLevel > 0) - Number(a.supportLevel > 0) || byChip(a, b);
 }
 
 export function byChip(a: Device, b: Device): number {
