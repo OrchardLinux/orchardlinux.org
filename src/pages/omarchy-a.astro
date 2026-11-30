@@ -1,0 +1,167 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import DeviceCheck from '../components/DeviceCheck.astro';
+import BringDevice from '../components/BringDevice.astro';
+import News from '../components/News.astro';
+import mountain from '../assets/wall-mountain.jpg';
+import ink from '../assets/wall-ink.jpg';
+import ipadInk from '../assets/frames/ipad-ink-landscape.png';
+import ipadExpose from '../assets/frames/ipad-expose-landscape.png';
+import iphone from '../assets/frames/iphone-jade-portrait.png';
+import connect from '../assets/installer/XEVM8.png';
+import split from '../assets/installer/W2UqBX.png';
+import installing from '../assets/installer/tbZet.png';
+
+const features = [
+  ['layout-grid', 'App switcher', 'Every open window at a glance.'],
+  ['keyboard', 'On-screen keyboard', 'Appears when you tap a text field.'],
+  ['rotate-cw', 'Rotation, sleep, Smart Cover', 'Behaves like a tablet.'],
+  ['folder', 'Files and task manager', 'Made for touch.'],
+  ['refresh-cw', 'Updates on the device', 'From the menu, over Wi-Fi.'],
+];
+const steps = [
+  ['Connect', 'Connect your iPad or iPhone with a USB cable.', connect],
+  ['Make room', 'Split the storage between iOS and Omarchy A.', split],
+  ['Install', 'Choose a name and a password. Omarchy A starts when it is done.', installing],
+] as const;
+---
+<Layout title="Omarchy A: the Omarchy desktop on iPad and iPhone" description="The Omarchy desktop, reworked for touch, on iPad and iPhone." current="omarchy-a"
+  about="Omarchy A is an independent community project built on Omarchy, not an official Omarchy project.">
+  <div slot="top" class="hero-bg" aria-hidden="true"><Image src={mountain} alt="" widths={[828, 1440, 2000]} sizes="100vw" loading="eager" /></div>
+
+  <section class="hero">
+    <div class="copy">
+      <h1><img class="wordmark" src="/brand/omarchy-wordmark.svg" alt="Omarchy" width="600" height="141" /></h1>
+      <p class="tag">on iPad and iPhone.</p>
+      <div class="actions">
+        <a class="btn primary block-mobile" href="/download#omarchy-a"><Icon name="download" size={18} />Get the installer</a>
+        <a class="btn secondary block-mobile" href="#devices">Does my device work?</a>
+      </div>
+    </div>
+    <div class="devices">
+      <Image class="ipad" src={ipadInk} alt="Omarchy A on an iPad" widths={[480, 980, 1400]} sizes="(max-width: 900px) 82vw, 980px" loading="eager" />
+      <Image class="phone" src={iphone} alt="Omarchy A on an iPhone" widths={[240, 372]} sizes="(max-width: 900px) 28vw, 288px" loading="eager" />
+    </div>
+  </section>
+
+  <DeviceCheck />
+
+  <section class="section desktop">
+    <div class="wrap split-2">
+      <div class="desk-copy">
+        <div class="title">
+          <p class="eyebrow">The desktop</p>
+          <h2 class="h2">Omarchy, reworked for touch.</h2>
+          <p class="lead">The full Omarchy desktop: Firefox, a terminal and your own packages, on a screen you touch.</p>
+        </div>
+        <ul class="features">
+          {features.map(([icon, a, b]) => <li><Icon name={icon} size={18} /><div><strong>{a}</strong><span>{b}</span></div></li>)}
+        </ul>
+      </div>
+      <div class="desk-shot">
+        <Image class="ipad" src={ipadExpose} alt="The app switcher on an iPad" widths={[480, 704, 1400]} sizes="(max-width: 900px) 82vw, 704px" />
+        <Image class="phone" src={iphone} alt="" widths={[200, 372]} sizes="(max-width: 900px) 27vw, 267px" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark install" id="install">
+    <div class="wrap">
+      <div class="title"><p class="eyebrow">Install</p><h2 class="h2">Plug it in. The installer does the rest.</h2></div>
+      <ol class="steps">
+        {steps.map(([t, d, img], i) => (
+          <li>
+            <Image src={img} alt={`The installer: ${t}`} widths={[400, 800]} sizes="(max-width: 900px) 90vw, 381px" />
+            <h3><span>{i + 1}</span>{t}</h3>
+            <p>{d}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="install-actions">
+        <a class="btn primary block-mobile" href="/download#omarchy-a"><Icon name="download" size={18} />Get the installer</a>
+        <a class="muted-link" href="/download#orchard">Prefer a terminal? Install from the command line <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
+
+  <BringDevice subline="Not on the list yet? Bring it up in Orchard, and Omarchy A follows." last="Install Omarchy A" tone="light" />
+  <News project="Omarchy A" tone="dark" />
+
+  <section class="final">
+    <Image class="final-bg" src={ink} alt="" widths={[828, 1440, 2000]} sizes="100vw" />
+    <div class="wrap final-copy">
+      <h2>It is in a drawer somewhere.<br />Go get it.</h2>
+      <div class="actions">
+        <a class="btn primary block-mobile" href="/download#omarchy-a"><Icon name="download" size={18} />Get the installer</a>
+        <a class="btn secondary block-mobile" href="https://github.com/OrchardLinux/omarchy-a">Star on GitHub</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero-bg { position: absolute; inset: 0 0 auto 0; height: 1013px; overflow: hidden; z-index: 0; }
+  .hero-bg :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+  .hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26,27,38,.8) 0%, rgba(26,27,38,.2) 15%, rgba(26,27,38,.35) 40%, var(--bg) 100%); }
+  .hero { position: relative; z-index: 1; padding: 100px 0 110px; }
+  .copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .wordmark { width: 600px; max-width: 80vw; height: auto; }
+  .tag { color: var(--bright); font-size: 44px; font-weight: 600; letter-spacing: -0.9px; margin-top: 38px; }
+  .actions { display: flex; gap: 14px; margin-top: 72px; }
+  .devices { position: relative; width: 1034px; max-width: 100%; margin: 104px auto 0; }
+  .devices .ipad { width: 980px; max-width: 95%; margin-left: auto; filter: drop-shadow(0 30px 50px rgba(0,0,0,.53)); }
+  .devices .phone { position: absolute; left: 0; bottom: -40px; width: 288px; max-width: 28%; filter: drop-shadow(0 30px 50px rgba(0,0,0,.53)); }
+
+  .split-2 { display: flex; gap: 56px; align-items: center; }
+  .desk-copy { width: 440px; flex: none; display: flex; flex-direction: column; gap: 30px; }
+  .features { list-style: none; padding: 0; border-bottom: 1px solid var(--border); }
+  .features li { display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid var(--border); color: var(--blue); }
+  .features div { display: flex; flex-direction: column; }
+  .features strong { color: var(--bright); font-size: 16px; }
+  .features span { color: var(--muted); font-size: 14.5px; }
+  .desk-shot { position: relative; flex: 1; padding-bottom: 58px; }
+  .desk-shot .ipad { width: 100%; }
+  .desk-shot .phone { position: absolute; right: -46px; bottom: 0; width: 38%; filter: drop-shadow(0 30px 50px rgba(0,0,0,.53)); }
+
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 56px 0; }
+  .steps :global(img) { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+  .steps h3 { display: flex; gap: 12px; color: var(--bright); font-size: 22px; font-weight: 600; margin: 22px 0 8px; }
+  .steps h3 span { color: var(--blue); }
+  .steps p { color: var(--fg); }
+  .install-actions { display: flex; align-items: center; gap: 28px; }
+  .muted-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 16px; }
+  .muted-link:hover { color: var(--bright); }
+
+  .final { position: relative; height: 720px; display: flex; align-items: center; overflow: hidden; background: var(--bg-dark); }
+  .final :global(.final-bg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .final::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22,22,30,.9) 0%, rgba(22,22,30,.65) 32%, rgba(22,22,30,0) 60%), linear-gradient(180deg, var(--bg) 0%, rgba(26,27,38,0) 16%, rgba(22,22,30,0) 86%, var(--bg-dark) 100%); }
+  .final-copy { position: relative; z-index: 1; }
+  .final h2 { color: var(--bright); font-size: 56px; font-weight: 600; letter-spacing: -1.2px; line-height: 1.08; }
+  .final .actions { margin-top: 40px; }
+
+  @media (max-width: 900px) {
+    .hero-bg { height: 760px; }
+    .hero { padding: 48px 0 60px; }
+    .copy { padding: 0 20px; }
+    .wordmark { width: 320px; }
+    .tag { font-size: 28px; margin-top: 22px; }
+    .actions { flex-direction: column; width: 100%; margin-top: 44px; gap: 12px; }
+    .devices { margin-top: 50px; padding: 0 16px; }
+    .devices .phone { left: 14px; bottom: -10px; }
+    .split-2 { flex-direction: column; gap: 32px; align-items: stretch; }
+    .desk-copy { width: auto; display: contents; }
+    .desk-copy .title { order: 1; }
+    .desk-shot { order: 2; padding: 0 40px 40px 0; }
+    .desk-shot .phone { right: 0; width: 32%; }
+    .features { order: 3; }
+    .steps { grid-template-columns: 1fr; gap: 36px; margin: 32px 0; }
+    .steps h3 { font-size: 20px; margin-top: 16px; }
+    .install-actions { flex-direction: column; align-items: stretch; gap: 18px; text-align: center; }
+    .muted-link { justify-content: center; font-size: 14.5px; }
+    .final { height: 600px; align-items: flex-end; padding-bottom: 56px; }
+    .final::after { background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(22,22,30,0) 20%, rgba(22,22,30,.2) 50%, rgba(22,22,30,.95) 78%, var(--bg-dark) 100%); }
+    .final h2 { font-size: 38px; }
+  }
+</style>

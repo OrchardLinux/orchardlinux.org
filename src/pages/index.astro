@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Cmd from '../components/Cmd.astro';
+import DeviceCheck from '../components/DeviceCheck.astro';
+import BringDevice from '../components/BringDevice.astro';
+import News from '../components/News.astro';
+import { catalog } from '../lib/catalog';
+import ipadPortrait from '../assets/frames/ipad-ink-portrait.png';
+import ipadLandscape from '../assets/frames/ipad-mountain-landscape.png';
+import iphone from '../assets/frames/iphone-jade-portrait.png';
+
+const { devices } = await catalog();
+const described = devices.length;
+const tiles = [
+  { big: String(described), name: 'devices', text: 'Identity, boot and firmware data for each iPad and iPhone model.', repo: 'OrchardLinux/orchard' },
+  { big: '5', name: 'boot chains', text: "palera1n and checkra1n into Pongo, gaster or usbliter8 into Apple's patched iBSS, and autogo for the 32-bit devices.", repo: 'OrchardLinux/m1n1' },
+  { big: '3', name: 'jailbreaks built in', text: 'palera1n, checkra1n and Dopamine, picked by chip and iOS version.', repo: 'OrchardLinux/orchard' },
+  { big: '3', name: 'GPU drivers', text: 'For the A8, A9 and A10, in Mesa. The desktop runs on the GPU.', repo: 'OrchardLinux/mesa' },
+  { icon: 'cpu', name: 'kernel', text: 'Drivers for each chip, shared by every device that has it. 64-bit and 32-bit.', repo: 'OrchardLinux/linux' },
+  { icon: 'hard-drive', name: 'storage', text: 'Resize APFS shrinks iOS to make room for Linux, and grows it back.', repo: 'OrchardLinux/resize-apfs' },
+  { icon: 'terminal', name: 'orchard', text: 'One command that builds, boots, installs and launches it all.', repo: 'OrchardLinux/tools' },
+  { icon: 'app-window', name: 'installer and launcher', text: 'The same steps as windows, for Linux and Mac.', repo: 'OrchardLinux/tools' },
+];
+const flow = [
+  ['DFU mode', 'The boot ROM, waiting on USB.'],
+  ['Boot route', 'palera1n, checkra1n or gaster, by chip. usbliter8 on the A12, checkm8 from a Pico on the A5.'],
+  ['Loader', "Pongo, Apple's patched iBSS, or Cascadia."],
+  ['m1n1', 'Reads the boot entries on the device and starts one.'],
+  ['Linux', 'In RAM, or installed in the space after iOS.'],
+];
+const commands = [
+  ['orchard install omarchy-a', 'Install a distribution'],
+  ['orchard launch', 'Start what is installed'],
+  ['orchard resize', 'Make room beside iOS'],
+  ['orchard run', 'Boot your own build in RAM'],
+  ['orchard build', 'Build a payload or a release'],
+  ['orchard shell', 'Work on a running device'],
+  ['orchard devices', 'See what is connected'],
+  ['orchard doctor', 'See what this computer lacks'],
+];
+const CLI = 'curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/main/install.sh | sh';
+---
+<Layout title="Orchard Linux: Linux on iPad and iPhone" description="Orchard is the open platform that builds, boots and installs Linux on Apple's iPads and iPhones.">
+  <div slot="top" class="glow" aria-hidden="true"></div>
+  <section class="hero">
+    <div class="wrap hero-copy">
+      <h1 class="big">Linux on iPad and iPhone.</h1>
+      <p class="sub">Orchard is the open platform that builds, boots and installs Linux on Apple's iPads and iPhones.</p>
+      <div class="install"><Cmd command={CLI} label="Install the CLI" /></div>
+      <p class="alt">Just want a desktop? <a class="link" href="/omarchy-a">Omarchy A <Icon name="arrow-right" size={15} /></a></p>
+    </div>
+    <div class="lineup">
+      <Image class="p" src={ipadPortrait} alt="" widths={[200, 330, 660]} sizes="(max-width: 900px) 0px, 330px" loading="eager" />
+      <Image class="l" src={ipadLandscape} alt="Linux on an iPad" widths={[400, 640, 1280]} sizes="(max-width: 900px) 80vw, 640px" loading="eager" />
+      <Image class="i" src={iphone} alt="Linux on an iPhone" widths={[160, 228, 456]} sizes="(max-width: 900px) 28vw, 228px" loading="eager" />
+    </div>
+  </section>
+
+  <section class="section dark">
+    <div class="wrap">
+      <div class="title wide"><p class="eyebrow">Orchard</p><h2 class="h2">Everything it takes to run Linux on iPhone and iPad.</h2></div>
+      <ul class="inventory">
+        {tiles.map((t) => (
+          <li>
+            {t.big ? <span class="big-n">{t.big}</span> : <span class="big-i"><Icon name={t.icon!} size={40} /></span>}
+            <strong>{t.name}</strong>
+            <p>{t.text}</p>
+            <a class="repo" href={`https://github.com/${t.repo}`}>{t.repo}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <DeviceCheck title="Hardware support" tone="light" />
+
+  <section class="section dark">
+    <div class="wrap">
+      <div class="title"><p class="eyebrow">How it works</p><h2 class="h2">From DFU mode to Linux.</h2><p class="lead">Over USB, from your computer.</p></div>
+      <ol class="flow">
+        {flow.map(([t, d], i) => <li style={`--c: ${['#7aa2f7', '#8a9ff7', '#9a9ef7', '#ab9cf7', '#bb9af7'][i]}`}><span class="dot"></span><code>{t}</code><p>{d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap use">
+      <div class="title narrow"><p class="eyebrow">Use it</p><h2 class="h2">One command for all of it.</h2><p class="lead">The same steps the installer and the launcher take, on a terminal and in scripts.</p></div>
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <ul>{commands.map(([c, d]) => <li><span class="prompt">$</span><code>{c}</code><span class="cmt"># {d}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <BringDevice subline="Not on the list yet? Bring it up in Orchard." last="Install a system" />
+  <News />
+</Layout>
+
+<style>
+  .glow { position: absolute; inset: 0 0 auto 0; height: 1080px; background: radial-gradient(ellipse 80% 100% at 50% 0%, rgba(122,162,247,.18), transparent 70%); pointer-events: none; }
+  .hero { position: relative; padding: 80px 0 0; }
+  .hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .big { color: var(--bright); font-size: 88px; font-weight: 600; letter-spacing: -2.4px; line-height: 1; }
+  .sub { color: var(--muted); font-size: 22px; max-width: 640px; margin-top: 28px; }
+  .install { margin-top: 44px; max-width: 100%; }
+  .install :global(.cmd-label) { text-align: center; }
+  .alt { color: var(--muted); font-size: 16px; margin-top: 18px; display: flex; gap: 8px; align-items: center; }
+  .lineup { position: relative; width: 1080px; max-width: 100%; height: 470px; margin: 60px auto 0; }
+  .lineup :global(img) { position: absolute; filter: drop-shadow(0 30px 50px rgba(0,0,0,.5)); }
+  .lineup :global(.p) { left: 70px; top: 20px; width: 330px; }
+  .lineup :global(.l) { left: 330px; top: 0; width: 640px; z-index: 1; }
+  .lineup :global(.i) { left: 920px; top: 60px; width: 228px; z-index: 2; }
+
+  .wide { max-width: none; margin-bottom: 48px; }
+  .inventory { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); }
+  .inventory li { display: flex; flex-direction: column; gap: 10px; padding: 34px 28px 30px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); min-height: 282px; }
+  .inventory li:nth-child(4n + 1) { border-left: 0; padding-left: 0; }
+  .big-n { color: var(--bright); font-size: 52px; font-weight: 600; letter-spacing: -1.5px; line-height: 1; }
+  .big-i { height: 52px; display: flex; align-items: center; color: var(--bright); }
+  .inventory strong { color: var(--blue); font-size: 18px; }
+  .inventory p { color: var(--muted); font-size: 15.5px; flex: 1; }
+  .repo { font: 12px var(--mono); color: var(--comment); }
+  .repo:hover { color: var(--fg); }
+
+  .flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 56px; }
+  .flow li { position: relative; padding-right: 28px; }
+  .flow li::after { content: ''; position: absolute; left: 12px; right: 0; top: 5px; height: 1.5px; background: var(--c); opacity: .9; }
+  .flow li:last-child::after { display: none; }
+  .dot { display: block; width: 12px; height: 12px; background: var(--c); margin-bottom: 24px; }
+  .flow code { color: var(--bright); font-size: 16px; font-weight: 600; }
+  .flow p { color: var(--muted); font-size: 15.5px; margin-top: 8px; }
+
+  .use { display: flex; gap: 80px; align-items: flex-start; }
+  .narrow { width: 400px; flex: none; }
+  .term { flex: 1; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .bar { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+  .bar i:nth-child(2) { background: var(--yellow); } .bar i:nth-child(3) { background: var(--green); }
+  .term ul { list-style: none; padding: 14px 0; font: 14px var(--mono); }
+  .term li { display: flex; gap: 16px; padding: 11px 28px; }
+  .term .prompt { color: var(--purple); }
+  .term code { width: 290px; color: var(--fg); }
+  .term .cmt { color: var(--comment); }
+
+  @media (max-width: 900px) {
+    .hero { padding-top: 36px; }
+    .hero-copy { align-items: stretch; text-align: left; }
+    .big { font-size: 44px; letter-spacing: -1.2px; line-height: 1.02; }
+    .sub { font-size: 17px; margin-top: 18px; }
+    .install { margin-top: 28px; }
+    .install :global(.cmd-label) { text-align: left; }
+    .lineup { height: 300px; margin-top: 20px; }
+    .lineup :global(.p) { display: none; }
+    .lineup :global(.l) { left: 20px; top: 20px; width: 80%; }
+    .lineup :global(.i) { left: auto; right: 10px; top: 86px; width: 28%; }
+    .inventory { grid-template-columns: 1fr 1fr; }
+    .inventory li { min-height: 0; padding: 20px 0 18px 16px; }
+    .inventory li:nth-child(odd) { border-left: 0; padding-left: 0; padding-right: 14px; }
+    .inventory li:nth-child(4n + 1) { padding-left: 0; }
+    .big-n { font-size: 36px; } .big-i { height: 36px; }
+    .inventory strong { font-size: 15.5px; } .inventory p { font-size: 14px; }
+    .repo { display: none; }
+    .flow { grid-template-columns: 1fr; margin-top: 32px; }
+    .flow li { padding: 0 0 24px 28px; }
+    .flow li::after { left: 5px; right: auto; top: 12px; bottom: 0; width: 1.5px; height: auto; }
+    .dot { position: absolute; left: 0; top: 0; margin: 0; }
+    .flow code { font-size: 14px; }
+    .use { flex-direction: column; gap: 28px; }
+    .narrow { width: auto; }
+    .term { width: 100%; }
+    .term li { flex-direction: column; gap: 3px; padding: 7px 16px; font-size: 13px; }
+    .term li .cmt { order: -1; font-size: 12px; }
+    .term code { width: auto; }
+    .term .prompt { display: none; }
+  }
+</style>

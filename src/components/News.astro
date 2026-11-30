@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import { news, shortDate } from '../lib/releases';
+interface Props { project?: string; count?: number; tone?: 'dark' | 'light' }
+const { project, count = 4, tone = 'light' } = Astro.props;
+const items = (await news()).filter((n) => !project || n.project === project).slice(0, count);
+---
+<section class:list={['section', 'news', { dark: tone === 'dark' }]}>
+  <div class="wrap">
+    <div class="head">
+      <div class="title"><p class="eyebrow">News</p><h2 class="h2">What's new.</h2></div>
+      <a class="link muted-link" href="/news">All news <Icon name="arrow-right" size={16} /></a>
+    </div>
+    <ul class="list">
+      {items.map((n) => (
+        <li>
+          <a href={n.url}>
+            <span class="meta"><span>{shortDate(n.date)}</span><b>{n.project} {n.version}</b></span>
+            <span class="body">{n.highlights.map((h, i) => (i === 0 ? <strong>{h}</strong> : <p>{h}</p>))}</span>
+            <Icon name="arrow-right" size={18} class="arrow" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .muted-link { color: var(--muted); }
+  .list { list-style: none; padding: 0; }
+  .list li { border-top: 1px solid var(--border); }
+  .list a { display: flex; gap: 40px; padding: 26px 0; }
+  .meta { width: 190px; flex: none; display: flex; flex-direction: column; gap: 6px; font: 12.5px var(--mono); letter-spacing: 1px; color: var(--comment); }
+  .meta b { font-weight: 400; color: var(--green); letter-spacing: 0; }
+  .body { flex: 1; display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+  .body strong { color: var(--bright); font-size: 19px; font-weight: 600; line-height: 1.35; }
+  .body p { color: var(--muted); font-size: 16px; }
+  .list a:hover strong { color: var(--blue); }
+  :global(.news .arrow) { color: var(--comment); }
+  @media (max-width: 900px) {
+    .list a { flex-direction: column; gap: 8px; padding: 20px 0; }
+    .meta { flex-direction: row; width: auto; gap: 10px; }
+    .body strong { font-size: 17px; }
+    .body p { font-size: 15px; }
+    :global(.news .arrow) { display: none; }
+  }
+</style>

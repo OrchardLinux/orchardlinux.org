@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+interface Props {
+  title: string;
+  description: string;
+  current?: 'omarchy-a' | 'devices' | 'tools' | 'news';
+  about?: string;
+}
+const { title, description, current, about = 'Orchard Linux is an independent community project.' } = Astro.props;
+const links = [
+  { href: '/omarchy-a', label: 'Omarchy A', key: 'omarchy-a' },
+  { href: '/devices', label: 'Devices', key: 'devices' },
+  { href: '/tools', label: 'Tools', key: 'tools' },
+  { href: '/news', label: 'News', key: 'news' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/brand/pear.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <slot name="top" />
+    <header class="nav" data-nav>
+      <a class="brand" href="/"><img src="/brand/pear-mono.svg" alt="" />Orchard Linux</a>
+      <nav class="nav-links" aria-label="Main">
+        {links.map((link) => (
+          <a href={link.href} class={current === link.key ? 'current' : ''} aria-current={current === link.key ? 'page' : undefined}>{link.label}</a>
+        ))}
+        <a class="gh" href="https://github.com/OrchardLinux" aria-label="GitHub"><Icon name="github" size={20} /></a>
+        <a class="btn primary" href="/download">Download</a>
+        <button class="menu-btn" type="button" aria-label="Menu" data-menu><Icon name="menu" size={24} /></button>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="footer">
+      <div class="about">
+        <p>{about}</p>
+        <p>Open source under GPL-2.0. Not affiliated with Apple. iPad, iPhone and iPod touch are trademarks of Apple Inc.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/OrchardLinux">GitHub</a>
+        <a href="/news">News</a>
+        <a href="https://github.com/OrchardLinux/omarchy-a/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/OrchardLinux/omarchy-a/blob/main/docs/troubleshooting.md">Troubleshooting</a>
+      </nav>
+    </footer>
+    <script>
+      document.querySelector('[data-menu]')?.addEventListener('click', () => document.querySelector('[data-nav]')?.classList.toggle('open'));
+      for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        button.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(button.dataset.copy ?? '');
+          const label = button.querySelector('span');
+          if (label) { const before = label.textContent; label.textContent = 'Copied'; setTimeout(() => (label.textContent = before), 1500); }
+        });
+      }
+    </script>
+  </body>
+</html>

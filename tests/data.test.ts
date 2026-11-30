@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { build } from '../src/lib/catalog.ts';
+import { highlights } from '../src/lib/releases.ts';
+
+const files = (entries: Record<string, string>) => new Map(Object.entries(entries).map(([k, v]) => [k, Buffer.from(v)]));
+const base = {
+  'features.toml': 'storage_write = "Internal storage write"\ntouch = "Touchscreen"\n',
+  'methods.toml': '["checkm8-pongo"]\nboot_json = false\n["custom-dfu-recovery"]\nboot_json = true\n',
+  'routes.toml': '[boot.palera1n]\nfits = [{ chips = ["t8010"] }]\n[boot.autogo]\nnamed = true\nfits = [{ chips = ["t8010"] }]\n',
+  'chips/t8010.toml': 'cpid = 0x8010\nname = "A10"\nsoc = "t8010"\n',
+  'chips/s8000.toml': 'cpid = 0x8000\nname = "A9"\nsoc = "s8000"\nfoundry = "Samsung"\n',
+};
+const board = (name: string, extra: string) => `[device]\nname = "${name}"\napple_products = ["iPad7,5"]\n[match.dfu]\nchip = 0x8010\n${extra}`;
+
+test('a board installs only with a kernel, an implemented boot method, firmware and writable storage', () => {
+  const ready = board('iPad 6 (Wi-Fi)', '[kernel]\nplatform = "apple-16k"\n[boot]\nmethods = ["checkm8-pongo"]\n[firmware]\nrecipe = "firmware.json"\n[features]\nstorage_write = "working"\ntouch = "working"\n[support]\ntested_by = ["someone"]\n');
+  const known = board('iPad 6 (Cellular)', '');
+  const c = build(files({ ...base, 'devices/j71b/device.toml': ready, 'devices/j72b/device.toml': known }));
+  const six = c.devices.find((d) => d.profile === 'j71b')!;
+  assert.equal(six.installs, true);
+  assert.equal(six.slug, 'ipad-6-wi-fi');
+  assert.equal(six.model, 'iPad 6');
+  assert.equal(six.variant, 'Wi-Fi');
+  assert.deepEqual(six.routes, ['palera1n']);
+  assert.equal(six.glance.touch, 'working');
+  assert.equal(six.glance.wifi, 'missing');
+  const cell = c.devices.find((d) => d.profile === 'j72b')!;
+  assert.equal(cell.installs, false);
+  assert.equal(cell.inBuild, false);
+});
+
+test('a boot method that needs boot.json counts only when the board lists it there', () => {
+  const d = board('iPad 6 (Wi-Fi)', '[kernel]\n[boot]\nmethods = ["custom-dfu-recovery"]\n[firmware]\n[features]\nstorage_write = "working"\n');
+  const without = build(files({ ...base, 'devices/j71b/device.toml': d, 'devices/j71b/boot.json': '{"methods": {}}' }));
+  assert.equal(without.devices[0].installs, false);
+  const withIt = build(files({ ...base, 'devices/j71b/device.toml': d, 'devices/j71b/boot.json': '{"methods": {"custom-dfu-recovery": {}}}' }));
+  assert.equal(withIt.devices[0].installs, true);
+});
+
+test('a chip in the name shows as its foundry', () => {
+  const d = `[device]\nname = "iPhone 6s+ (S8000)"\nshort_name = "iPhone 6s Plus"\napple_products = ["iPhone8,2"]\n[match.dfu]\nchip = 0x8000\n`;
+  const c = build(files({ ...base, 'devices/n66/device.toml': d }));
+  assert.equal(c.devices[0].model, 'iPhone 6s Plus');
+  assert.equal(c.devices[0].variant, 'Samsung');
+  assert.equal(c.devices[0].family, 'iPhone');
+});
+
+test('news takes the first sentence of each point, wrapped lines joined', () => {
+  const body = 'Built on orchard 0.3.16.\n\n### Desktop\n\n- Rebooting shows its notice before the\n  desktop goes. More detail here.\n- About shows the `version`.\n- A third.\n';
+  assert.deepEqual(highlights(body), ['Rebooting shows its notice before the desktop goes.', 'About shows the version.']);
+});

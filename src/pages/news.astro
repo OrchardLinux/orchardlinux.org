@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { news, shortDate } from '../lib/releases';
+const items = await news();
+---
+<Layout title="News · Orchard Linux" description="Every release of Omarchy A, Orchard and the orchard command." current="news">
+  <section class="top">
+    <div class="wrap">
+      <h1 class="h1">News</h1>
+      <p class="lead">Every release of Omarchy A, Orchard and the orchard command.</p>
+    </div>
+  </section>
+  <section class="list-wrap">
+    <div class="wrap">
+      <ul class="list">
+        {items.map((n) => (
+          <li>
+            <a href={n.url}>
+              <span class="meta"><span>{shortDate(n.date)} {n.date.getUTCFullYear()}</span><b>{n.project} {n.version}</b></span>
+              <span class="body">{n.highlights.map((h, i) => (i === 0 ? <strong>{h}</strong> : <p>{h}</p>))}</span>
+              <Icon name="arrow-right" size={18} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .top { padding: 64px 0 40px; }
+  .top .lead { margin-top: 14px; font-size: 21px; }
+  .list-wrap { padding-bottom: 120px; }
+  .list { list-style: none; padding: 0; }
+  .list li { border-top: 1px solid var(--border); }
+  .list a { display: flex; gap: 40px; padding: 26px 0; color: var(--comment); }
+  .meta { width: 210px; flex: none; display: flex; flex-direction: column; gap: 6px; font: 12.5px var(--mono); letter-spacing: 1px; }
+  .meta b { font-weight: 400; color: var(--green); letter-spacing: 0; }
+  .body { flex: 1; display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+  .body strong { color: var(--bright); font-size: 19px; font-weight: 600; line-height: 1.35; }
+  .body p { color: var(--muted); font-size: 16px; }
+  .list a:hover strong { color: var(--blue); }
+  @media (max-width: 900px) {
+    .top { padding: 36px 0 24px; } .top .lead { font-size: 17px; }
+    .list a { flex-direction: column; gap: 8px; padding: 20px 0; }
+    .list a > :global(.icon) { display: none; }
+    .meta { flex-direction: row; width: auto; gap: 10px; }
+    .body strong { font-size: 17px; }
+  }
+</style>

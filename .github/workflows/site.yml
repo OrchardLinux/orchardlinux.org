@@ -1,0 +1,63 @@
+name: Site
+
+# Builds the site from the live data and deploys it to Cloudflare Pages.
+# The device catalog (orchard), the releases (omarchy-a, orchard, tools) and their
+# repositories send `repository_dispatch: data-changed` when something changes;
+# a daily build catches anything a signal missed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  repository_dispatch:
+    types: [data-changed]
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: site-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Build from the live catalog and releases
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+          retention-days: 3
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 pages project list | grep -q 'orchardlinux-org' \
+            || npx --yes wrangler@4 pages project create orchardlinux-org --production-branch main
+          npx --yes wrangler@4 pages deploy dist --project-name orchardlinux-org --branch main --commit-dirty=true

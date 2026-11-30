@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import { catalog, GROUPS, chipLabel, type Device } from '../../lib/catalog';
+import ipad from '../../assets/frames/ipad-ink-portrait.png';
+import iphone from '../../assets/frames/iphone-jade-portrait.png';
+
+export async function getStaticPaths() {
+  const { devices, labels } = await catalog();
+  return devices.map((device) => ({ params: { slug: device.slug }, props: { device, labels } }));
+}
+interface Props { device: Device; labels: Record<string, string> }
+const { device: d, labels } = Astro.props;
+// Labels as the page shows them; the catalog's own where it has none here.
+const SHORT: Record<string, string> = { screen_off: 'Screen off', touch: 'Touch', storage_read: 'Storage read', storage_write: 'Storage write',
+  bluetooth_input: 'Bluetooth input', battery: 'Battery', suspend: 'Sleep', resume: 'Wake', audio_output: 'Speakers', audio_input: 'Microphones',
+  camera: 'Camera', video_decode_hevc: 'HEVC video decode' };
+const label = (key: string) => SHORT[key] ?? labels[key] ?? key;
+const groups = GROUPS.map(([title, keys]) => [title, keys.filter((k) => d.features[k] && d.features[k] !== 'none')] as const).filter(([, keys]) => keys.length);
+const ROUTE: Record<string, string> = { ibss: 'gaster + iBSS' };
+const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described';
+---
+<Layout title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={`What works on the ${d.name} with Orchard.`} current="devices">
+  <div slot="top" class="glow" aria-hidden="true"></div>
+  <section class="top">
+    <div class="wrap dev-head">
+      <div class="shot"><Image src={d.family === 'iPad' ? ipad : iphone} alt={d.name} widths={[200, 400, 600]} sizes="(max-width: 900px) 120px, 300px" loading="eager" /></div>
+      <div class="info">
+        <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
+        <h1><span>{d.model}</span>{d.variant && <small>{d.variant}</small>}</h1>
+        <dl class="ids">
+          <div><dt>Chip</dt><dd>{chipLabel(d.chip)} · {d.chip.soc.toUpperCase()}</dd></div>
+          <div><dt>Board</dt><dd>{d.profile.toUpperCase().replace(/^([A-Z]+\d+)([A-Z]*)$/, (_, a, b) => a + b.toLowerCase())}</dd></div>
+          <div><dt>Model</dt><dd>{d.products.join(', ')}</dd></div>
+        </dl>
+        <div class="act">
+          {d.installs
+            ? <a class="btn primary" href="/download#omarchy-a"><Icon name="download" size={17} />Install Omarchy A</a>
+            : <a class="btn ghost" href="https://github.com/OrchardLinux/orchard">Bring it up in Orchard <Icon name="arrow-right" size={15} /></a>}
+          {d.testedBy.length > 0 && <div class="by"><span>Tested by</span><p>{d.testedBy.join(' · ')}</p></div>}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="parts">
+    <div class="wrap">
+      <div class="parts-head">
+        <h2>What works</h2>
+        <ul class="key"><li><Icon name="check" size={15} class="w" />Works</li><li><Icon name="circle-dashed" size={15} class="u" />Untested</li><li><Icon name="minus" size={15} class="x" />Not yet</li></ul>
+      </div>
+      {groups.length === 0
+        ? <p class="known">Orchard knows this {d.family}'s identity and boot data, from public sources. It doesn't build for it yet: bring it up and its parts show here.</p>
+        : <div class="groups">
+            {groups.map(([title, keys]) => (
+              <div class="group">
+                <h3>{title}</h3>
+                <ul>{keys.map((k) => {
+                  const s = d.features[k];
+                  return <li class={s}><span>{label(k)}</span><Icon name={s === 'working' ? 'check' : s === 'untested' ? 'circle-dashed' : 'minus'} size={16} /></li>;
+                })}</ul>
+              </div>
+            ))}
+          </div>}
+      {d.routes.length > 0 && <div class="routes"><span>Starts with</span>{d.routes.map((r) => <code>{ROUTE[r] ?? r}</code>)}</div>}
+      <p class="status">Status: {status}.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .glow { position: absolute; inset: 0 0 auto 0; height: 700px; background: radial-gradient(ellipse 70% 100% at 30% 20%, rgba(122,162,247,.13), transparent 70%); pointer-events: none; }
+  .top { position: relative; padding: 40px 0 72px; }
+  .dev-head { display: flex; gap: 72px; align-items: center; }
+  .shot { width: 300px; flex: none; }
+  .crumbs { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  .crumbs a:hover { color: var(--bright); }
+  .crumbs span { color: var(--fg); }
+  h1 { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  h1 span { color: var(--bright); font-size: 64px; font-weight: 600; letter-spacing: -1.6px; line-height: 1; }
+  h1 small { color: var(--muted); font-size: 22px; font-weight: 400; }
+  .ids { display: flex; gap: 20px; margin-top: 18px; flex-wrap: wrap; font-family: var(--mono); }
+  .ids div { display: flex; gap: 8px; align-items: center; }
+  .ids dt { font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); }
+  .ids dd { margin: 0; font-size: 13.5px; color: var(--fg); }
+  .act { display: flex; align-items: center; gap: 28px; margin-top: 34px; flex-wrap: wrap; }
+  .by span { font: 11.5px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); }
+  .by p { color: var(--fg); font-size: 15px; }
+  .parts { background: var(--bg-dark); padding: 80px 0 90px; }
+  .parts-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; gap: 20px; flex-wrap: wrap; }
+  .parts-head h2 { color: var(--bright); font-size: 36px; font-weight: 600; letter-spacing: -0.6px; }
+  .key { list-style: none; padding: 0; display: flex; gap: 22px; color: var(--muted); font-size: 14px; }
+  .key li { display: flex; gap: 7px; align-items: center; }
+  :global(.w) { color: var(--blue); } :global(.u) { color: var(--comment); } :global(.x) { color: #3b4261; }
+  .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .group { background: var(--bg); border: 1px solid var(--border); }
+  .group h3 { font: 12px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); padding: 16px 22px; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .group ul { list-style: none; padding: 8px 22px; }
+  .group li { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-size: 15.5px; color: var(--muted); }
+  .group li.working { color: var(--fg); }
+  .group li.working :global(.icon) { color: var(--blue); }
+  .group li.untested :global(.icon) { color: var(--comment); }
+  .group li.missing :global(.icon) { color: #3b4261; }
+  .known { color: var(--muted); max-width: 640px; }
+  .routes { display: flex; align-items: center; gap: 16px; margin-top: 36px; flex-wrap: wrap; }
+  .routes span { font: 12px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); }
+  .routes code { padding: 7px 12px; border: 1px solid var(--border); background: var(--bg); font-size: 13px; color: var(--fg); }
+  .status { color: var(--comment); font-size: 14px; margin-top: 24px; }
+  @media (max-width: 900px) {
+    .top { padding: 20px 0 40px; }
+    .dev-head { flex-direction: column; align-items: stretch; gap: 0; }
+    .shot { width: 120px; float: left; margin-right: 20px; }
+    .crumbs { order: -1; }
+    h1 span { font-size: 38px; }
+    h1 small { font-size: 16px; }
+    .ids { flex-direction: column; gap: 4px; }
+    .act { flex-direction: column; align-items: stretch; gap: 14px; clear: both; padding-top: 24px; margin-top: 0; }
+    .act .btn { width: 100%; }
+    .parts { padding: 48px 0 56px; }
+    .parts-head h2 { font-size: 28px; }
+    .groups { grid-template-columns: 1fr; gap: 14px; }
+    .group ul { padding: 6px 16px; } .group h3 { padding: 13px 16px; }
+  }
+</style>
