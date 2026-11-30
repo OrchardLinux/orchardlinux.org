@@ -40,18 +40,6 @@ export const GROUPS: [string, string[]][] = [
   ['Storage and USB', ['storage_read', 'storage_write', 'usb_serial', 'usb_network', 'usb_host']],
 ];
 
-// What enters the boot ROM before Apple's patched iBSS: the board's own [boot] entries where it names
-// them (usbliter8 on the A12, a Pico's checkm8 or kDFU on the A5), otherwise gaster, the ibss route's
-// tool on the A7 to A11 (routes.toml). The A12 and A5 have no tool of ours that enters the boot ROM.
-const ENTRY: Record<string, string> = { usbliter8: 'usbliter8 + iBSS', 'pico-checkm8': 'checkm8 from a Pico + iBSS', kdfu: 'kDFU + iBSS' };
-function ibssEntries(entries: string[], chip: { soc: string }): string[] {
-  const named = entries.filter((e) => ENTRY[e]).map((e) => ENTRY[e]);
-  if (named.length) return named;
-  if (chip.soc === 't8020') return [ENTRY.usbliter8];
-  if (/^s5l894[02]x$/.test(chip.soc)) return [ENTRY['pico-checkm8'], ENTRY.kdfu];
-  return ['gaster + iBSS'];
-}
-
 export interface Chip { name: string; soc: string; cpid: number; foundry?: string; platform?: string }
 
 export interface Device {
@@ -71,7 +59,7 @@ export interface Device {
   features: Record<string, State>;
   glance: Record<string, State>;
   testedBy: string[];
-  routes: string[];         // how it starts: boot routes its chip takes, with what enters the boot ROM for ibss
+  routes: string[];         // how it starts: the board's [boot] entries, else its boot methods' entries (methods.toml)
 }
 
 export interface Catalog {
@@ -134,12 +122,10 @@ function familyOf(products: string[]): Device['family'] {
 export function build(files: Map<string, Buffer>, commit?: string): Catalog {
   const text = (name: string) => files.get(name)!.toString('utf8');
   const labels = parse(text('features.toml')) as Record<string, string>;
-  const methods = parse(text('methods.toml')) as Record<string, { boot_json: boolean }>;
-  const routesData = parse(text('routes.toml')) as any;
+  const methods = parse(text('methods.toml')) as Record<string, { boot_json: boolean; entries?: string[] }>;
   const chips: Chip[] = [...files.keys()].filter((n) => n.startsWith('chips/') && n.endsWith('.toml'))
     .map((n) => parse(text(n)) as unknown as Chip);
   const byCpid = new Map(chips.map((chip) => [chip.cpid, chip]));
-  const bootRoutes = Object.entries(routesData.boot ?? {}) as [string, any][];
 
   const devices: Device[] = [];
   for (const name of files.keys()) {
@@ -176,8 +162,7 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       supportLevel: Object.values(features).includes('working') ? 2 : 'kernel' in d && Object.values(features).includes('untested') ? 1 : 0,
       features, glance,
       testedBy: d.support?.tested_by ?? [],
-      routes: bootRoutes.filter(([, route]) => !route.named && (route.fits ?? []).some((fit: any) => (fit.chips ?? []).includes(chip.soc)))
-        .flatMap(([routeName]) => routeName === 'ibss' ? ibssEntries(d.boot?.entries ?? [], chip) : [routeName]),
+      routes: d.boot?.entries ?? [...new Set((d.boot?.methods ?? []).flatMap((m: string) => methods[m]?.entries ?? []))],
     });
   }
   // Slugs must be unique: a clash keeps the board name.
