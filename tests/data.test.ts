@@ -86,3 +86,15 @@ test('each product gets the drawing of its button layout', async () => {
   assert.equal(frameOf(['iPad11,6']), 'ipad-home');          // iPad 8
   assert.equal(frameOf(['iPad8,1']), 'ipad-no-home');        // iPad Pro 11-inch
 });
+
+test("the ibss route names what enters the boot ROM, from the board's data", async () => {
+  const { build } = await import('../src/lib/catalog.ts');
+  const f = (entries: Record<string, string>) => new Map(Object.entries(entries).map(([k, v]) => [k, Buffer.from(v)]));
+  const base = { 'features.toml': '', 'methods.toml': '', 'routes.toml': '[boot.palera1n]\nfits = [{ chips = ["t8010"] }]\n[boot.ibss]\nfits = [{ chips = ["t8010", "t8020"] }]\n',
+    'chips/t8010.toml': 'cpid = 0x8010\nname = "A10"\nsoc = "t8010"\n', 'chips/t8020.toml': 'cpid = 0x8020\nname = "A12"\nsoc = "t8020"\n' };
+  const c = build(f({ ...base,
+    'devices/n841/device.toml': '[device]\nname = "iPhone XR"\napple_products = ["iPhone11,8"]\n[match.dfu]\nchip = 0x8020\n[boot]\nmethods = ["custom-dfu-recovery"]\nentries = ["usbliter8"]\n',
+    'devices/j71b/device.toml': '[device]\nname = "iPad 6 (Wi-Fi)"\napple_products = ["iPad7,5"]\n[match.dfu]\nchip = 0x8010\n' }));
+  assert.deepEqual(c.devices.find((d) => d.profile === 'n841')!.routes, ['usbliter8 + iBSS']);
+  assert.deepEqual(c.devices.find((d) => d.profile === 'j71b')!.routes, ['palera1n', 'gaster + iBSS']);
+});

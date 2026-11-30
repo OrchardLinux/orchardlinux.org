@@ -40,6 +40,18 @@ export const GROUPS: [string, string[]][] = [
   ['Storage and USB', ['storage_read', 'storage_write', 'usb_serial', 'usb_network', 'usb_host']],
 ];
 
+// What enters the boot ROM before Apple's patched iBSS: the board's own [boot] entries where it names
+// them (usbliter8 on the A12, a Pico's checkm8 or kDFU on the A5), otherwise gaster, the ibss route's
+// tool on the A7 to A11 (routes.toml). The A12 and A5 have no tool of ours that enters the boot ROM.
+const ENTRY: Record<string, string> = { usbliter8: 'usbliter8 + iBSS', 'pico-checkm8': 'checkm8 from a Pico + iBSS', kdfu: 'kDFU + iBSS' };
+function ibssEntries(entries: string[], chip: { soc: string }): string[] {
+  const named = entries.filter((e) => ENTRY[e]).map((e) => ENTRY[e]);
+  if (named.length) return named;
+  if (chip.soc === 't8020') return [ENTRY.usbliter8];
+  if (/^s5l894[02]x$/.test(chip.soc)) return [ENTRY['pico-checkm8'], ENTRY.kdfu];
+  return ['gaster + iBSS'];
+}
+
 export interface Chip { name: string; soc: string; cpid: number; foundry?: string; platform?: string }
 
 export interface Device {
@@ -59,7 +71,7 @@ export interface Device {
   features: Record<string, State>;
   glance: Record<string, State>;
   testedBy: string[];
-  routes: string[];         // boot routes its chip takes, in orchard's order
+  routes: string[];         // how it starts: boot routes its chip takes, with what enters the boot ROM for ibss
 }
 
 export interface Catalog {
@@ -165,7 +177,7 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       features, glance,
       testedBy: d.support?.tested_by ?? [],
       routes: bootRoutes.filter(([, route]) => !route.named && (route.fits ?? []).some((fit: any) => (fit.chips ?? []).includes(chip.soc)))
-        .map(([routeName]) => routeName),
+        .flatMap(([routeName]) => routeName === 'ibss' ? ibssEntries(d.boot?.entries ?? [], chip) : [routeName]),
     });
   }
   // Slugs must be unique: a clash keeps the board name.

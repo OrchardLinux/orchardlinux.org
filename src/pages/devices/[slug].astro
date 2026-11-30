@@ -16,7 +16,6 @@ const SHORT: Record<string, string> = { screen_off: 'Screen off', touch: 'Touch'
   camera: 'Camera', video_decode_hevc: 'HEVC video decode' };
 const label = (key: string) => SHORT[key] ?? labels[key] ?? key;
 const groups = GROUPS.map(([title, keys]) => [title, keys.filter((k) => d.features[k] && d.features[k] !== 'none')] as const).filter(([, keys]) => keys.length);
-const ROUTE: Record<string, string> = { ibss: 'gaster + iBSS' };
 const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.inBuild ? 'in the build' : 'described';
 ---
 <Layout title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={`What works on the ${d.name} with Orchard.`} current="devices">
@@ -62,7 +61,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
               </div>
             ))}
           </div>}
-      {d.routes.length > 0 && <div class="routes"><span>Starts with</span>{d.routes.map((r) => <code>{ROUTE[r] ?? r}</code>)}</div>}
+      {d.routes.length > 0 && <div class="routes"><span>Starts with</span>{d.routes.map((r) => <code>{r}</code>)}</div>}
       <p class="status">Status: {status}.</p>
     </div>
   </section>
