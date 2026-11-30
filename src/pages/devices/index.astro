@@ -31,12 +31,12 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
       <div class="toolbar">
         <label class="search"><Icon name="search" size={16} /><input type="search" placeholder="Type your model" aria-label="Type your model" data-q /></label>
         <div class="seg" data-group="fam">
-          <button type="button" class="on" data-v="">All</button>
-          {['iPad', 'iPhone', 'iPod touch'].map((f) => <button type="button" data-v={f}>{f}</button>)}
+          <button type="button" class="on" data-v=""><span class="bw" data-text="All">All</span></button>
+          {['iPad', 'iPhone', 'iPod touch'].map((f) => <button type="button" data-v={f}><span class="bw" data-text={f}>{f}</span></button>)}
         </div>
         <div class="seg chips" data-group="chip">
-          <button type="button" class="on" data-v="">All chips</button>
-          {chipNames.map((c) => <button type="button" data-v={c}>{c}</button>)}
+          <button type="button" class="on" data-v=""><span class="bw" data-text="All chips">All chips</span></button>
+          {chipNames.map((c) => <button type="button" data-v={c}><span class="bw" data-text={c}>{c}</span></button>)}
         </div>
       </div>
       <div class="table" role="table">

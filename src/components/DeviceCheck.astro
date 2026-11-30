@@ -25,8 +25,8 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Family">
-        <button type="button" class="on" data-family="">All <span>{shown.length}</span></button>
-        {families.map(([f, n]) => <button type="button" data-family={f}>{f} <span>{n}</span></button>)}
+        <button type="button" class="on" data-family=""><span class="bw" data-text="All">All</span><span class="n">{shown.length}</span></button>
+        {families.map(([f, n]) => <button type="button" data-family={f}><span class="bw" data-text={f}>{f}</span><span class="n">{n}</span></button>)}
       </div>
       <ul class="legend">
         {GLANCE.map((g) => <li><Icon name={g.icon} size={15} />{g.label}</li>)}
@@ -58,7 +58,7 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
   .controls { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
   .seg { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border); }
   .seg button { background: none; border: 0; padding: 8px 14px; color: var(--muted); font: 15px var(--sans); cursor: pointer; }
-  .seg button span { font-family: var(--mono); font-size: 12px; color: var(--comment); margin-left: 6px; }
+  .seg button .n { font-family: var(--mono); font-size: 12px; color: var(--comment); margin-left: 6px; }
   .seg button.on { background: var(--surface); color: var(--bright); font-weight: 600; }
   .legend { display: flex; gap: 20px; list-style: none; padding: 0; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
   .legend li { display: flex; align-items: center; gap: 6px; }

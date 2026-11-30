@@ -29,8 +29,8 @@ const small = [
       <h1 class="h1">Tools</h1>
       <p class="lead">What we build to put Linux on iPads and iPhones, and to use it there.</p>
       <div class="filter" role="group" aria-label="Category">
-        <button type="button" class="on" data-cat="">All</button>
-        {CATEGORIES.map(([k, l]) => <button type="button" data-cat={k}>{l}</button>)}
+        <button type="button" class="on" data-cat=""><span class="bw" data-text="All">All</span></button>
+        {CATEGORIES.map(([k, l]) => <button type="button" data-cat={k}><span class="bw" data-text={l}>{l}</span></button>)}
       </div>
     </div>
   </section>

@@ -35,7 +35,7 @@ const links = [
       <a class="brand" href="/"><img src="/brand/pear-mono.svg" alt="" />Orchard Linux</a>
       <nav class="nav-links" aria-label="Main">
         {links.map((link) => (
-          <a href={link.href} class={current === link.key ? 'current' : ''} aria-current={current === link.key ? 'page' : undefined}>{link.label}</a>
+          <a href={link.href} class={current === link.key ? 'current' : ''} aria-current={current === link.key ? 'page' : undefined}><span class="bw" data-text={link.label}>{link.label}</span></a>
         ))}
         <a class="gh" href="https://github.com/OrchardLinux" aria-label="GitHub"><Icon name="github" size={20} /></a>
         <a class="btn primary" href="/download">Download</a>

@@ -134,3 +134,7 @@ body .tabs a:not([aria-selected='true']):hover strong { color: var(--bright); }
 body .search:focus-within { border-color: #3b4261; }
 body .search:focus-within input { outline: none; }
 body .search input:focus-visible { outline: none; }
+
+/* Labels that turn bold when selected keep one width: an invisible bold copy holds the space. */
+.bw { display: inline-flex; flex-direction: column; align-items: center; }
+.bw::after { content: attr(data-text); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; user-select: none; pointer-events: none; speak: never; }
