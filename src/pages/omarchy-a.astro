@@ -2,9 +2,9 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import wordmarkSvg from '../../public/brand/omarchy-wordmark.svg?raw';
-// The wordmark in Tokyo Night blue to pink-violet, top to bottom (the installer's #7aa2f7 → #bb9af7).
+// The wordmark in Tokyo Night blue to pink, top to bottom (#7aa2f7 → #f7768e), with a pixel drop shadow.
 const wordmark = wordmarkSvg
-  .replace(/<svg([^>]*)>/, '<svg$1 class="wordmark" role="img" aria-label="Omarchy"><defs><linearGradient id="wordmark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa2f7"/><stop offset="1" stop-color="#bb9af7"/></linearGradient></defs>')
+  .replace(/<svg([^>]*)>/, '<svg$1 class="wordmark" role="img" aria-label="Omarchy"><defs><linearGradient id="wordmark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa2f7"/><stop offset="1" stop-color="#f7768e"/></linearGradient></defs>')
   .replace(/\s(width|height)="[^"]*"/g, (m, attr, offset, all) => (all.indexOf('<path') > offset ? '' : m))
   .replace('fill="#ffffff"', 'fill="url(#wordmark-fill)"');
 import Icon from '../components/Icon.astro';
@@ -113,7 +113,8 @@ const steps = [
   .hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26,27,38,.8) 0%, rgba(26,27,38,.2) 15%, rgba(26,27,38,.35) 40%, var(--bg) 100%); }
   .hero { position: relative; z-index: 1; padding: 100px 0 110px; }
   .copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .copy :global(.wordmark) { display: block; width: 600px; max-width: 80vw; height: auto; aspect-ratio: 120 / 28.15; }
+  .copy :global(.wordmark) { display: block; width: 600px; max-width: 80vw; height: auto; aspect-ratio: 120 / 28.15;
+    filter: drop-shadow(0 6px 0 rgba(12, 12, 20, .85)) drop-shadow(0 18px 40px rgba(8, 8, 14, .8)); }
   .tag { color: var(--bright); font-size: 44px; font-weight: 600; letter-spacing: -0.9px; margin-top: 38px; }
   .actions { display: flex; gap: 14px; margin-top: 72px; }
   .devices { position: relative; width: 1034px; max-width: 100%; margin: 104px auto 0; }
