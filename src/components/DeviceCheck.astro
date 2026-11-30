@@ -117,10 +117,9 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
     let family = '';
     let open = false;
     const update = () => {
-      // A search shows every match; otherwise the list stays at its first rows until expanded.
-      const searching = search.value.trim() !== '';
+      // The matches, searched or not, stay at the first rows until expanded.
       const matching = rows.filter((row) => (!family || row.dataset.fam === family) && matches(row, search.value));
-      const limit = searching || open ? Infinity : FIRST;
+      const limit = open ? Infinity : FIRST;
       rows.forEach((row) => (row.hidden = true));
       matching.slice(0, limit).forEach((row) => (row.hidden = false));
       const visible = Math.min(matching.length, limit);
@@ -128,13 +127,13 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
       empty.hidden = visible > 0;
       if (expand) {
         const more = matching.length - FIRST;
-        expand.hidden = searching || more <= 0;
+        expand.hidden = more <= 0;
         expand.querySelector('.idle')!.textContent = `Show ${more} more models`;
         expand.setAttribute('aria-expanded', String(open));
       }
     };
     expand?.addEventListener('click', () => { open = !open; update(); });
-    search.addEventListener('input', update);
+    search.addEventListener('input', () => { open = false; update(); });
     for (const button of section.querySelectorAll<HTMLButtonElement>('[data-family]')) {
       button.addEventListener('click', () => {
         family = button.dataset.family ?? '';
