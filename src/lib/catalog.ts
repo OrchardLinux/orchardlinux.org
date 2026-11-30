@@ -221,4 +221,7 @@ export function frameOf(products: string[]): Frame {
   return g === 8 || g >= 13 ? 'ipad-no-home' : 'ipad-home';
 }
 
+// A board as Apple writes it: J71b, N841, J72t.
+export const boardLabel = (profile: string) => profile.toUpperCase().replace(/^([A-Z]+\d+)([A-Z]*)$/, (_, a, b) => a + b.toLowerCase());
+
 export const chipLabel = (chip: Chip) => (chip.foundry ? `${chip.name}, ${chip.foundry}` : chip.name);

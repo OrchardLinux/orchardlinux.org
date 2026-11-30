@@ -13,7 +13,7 @@ const chipNames = [...new Set(chips.map((c) => c.name.replace(/X$/, '')))]
   .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
 const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GLANCE];
 ---
-<Layout title="Devices · Orchard Linux" description="Every iPad and iPhone Orchard knows, and what works on each." current="devices">
+<Layout image="/og/devices.png" title="Devices · Orchard Linux" description="Every iPad and iPhone Orchard knows, and what works on each." current="devices">
   <section class="top">
     <div class="wrap head-row">
       <div>

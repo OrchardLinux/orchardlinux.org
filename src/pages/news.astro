@@ -21,7 +21,7 @@ const MAX = 4;
 const versions = (rs: NewsItem[]) => (rs.length === 1 ? rs[0].version : `${rs[rs.length - 1].version} – ${rs[0].version}`);
 const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
-<Layout title="News · Orchard Linux" description="Every release of Omarchy A, Orchard and the orchard command." current="news">
+<Layout image="/og/news.png" title="News · Orchard Linux" description="Every release of Omarchy A, Orchard and the orchard command." current="news">
   <section class="top">
     <div class="wrap">
       <h1 class="h1">News</h1>

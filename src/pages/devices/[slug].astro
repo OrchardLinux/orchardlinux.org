@@ -1,7 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, GROUPS, chipLabel, tip, type Device } from '../../lib/catalog';
+import { catalog, GROUPS, boardLabel, chipLabel, tip, type Device } from '../../lib/catalog';
+import { deviceCardPath } from '../../lib/og';
 import DeviceFrame from '../../components/DeviceFrame.astro';
 
 export async function getStaticPaths() {
@@ -18,7 +19,7 @@ const label = (key: string) => SHORT[key] ?? labels[key] ?? key;
 const groups = GROUPS.map(([title, keys]) => [title, keys.filter((k) => d.features[k] && d.features[k] !== 'none')] as const).filter(([, keys]) => keys.length);
 const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.inBuild ? 'in the build' : 'described';
 ---
-<Layout title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={`What works on the ${d.name} with Orchard.`} current="devices">
+<Layout image={deviceCardPath(d)} title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={`What works on the ${d.name} with Orchard.`} current="devices">
   <section class="top">
     <div class="wrap dev-head">
       <div class="shot"><DeviceFrame device={d} /></div>
@@ -28,7 +29,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
         {d.variant && <p class="variant">{d.variant}</p>}
         <dl class="specs">
           <div><dt>Chip</dt><dd>{chipLabel(d.chip)} <span>{d.chip.soc.toUpperCase()}</span></dd></div>
-          <div><dt>Board</dt><dd>{d.profile.toUpperCase().replace(/^([A-Z]+\d+)([A-Z]*)$/, (_, a, b) => a + b.toLowerCase())}</dd></div>
+          <div><dt>Board</dt><dd>{boardLabel(d.profile)}</dd></div>
           <div><dt>Model</dt><dd>{d.products.join(', ')}</dd></div>
           {d.testedBy.length > 0 && <div><dt>Tested by</dt><dd>{d.testedBy.map((h, i) => <>{i > 0 && ', '}<a class="person" href={`https://github.com/${h}`}>{h}</a></>)}</dd></div>}
         </dl>
