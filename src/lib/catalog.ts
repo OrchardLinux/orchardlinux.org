@@ -54,6 +54,8 @@ export interface Device {
   chip: Chip;
   inBuild: boolean;         // orchard builds a kernel for it
   installs: boolean;        // every install requirement is met and storage writes work
+  installState: State;      // as orchard's table: storage_write's state where every other requirement is met, else missing
+  supportLevel: 0 | 1 | 2;  // 2: something works, 1: something should work (untested), 0: only described
   features: Record<string, State>;
   glance: Record<string, State>;
   testedBy: string[];
@@ -158,6 +160,8 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       chip,
       inBuild: 'kernel' in d,
       installs: canInstall && features.storage_write === 'working',
+      installState: canInstall ? features.storage_write : 'missing',
+      supportLevel: Object.values(features).includes('working') ? 2 : 'kernel' in d && Object.values(features).includes('untested') ? 1 : 0,
       features, glance,
       testedBy: d.support?.tested_by ?? [],
       routes: bootRoutes.filter(([, route]) => !route.named && (route.fits ?? []).some((fit: any) => (fit.chips ?? []).includes(chip.soc)))
@@ -177,10 +181,13 @@ const chipOrder = (chip: Chip): [number, string] => {
   const m = chip.name.match(/A(\d+)(.*)/);
   return m ? [Number(m[1]), m[2]] : [0, ''];
 };
-// Devices where anything works come before those Orchard only describes; each group in chip order.
-export const hasSupport = (d: Device) => d.installs || Object.values(d.features).some((state) => state === 'working');
+// Devices where something works first, then those where something should work, then those Orchard only
+// describes; each group in chip order.
+// A state as the lists show it: works, should work (a driver exists, nobody has tried it), not yet.
+export const look = (state: State) => (state === 'working' ? 'on' : state === 'untested' ? 'maybe' : 'off');
+export const LOOK_LABEL: Record<string, string> = { on: 'works', maybe: 'should work, nobody has tried it yet', off: 'not yet' };
 export function bySupportThenChip(a: Device, b: Device): number {
-  return Number(hasSupport(b)) - Number(hasSupport(a)) || byChip(a, b);
+  return b.supportLevel - a.supportLevel || byChip(a, b);
 }
 
 export function byChip(a: Device, b: Device): number {

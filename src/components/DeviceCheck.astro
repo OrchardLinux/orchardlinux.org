@@ -1,11 +1,12 @@
 ---
 // "Does my device work?": every board that installs, from the catalog. Same component on / and /omarchy-a.
 import Icon from './Icon.astro';
-import { catalog, byChip, GLANCE } from '../lib/catalog';
+import { catalog, byChip, GLANCE, look, LOOK_LABEL } from '../lib/catalog';
 interface Props { title?: string; tone?: 'dark' | 'light'; id?: string }
 const { title = 'Does my device work?', tone = 'dark', id = 'devices' } = Astro.props;
 const { devices } = await catalog();
-const shown = devices.filter((d) => d.installs).sort(byChip);
+// Every board orchard's device table lists: all install requirements met (storage writes may still be untested).
+const shown = devices.filter((d) => d.installState !== 'missing').sort(byChip);
 const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d) => d.family === f).length] as const).filter(([, n]) => n);
 ---
 <section class:list={['section', 'check', { dark: tone === 'dark' }]} id={id} data-check>
@@ -32,13 +33,14 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
         {GLANCE.map((g) => <li><Icon name={g.icon} size={15} />{g.label}</li>)}
       </ul>
     </div>
+    <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, nobody has tried it yet</li><li><i class="off"></i>Not yet</li></ul>
     <ul class="rows" style={`--half: ${Math.ceil(shown.length / 2)}`}>
       {shown.map((d) => (
-        <li data-name={`${d.model} ${d.variant} ${d.products.join(' ')}`.toLowerCase()} data-fam={d.family}>
+        <li data-name={[`${d.model} ${d.variant}`, d.name, ...d.products].join('|').toLowerCase()} data-fam={d.family}>
           <a href={`/devices/${d.slug}`}>
             <span class="glyph"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /></span>
             <span class="name"><strong>{d.model}</strong>{d.variant && <em>{d.variant}</em>}<small>{d.chip.name}</small></span>
-            <span class="feat">{GLANCE.map((g) => <span class={d.glance[g.key] === 'working' ? 'on' : 'off'} title={g.label}><Icon name={g.icon} size={17} /></span>)}</span>
+            <span class="feat">{GLANCE.map((g) => <span class={look(d.glance[g.key])} title={`${g.label}: ${LOOK_LABEL[look(d.glance[g.key])]}`}><Icon name={g.icon} size={17} /></span>)}</span>
           </a>
         </li>
       ))}
@@ -62,6 +64,10 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
   .seg button.on { background: var(--surface); color: var(--bright); font-weight: 600; }
   .legend { display: flex; gap: 20px; list-style: none; padding: 0; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
   .legend li { display: flex; align-items: center; gap: 6px; }
+  .key { list-style: none; padding: 0; display: flex; gap: 22px; margin: -12px 0 20px; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
+  .key li { display: flex; align-items: center; gap: 8px; }
+  .key i { width: 10px; height: 10px; }
+  .key .on { background: var(--blue); } .key .maybe { background: var(--maybe); } .key .off { background: var(--off); }
   /* Two columns read top to bottom, then the next: the sorted order stays in reading order. */
   .rows { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--half), auto); grid-auto-flow: column; column-gap: 32px; border-top: 1px solid var(--border); }
   .rows li { border-bottom: 1px solid var(--border); }
@@ -96,10 +102,11 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
     const empty = section.querySelector<HTMLElement>('[data-empty]')!;
     let family = '';
     const update = () => {
-      const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const query = search.value.toLowerCase().trim().replace(/\s+/g, ' ');
       let visible = 0;
       for (const row of rows) {
-        const show = (!family || row.dataset.fam === family) && words.every((w) => row.dataset.name!.includes(w));
+        const show = (!family || row.dataset.fam === family)
+          && (!query || row.dataset.name!.split('|').some((part) => part.startsWith(query) || part.includes(' ' + query) || part.includes(query) && /\d,\d/.test(part)));
         row.hidden = !show;
         visible += show ? 1 : 0;
       }

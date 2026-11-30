@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, bySupportThenChip, GLANCE } from '../../lib/catalog';
+import { catalog, bySupportThenChip, GLANCE, look, LOOK_LABEL } from '../../lib/catalog';
 
 const { devices, chips } = await catalog();
 const all = [...devices].sort(bySupportThenChip);
@@ -39,6 +39,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
           {chipNames.map((c) => <button type="button" data-v={c}><span class="bw" data-text={c}>{c}</span></button>)}
         </div>
       </div>
+      <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, nobody has tried it yet</li><li><i class="off"></i>Not yet</li></ul>
       <div class="table" role="table">
         <div class="thead" role="row">
           <span class="c-dev">Device</span><span class="c-chip">Chip</span>
@@ -46,12 +47,12 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
           <span class="c-by">Tested by</span>
         </div>
         {all.map((d) => (
-          <div class="tr" role="row" data-name={`${d.model} ${d.variant} ${d.name} ${d.products.join(' ')} ${d.profile}`.toLowerCase()} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
+          <div class="tr" role="row" data-name={[`${d.model} ${d.variant}`, d.name, ...d.products, d.profile].join('|').toLowerCase()} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
             <span class="c-dev"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
             <span class="c-chip">{d.chip.name}</span>
             <span class="c-feat feat">
-              <span class={d.installs ? 'on' : 'off'} title="Installs"><Icon name="download" size={17} /></span>
-              {GLANCE.map((g) => <span class={d.glance[g.key] === 'working' ? 'on' : 'off'} title={g.label}><Icon name={g.icon} size={17} /></span>)}
+              <span class={look(d.installState)} title={`Installs: ${LOOK_LABEL[look(d.installState)]}`}><Icon name="download" size={17} /></span>
+              {GLANCE.map((g) => <span class={look(d.glance[g.key])} title={`${g.label}: ${LOOK_LABEL[look(d.glance[g.key])]}`}><Icon name={g.icon} size={17} /></span>)}
             </span>
             <span class="c-by"><span class="who">{d.testedBy.length > 0 && <a class="person" href={`https://github.com/${d.testedBy[0]}`}>{d.testedBy[0]}</a>}{d.testedBy.length > 1 && <span class="more">+{d.testedBy.length - 1}</span>}</span><Icon name="chevron-right" size={16} /></span>
           </div>
@@ -101,6 +102,10 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .c-by { width: 210px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14.5px; }
   .tr:hover strong { color: var(--blue); }
   .none { color: var(--muted); padding: 24px 0; }
+  .key { list-style: none; padding: 0; display: flex; gap: 22px; margin: 0 0 16px; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
+  .key li { display: flex; align-items: center; gap: 8px; }
+  .key i { width: 10px; height: 10px; }
+  .key .on { background: var(--blue); } .key .maybe { background: var(--maybe); } .key .off { background: var(--off); }
   @media (max-width: 900px) {
     .top { padding: 36px 0 24px; }
     .head-row { flex-direction: column; align-items: flex-start; gap: 20px; }
@@ -127,11 +132,11 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   const state: Record<string, string> = { fam: '', chip: '' };
   const q = root.querySelector<HTMLInputElement>('[data-q]')!;
   const update = () => {
-    const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const query = q.value.toLowerCase().trim().replace(/\s+/g, ' ');
     let n = 0;
     for (const row of rows) {
       const show = (!state.fam || row.dataset.fam === state.fam) && (!state.chip || row.dataset.chip === state.chip)
-        && words.every((w) => row.dataset.name!.includes(w));
+        && (!query || row.dataset.name!.split('|').some((part) => part.startsWith(query) || part.includes(' ' + query) || part.includes(query) && /\d,\d/.test(part)));
       row.hidden = !show; n += show ? 1 : 0;
     }
     root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;

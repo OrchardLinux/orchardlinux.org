@@ -46,7 +46,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
     <div class="wrap">
       <div class="parts-head">
         <h2>What works</h2>
-        <ul class="key"><li><Icon name="check" size={15} class="w" />Works</li><li><Icon name="circle-dashed" size={15} class="u" />Untested</li><li><Icon name="minus" size={15} class="x" />Not yet</li></ul>
+        <ul class="key"><li><Icon name="check" size={15} class="w" />Works</li><li><Icon name="circle-dashed" size={15} class="u" />Should work, nobody has tried it yet</li><li><Icon name="minus" size={15} class="x" />Not yet</li></ul>
       </div>
       {groups.length === 0
         ? <p class="known">Orchard knows this {d.family}'s identity and boot data, from public sources. It doesn't build for it yet: bring it up and its parts show here.</p>
@@ -90,7 +90,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
   .parts-head h2 { color: var(--bright); font-size: 36px; font-weight: 600; letter-spacing: -0.6px; }
   .key { list-style: none; padding: 0; display: flex; gap: 22px; color: var(--muted); font-size: 14px; }
   .key li { display: flex; gap: 7px; align-items: center; }
-  :global(.w) { color: var(--blue); } :global(.u) { color: var(--comment); } :global(.x) { color: #3b4261; }
+  :global(.w) { color: var(--blue); } :global(.u) { color: var(--maybe); } :global(.x) { color: #3b4261; }
   .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .group { background: var(--bg); border: 1px solid var(--border); }
   .group h3 { font: 12px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--comment); padding: 16px 22px; border-bottom: 1px solid var(--border); font-weight: 400; }
@@ -98,7 +98,7 @@ const status = d.installs ? 'installs' : d.inBuild ? 'in the build' : 'described
   .group li { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-size: 15.5px; color: var(--muted); }
   .group li.working { color: var(--fg); }
   .group li.working :global(.icon) { color: var(--blue); }
-  .group li.untested :global(.icon) { color: var(--comment); }
+  .group li.untested :global(.icon) { color: var(--maybe); }
   .group li.missing :global(.icon) { color: #3b4261; }
   .known { color: var(--muted); max-width: 640px; }
   .routes { display: flex; align-items: center; gap: 16px; margin-top: 36px; flex-wrap: wrap; }
