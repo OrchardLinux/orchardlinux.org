@@ -1,9 +1,10 @@
 name: Site
 
 # Builds the site from the live data and deploys it to Cloudflare Pages.
-# The device catalog (orchard), the releases (omarchy-a, orchard, tools) and their
-# repositories send `repository_dispatch: data-changed` when something changes;
-# a daily build catches anything a signal missed.
+# Every 15 minutes a check compares what the live site was built from (/build.json: the
+# device catalog's commit, the newest release of omarchy-a, orchard and tools) with the
+# sources, and rebuilds only when one changed. A repository can also send
+# `repository_dispatch: data-changed` for an immediate rebuild.
 on:
   push:
     branches: [main]
@@ -11,7 +12,7 @@ on:
   repository_dispatch:
     types: [data-changed]
   schedule:
-    - cron: '17 5 * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +23,32 @@ permissions:
   contents: read
 
 jobs:
+  changed:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      rebuild: ${{ steps.compare.outputs.rebuild }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          live=$(curl -fsS --max-time 20 https://orchardlinux.org/build.json || echo '{}')
+          catalog=$(curl -fsSL --max-time 20 https://github.com/OrchardLinux/orchard/releases/download/catalog-v1/catalog.json | jq -r .commit)
+          releases='{}'
+          for repo in OrchardLinux/omarchy-a OrchardLinux/orchard OrchardLinux/tools; do
+            tag=$(gh api "repos/$repo/releases?per_page=30" --jq '[.[] | select(.prerelease | not) | select(.draft | not) | select(.tag_name | test("^v?[0-9]"))][0].tag_name | ltrimstr("v")')
+            releases=$(jq -c --arg r "$repo" --arg t "$tag" '. + {($r): $t}' <<<"$releases")
+          done
+          now=$(jq -cS -n --arg c "$catalog" --argjson r "$releases" '{catalog: $c, releases: $r}')
+          was=$(jq -cS '{catalog, releases}' <<<"$live" 2>/dev/null || echo '{}')
+          echo "live: $was"; echo "now:  $now"
+          if [ "$now" = "$was" ]; then echo rebuild=false >> "$GITHUB_OUTPUT"; else echo rebuild=true >> "$GITHUB_OUTPUT"; fi
+
   build:
+    needs: changed
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.changed.outputs.rebuild == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,7 +71,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
