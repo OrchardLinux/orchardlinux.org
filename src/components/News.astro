@@ -16,7 +16,7 @@ const items = (await news()).filter((n) => !project || n.project === project).sl
         <li>
           <a href={n.url}>
             <span class="meta"><span>{shortDate(n.date)}</span><b>{n.project} {n.version}</b></span>
-            <span class="body">{n.highlights.map((h, i) => (i === 0 ? <strong>{h}</strong> : <p>{h}</p>))}</span>
+            <span class="body">{n.highlights.slice(0, 2).map((h, i) => (i === 0 ? <strong>{h}</strong> : <p>{h}</p>))}</span>
             <Icon name="arrow-right" size={18} class="arrow" />
           </a>
         </li>

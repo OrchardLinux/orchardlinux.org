@@ -10,6 +10,6 @@ const parts = command.split(/(?<=\/)/);
   <div class="cmd">
     <span class="prompt">$</span>
     <code>{parts.map((part, i) => <>{part}{i < parts.length - 1 && <wbr />}</>)}</code>
-    <button class="copy-btn" type="button" data-copy={command} aria-label="Copy command"><Icon name="copy" size={14} /><span>Copy</span></button>
+    <button class="copy-btn" type="button" data-copy={command} aria-label="Copy command"><span class="swap"><Icon name="copy" size={14} class="idle" /><Icon name="check" size={14} class="done" /></span><span class="swap label"><span class="idle">Copy</span><span class="done">Copied</span></span></button>
   </div>
 </div>

@@ -56,7 +56,7 @@ export function news(): Promise<NewsItem[]> {
         version: r.tag_name.replace(/^v/, ''),
         date: new Date(r.published_at),
         url: r.html_url,
-        highlights: highlights(r.body ?? ''),
+        highlights: highlights(r.body ?? '', 3),
       }))));
     return all.flat().sort((a, b) => b.date.getTime() - a.date.getTime());
   })();

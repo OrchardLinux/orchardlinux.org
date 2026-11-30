@@ -71,6 +71,12 @@ code, .mono { font-family: var(--mono); }
 .cmd code { flex: 1; overflow-x: auto; white-space: nowrap; }
 .copy-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--border); background: none; color: var(--muted); font: 14px var(--sans); cursor: pointer; flex: none; }
 .copy-btn:hover { color: var(--bright); }
+/* Copy and Copied share one cell: the wider label sets the width, so the button never resizes. */
+.copy-btn .swap { display: inline-grid; }
+.copy-btn .swap > * { grid-area: 1 / 1; }
+.copy-btn .done { visibility: hidden; }
+.copy-btn.copied .idle { visibility: hidden; }
+.copy-btn.copied .done { visibility: visible; color: var(--green); }
 .cmd-label { color: var(--muted); font-size: 15px; font-weight: 600; margin-bottom: 10px; }
 
 /* Device rows */
@@ -105,7 +111,7 @@ code, .mono { font-family: var(--mono); }
   .nav.open .nav-links a:not(.btn), .nav.open .nav-links .gh { display: block; }
   .cmd { align-items: flex-start; padding: 14px; font-size: 13px; }
   .cmd code { white-space: normal; overflow-wrap: anywhere; line-height: 1.55; }
-  .copy-btn span { display: none; }
+  .copy-btn .label { display: none; }
   .btn.block-mobile { width: 100%; }
   .footer { flex-direction: column-reverse; padding: 32px 20px 40px; gap: 18px; }
   .footer nav { flex-wrap: wrap; gap: 18px; }
