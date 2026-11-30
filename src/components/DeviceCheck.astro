@@ -2,6 +2,7 @@
 // "Does my device work?": every board that installs, from the catalog. Same component on / and /omarchy-a.
 import Icon from './Icon.astro';
 import { catalog, byChip, GLANCE, look, tip } from '../lib/catalog';
+import { searchNames, searchTags } from '../lib/search';
 interface Props { title?: string; tone?: 'dark' | 'light'; id?: string }
 const { title = 'Does my device work?', tone = 'dark', id = 'devices' } = Astro.props;
 const { devices } = await catalog();
@@ -36,7 +37,7 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
     <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, untested</li><li><i class="off"></i>Not yet</li></ul>
     <ul class="rows" style={`--half: ${Math.ceil(shown.length / 2)}`}>
       {shown.map((d) => (
-        <li data-name={[`${d.model} ${d.variant}`, d.name, ...d.products].join('|').toLowerCase()} data-fam={d.family}>
+        <li data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family}>
           <a href={`/devices/${d.slug}`}>
             <span class="glyph"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /></span>
             <span class="name"><strong>{d.model}</strong>{d.variant && <em>{d.variant}</em>}<small>{d.chip.name}</small></span>
@@ -96,17 +97,17 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
 </style>
 
 <script>
+  import { matches } from '../scripts/match';
   for (const section of document.querySelectorAll<HTMLElement>('[data-check]')) {
     const search = section.querySelector<HTMLInputElement>('[data-search]')!;
     const rows = [...section.querySelectorAll<HTMLElement>('.rows li')];
     const empty = section.querySelector<HTMLElement>('[data-empty]')!;
     let family = '';
     const update = () => {
-      const query = search.value.toLowerCase().trim().replace(/\s+/g, ' ');
       let visible = 0;
       for (const row of rows) {
         const show = (!family || row.dataset.fam === family)
-          && (!query || row.dataset.name!.split('|').some((part) => part.startsWith(query) || part.includes(' ' + query) || part.includes(query) && /\d,\d/.test(part)));
+          && matches(row, search.value);
         row.hidden = !show;
         visible += show ? 1 : 0;
       }

@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import { catalog, bySupportThenChip, GLANCE, look, tip } from '../../lib/catalog';
+import { searchNames, searchTags } from '../../lib/search';
 
 const { devices, chips } = await catalog();
 const all = [...devices].sort(bySupportThenChip);
@@ -47,7 +48,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
           <span class="c-by">Tested by</span>
         </div>
         {all.map((d) => (
-          <div class="tr" role="row" data-name={[`${d.model} ${d.variant}`, d.name, ...d.products, d.profile].join('|').toLowerCase()} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
+          <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
             <span class="c-dev"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
             <span class="c-chip">{d.chip.name}</span>
             <span class="c-feat feat">
@@ -129,16 +130,16 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
 </style>
 
 <script>
+  import { matches } from '../../scripts/match';
   const root = document.querySelector<HTMLElement>('[data-devices]')!;
   const rows = [...root.querySelectorAll<HTMLElement>('.tr')];
   const state: Record<string, string> = { fam: '', chip: '' };
   const q = root.querySelector<HTMLInputElement>('[data-q]')!;
   const update = () => {
-    const query = q.value.toLowerCase().trim().replace(/\s+/g, ' ');
     let n = 0;
     for (const row of rows) {
       const show = (!state.fam || row.dataset.fam === state.fam) && (!state.chip || row.dataset.chip === state.chip)
-        && (!query || row.dataset.name!.split('|').some((part) => part.startsWith(query) || part.includes(' ' + query) || part.includes(query) && /\d,\d/.test(part)));
+        && matches(row, q.value);
       row.hidden = !show; n += show ? 1 : 0;
     }
     root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
