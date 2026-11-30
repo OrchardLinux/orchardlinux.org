@@ -2,9 +2,9 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import wordmarkSvg from '../../public/brand/omarchy-wordmark.svg?raw';
-// The wordmark in Tokyo Night blue to pink, top to bottom (#7aa2f7 → #f7768e), with a pixel drop shadow.
+// The wordmark in Tokyo Night blue to pink-violet, top to bottom (the installer's #7aa2f7 → #bb9af7), with a pixel drop shadow.
 const wordmark = wordmarkSvg
-  .replace(/<svg([^>]*)>/, '<svg$1 class="wordmark" role="img" aria-label="Omarchy"><defs><linearGradient id="wordmark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa2f7"/><stop offset="1" stop-color="#f7768e"/></linearGradient></defs>')
+  .replace(/<svg([^>]*)>/, '<svg$1 class="wordmark" role="img" aria-label="Omarchy"><defs><linearGradient id="wordmark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa2f7"/><stop offset="1" stop-color="#bb9af7"/></linearGradient></defs>')
   .replace(/\s(width|height)="[^"]*"/g, (m, attr, offset, all) => (all.indexOf('<path') > offset ? '' : m))
   .replace('fill="#ffffff"', 'fill="url(#wordmark-fill)"');
 import Icon from '../components/Icon.astro';
