@@ -3,8 +3,9 @@ name: Site
 # Builds the site from the live data and deploys it to Cloudflare Pages.
 # Every 15 minutes a check compares what the live site was built from (/build.json: the
 # device catalog's commit, the newest release of omarchy-a, orchard and tools) with the
-# sources, and rebuilds only when one changed. A repository can also send
-# `repository_dispatch: data-changed` for an immediate rebuild.
+# sources, and rebuilds only when one changed. orchard, omarchy-a and tools send
+# `repository_dispatch: data-changed` after a run that may have published something
+# (their site.yml), which runs the same check at once.
 on:
   push:
     branches: [main]
@@ -24,7 +25,7 @@ permissions:
 
 jobs:
   changed:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || github.event_name == 'repository_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
@@ -48,7 +49,7 @@ jobs:
 
   build:
     needs: changed
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.changed.outputs.rebuild == 'true') }}
+    if: ${{ !cancelled() && (needs.changed.result == 'skipped' || needs.changed.outputs.rebuild == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
