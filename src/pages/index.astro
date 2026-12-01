@@ -40,7 +40,7 @@ const commands = [
   ['orchard devices', 'See what is connected'],
   ['orchard doctor', 'See what this computer lacks'],
 ];
-const CLI = 'curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/main/install.sh | sh';
+const CLI = 'curl -fsSL https://github.com/OrchardLinux/tools/releases/latest/download/install.sh | sh';
 ---
 <Layout title="Orchard Linux: Linux on iPad and iPhone" description="Orchard is the open platform that builds, boots and installs Linux on Apple's iPads and iPhones.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'orchard',
