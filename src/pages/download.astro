@@ -54,7 +54,6 @@ const tabs = [
           </div>
           <figure class="app-shot">
             <Image src={installerShot} alt="The Omarchy A installer window" widths={[480, 960]} sizes="(max-width: 900px) 90vw, 480px" loading="eager" />
-            <figcaption>The installer</figcaption>
           </figure>
         </div>
         <div class="cli-row">
@@ -76,7 +75,6 @@ const tabs = [
           </div>
           <figure class="app-shot">
             <Image src={installerShot} alt="The Minimal Linux installer window" widths={[480, 960]} sizes="(max-width: 900px) 90vw, 480px" loading="eager" />
-            <figcaption>The installer</figcaption>
           </figure>
         </div>
         <div class="cli-row">
@@ -140,7 +138,6 @@ const tabs = [
   .steps.steps-v { grid-template-columns: 1fr; gap: 10px; }
   .app-shot { width: 440px; flex: none; margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; }
   .app-shot :global(img) { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
-  .app-shot figcaption { color: var(--comment); font-size: 13.5px; }
   .panel h2 { color: var(--bright); font-size: 28px; font-weight: 600; letter-spacing: -0.3px; }
   .panel :global(.cmd) { background: var(--bg); padding: 20px 22px; }
   .steps { list-style: none; padding: 6px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; counter-reset: s; }
