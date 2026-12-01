@@ -64,13 +64,17 @@ const tabs = [
       </div>
 
       <div class="panel" role="tabpanel" data-panel="minimal-linux" hidden>
-        <h2>Install Minimal Linux</h2>
+        <h2>Get the Minimal Linux installer</h2>
+        <p class="intro">The installer is an app with a window that walks you through it. This line downloads it and opens it; on a computer without a screen it uses the terminal.</p>
         <Cmd command={MINIMAL} label="Paste into a terminal" />
-        <ol class="steps">
+        <ol class="steps steps-v">
           <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
-          <li>Connect your iPad or iPhone and answer the questions in the terminal.</li>
-          <li>It makes room, installs Minimal Linux, and puts the orchard command on your computer.</li>
+          <li>The installer opens in its own window. From here on, no more terminal.</li>
+          <li>Connect your iPad or iPhone and follow it: it makes room, installs Minimal Linux, and adds the launcher.</li>
         </ol>
+        <div class="cli-row">
+          <Cmd small command={MINIMAL + " -s -- --cli"} label="In a terminal or a script, without the window:" />
+        </div>
       </div>
 
       <div class="panel" role="tabpanel" data-panel="orchard" hidden>
