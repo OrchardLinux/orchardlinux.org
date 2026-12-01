@@ -1,7 +1,8 @@
-// The device catalog, as orchard publishes it for its CLI: the `catalog-v1` release of
-// OrchardLinux/orchard holds catalog.json, a pointer naming one tar.gz of the raw board data
+// The device catalog of orchard's latest release: the release carries catalog.json, a pointer
+// naming one tar.gz of the raw board data
 // (devices/*/device.toml, boot.json, chips/*.toml, features.toml, methods.toml, routes.toml).
-// Nothing here is maintained by hand: every page that shows a device reads it from this.
+// Nothing here is maintained by hand: every page that shows a device reads it from this. The site
+// shows what the released orchard supports, not what main has since.
 //
 // ORCHARD_DATA=/path/to/orchard reads the same files from a checkout instead (offline work).
 import { createHash } from 'node:crypto';
@@ -10,7 +11,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'smol-toml';
 
-const RELEASE = 'https://github.com/OrchardLinux/orchard/releases/download/catalog-v1';
+const RELEASE = 'https://github.com/OrchardLinux/orchard/releases/latest/download';
 
 // The boot methods the orchard CLI implements; a board installs only through one of them.
 // Same set as tools/catalog/generate IMPLEMENTED_METHODS in OrchardLinux/orchard.
