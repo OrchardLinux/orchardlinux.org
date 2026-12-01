@@ -1,9 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import { news, shortDate } from '../lib/releases';
+import { newsBlocks, shortDate, versionRange } from '../lib/releases';
 interface Props { project?: string; count?: number; tone?: 'dark' | 'light' }
 const { project, count = 4, tone = 'light' } = Astro.props;
-const items = (await news()).filter((n) => !project || n.project === project).slice(0, count);
+// One row per project and day, the newest first: several releases of one day read as one.
+const items = (await newsBlocks()).filter((b) => !project || b.project === project).slice(0, count);
 ---
 <section class:list={['section', 'news', { dark: tone === 'dark' }]}>
   <div class="wrap">
@@ -12,11 +13,11 @@ const items = (await news()).filter((n) => !project || n.project === project).sl
       <a class="link muted-link" href="/news">All news <Icon name="arrow-right" size={16} /></a>
     </div>
     <ul class="list">
-      {items.map((n) => (
+      {items.map((b) => (
         <li>
-          <a href={n.url} target="_blank" rel="noopener noreferrer">
-            <span class="meta"><span>{shortDate(n.date)}</span><b>{n.project} {n.version}</b></span>
-            <span class="body">{n.highlights.slice(0, 2).map((h, i) => (i === 0 ? <strong>{h}</strong> : <p>{h}</p>))}</span>
+          <a href={b.releases.length > 1 ? '/news' : b.releases[0].url} {...(b.releases.length > 1 ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+            <span class="meta"><span>{shortDate(b.date)}</span><b>{b.project} {versionRange(b.releases)}</b></span>
+            <span class="body">{b.points.slice(0, 2).map((p, i) => (i === 0 ? <strong>{p.h}</strong> : <p>{p.h}</p>))}{b.points.length > 2 && <em>{b.points.length - 2} more</em>}</span>
             <Icon name="arrow-right" size={18} class="arrow" />
           </a>
         </li>
@@ -30,11 +31,12 @@ const items = (await news()).filter((n) => !project || n.project === project).sl
   .list { list-style: none; padding: 0; }
   .list li { border-top: 1px solid var(--border); }
   .list a { display: flex; gap: 40px; padding: 26px 0; }
-  .meta { width: 190px; flex: none; display: flex; flex-direction: column; gap: 6px; font: 12.5px var(--mono); letter-spacing: 1px; color: var(--comment); }
-  .meta b { font-weight: 400; color: var(--green); letter-spacing: 0; }
+  .meta { width: 230px; flex: none; display: flex; flex-direction: column; gap: 6px; font: 12.5px var(--mono); letter-spacing: 1px; color: var(--comment); }
+  .meta b { font-weight: 400; color: var(--green); letter-spacing: 0; white-space: nowrap; }
   .body { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
   .body strong { color: var(--bright); font-size: 19px; font-weight: 600; line-height: 1.35; }
   .body p { color: var(--muted); font-size: 16px; }
+  .body em { font-style: normal; color: var(--comment); font-size: 14px; }
   .list a:hover strong { color: var(--blue); }
   :global(.news .arrow) { color: var(--comment); }
   @media (max-width: 900px) {
