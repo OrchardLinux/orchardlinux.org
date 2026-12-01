@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           live=$(curl -fsS --max-time 20 https://orchardlinux.org/build.json || echo '{}')
-          catalog=$(curl -fsSL --max-time 20 https://github.com/OrchardLinux/orchard/releases/download/catalog-v1/catalog.json | jq -r .commit)
+          catalog=$(curl -fsSL --max-time 20 https://github.com/OrchardLinux/orchard/releases/latest/download/catalog.json | jq -r .commit)
           releases='{}'
           for repo in OrchardLinux/omarchy-a OrchardLinux/orchard OrchardLinux/tools; do
             tag=$(gh api "repos/$repo/releases?per_page=30" --jq '[.[] | select(.prerelease | not) | select(.draft | not) | select(.tag_name | test("^v?[0-9]"))][0].tag_name | ltrimstr("v")')
