@@ -84,10 +84,9 @@ const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day
   .block footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
   .more { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: var(--muted); font: 14px var(--sans); cursor: pointer; }
   .more:hover { color: var(--blue); }
-  .more .swap { display: inline-grid; }
-  .more .swap > * { grid-area: 1 / 1; }
-  .more .done, .more[aria-expanded='true'] .idle { visibility: hidden; }
-  .more[aria-expanded='true'] .done { visibility: visible; }
+  /* Only the current label takes space, so the chevron sits right after it; nothing else moves. */
+  .more .done, .more[aria-expanded='true'] .idle { display: none; }
+  .more[aria-expanded='true'] .done { display: inline; }
   .more :global(.chev) { transition: transform .15s; }
   .more[aria-expanded='true'] :global(.chev) { transform: rotate(180deg); }
   .notes { display: flex; gap: 16px; margin-left: auto; flex-wrap: wrap; }
