@@ -8,7 +8,7 @@ export const GET: APIRoute = async () => {
   const png = await devicesCard([
     [String(devices.length), 'described'],
     [String(devices.filter((d) => d.inBuild).length), 'in the build'],
-    [String(devices.filter((d) => d.installs).length), 'install today'],
+    [String(devices.filter((d) => d.installState !== 'missing').length), 'install today'],
   ]);
   return new Response(png, { headers: { 'Content-Type': 'image/png' } });
 };
