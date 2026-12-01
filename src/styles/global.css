@@ -79,6 +79,8 @@ code, .mono { font-family: var(--mono); }
 .copy-btn .done { visibility: hidden; }
 .copy-btn.copied .idle { visibility: hidden; }
 .copy-btn.copied .done { visibility: visible; color: var(--green); }
+.cmd-wrap.small .cmd { padding: 11px 14px; font-size: 13px; gap: 10px; }
+.cmd-wrap.small .copy-btn { padding: 4px 8px; font-size: 13px; }
 .cmd-label { color: var(--muted); font-size: 15px; font-weight: 600; margin-bottom: 10px; }
 
 /* Device rows */

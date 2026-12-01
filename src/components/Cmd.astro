@@ -1,11 +1,11 @@
 ---
 import Icon from './Icon.astro';
-interface Props { command: string; label?: string }
-const { command, label } = Astro.props;
+interface Props { command: string; label?: string; small?: boolean }
+const { command, label, small = false } = Astro.props;
 // Where a narrow screen wraps the command: after a slash or before a space, never inside a word.
 const parts = command.split(/(?<=\/)/);
 ---
-<div class="cmd-wrap">
+<div class:list={["cmd-wrap", { small }]}>
   {label && <p class="cmd-label">{label}</p>}
   <div class="cmd">
     <span class="prompt">$</span>
