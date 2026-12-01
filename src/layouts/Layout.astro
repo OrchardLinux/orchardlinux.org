@@ -57,8 +57,8 @@ const links = [
         {links.map((link) => (
           <a href={link.href} class={current === link.key ? 'current' : ''} aria-current={current === link.key ? 'page' : undefined}><span class="bw" data-text={link.label}>{link.label}</span></a>
         ))}
-        <a class="gh" href="https://github.com/OrchardLinux" aria-label="GitHub" data-tip="GitHub" data-tip-below><Icon name="github" size={20} /></a>
-        <a class="gh" href="https://discord.gg/rVzrXCg5Sd" aria-label="Discord" data-tip="Discord" data-tip-below><Icon name="discord" size={21} /></a>
+        <a class="gh" href="https://github.com/OrchardLinux" aria-label="GitHub" data-tip="GitHub" data-tip-below target="_blank" rel="noopener noreferrer"><Icon name="github" size={20} /></a>
+        <a class="gh" href="https://discord.gg/rVzrXCg5Sd" aria-label="Discord" data-tip="Discord" data-tip-below target="_blank" rel="noopener noreferrer"><Icon name="discord" size={21} /></a>
         <a class="btn primary" href="/download">Download</a>
         <button class="menu-btn" type="button" aria-label="Menu" data-menu data-tip="Menu" data-tip-below><Icon name="menu" size={24} /></button>
       </nav>
@@ -72,11 +72,11 @@ const links = [
         <p>Not affiliated with Apple. iPad, iPhone and iPod touch are trademarks of Apple Inc.</p>
       </div>
       <nav aria-label="Footer">
-        <a href="https://github.com/OrchardLinux">GitHub</a>
-        <a href="https://discord.gg/rVzrXCg5Sd">Discord</a>
+        <a href="https://github.com/OrchardLinux" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://discord.gg/rVzrXCg5Sd" target="_blank" rel="noopener noreferrer">Discord</a>
         <a href="/news">News</a>
-        <a href="https://github.com/OrchardLinux/omarchy-a/blob/main/CHANGELOG.md">Changelog</a>
-        <a href="https://github.com/OrchardLinux/omarchy-a/blob/main/docs/troubleshooting.md">Troubleshooting</a>
+        <a href="https://github.com/OrchardLinux/omarchy-a/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="https://github.com/OrchardLinux/omarchy-a/blob/main/docs/troubleshooting.md" target="_blank" rel="noopener noreferrer">Troubleshooting</a>
       </nav>
     </footer>
     <script>

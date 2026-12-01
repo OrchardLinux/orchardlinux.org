@@ -69,7 +69,7 @@ const CLI = 'curl -fsSL https://github.com/OrchardLinux/tools/releases/latest/do
             {t.big ? <span class="big-n">{t.big}</span> : <span class="big-i"><Icon name={t.icon!} size={40} /></span>}
             <strong>{t.name}</strong>
             <p>{t.text}</p>
-            <a class="repo" href={`https://github.com/${t.repo}`}>{t.repo}</a>
+            <a class="repo" href={`https://github.com/${t.repo}`} target="_blank" rel="noopener noreferrer">{t.repo}</a>
           </li>
         ))}
       </ul>
