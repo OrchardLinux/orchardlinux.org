@@ -3,6 +3,8 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Cmd from '../components/Cmd.astro';
+import { Image } from 'astro:assets';
+import installerShot from '../assets/installer/XEVM8.png';
 
 const CLI = 'curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/main/install.sh | sh';
 const OMARCHY = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/latest/download/install.sh | sh';
@@ -38,26 +40,46 @@ const tabs = [
         ))}
       </div>
 
-      <div class="panel" role="tabpanel" data-panel="omarchy-a">
-        <h2>Install Omarchy A</h2>
-        <Cmd command={OMARCHY} label="Get the Omarchy A installer and open it" />
-        <ol class="steps">
-          <li>Paste it into a terminal on your Linux or Mac computer.</li>
-          <li>The installer opens. Connect your iPad or iPhone.</li>
-          <li>It makes room, installs Omarchy A, and puts the launcher on your computer.</li>
-        </ol>
-        <p class="alt">No screen, or scripting it? Add <code>-s -- --cli</code> to install from the terminal.</p>
+      <div class="panel app-panel" role="tabpanel" data-panel="omarchy-a">
+        <div class="app-row">
+          <div class="app-copy">
+            <h2>Get the Omarchy A installer</h2>
+            <p class="intro">The installer is an app with a window that walks you through it. This line downloads it and opens it:</p>
+            <Cmd command={OMARCHY} label="Paste into a terminal" />
+            <ol class="steps steps-v">
+              <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
+              <li>The installer opens in its own window. From here on, no more terminal.</li>
+              <li>Connect your iPad or iPhone and follow it: it makes room, installs Omarchy A, and adds the launcher.</li>
+            </ol>
+          </div>
+          <figure class="app-shot">
+            <Image src={installerShot} alt="The Omarchy A installer window" widths={[480, 960]} sizes="(max-width: 900px) 90vw, 480px" loading="eager" />
+          </figure>
+        </div>
+        <div class="cli-row">
+          <Cmd small command={OMARCHY + " -s -- --cli"} label="No screen, or scripting it? Install from the terminal instead:" />
+        </div>
       </div>
 
-      <div class="panel" role="tabpanel" data-panel="minimal-linux" hidden>
-        <h2>Install Minimal Linux</h2>
-        <Cmd command={MINIMAL} label="Get the Minimal Linux installer and open it" />
-        <ol class="steps">
-          <li>Paste it into a terminal on your Linux or Mac computer.</li>
-          <li>The installer opens. Connect your iPad or iPhone.</li>
-          <li>It makes room, installs Minimal Linux, and puts the launcher on your computer.</li>
-        </ol>
-        <p class="alt">No screen, or scripting it? Add <code>-s -- --cli</code> to install from the terminal.</p>
+      <div class="panel app-panel" role="tabpanel" data-panel="minimal-linux" hidden>
+        <div class="app-row">
+          <div class="app-copy">
+            <h2>Get the Minimal Linux installer</h2>
+            <p class="intro">The installer is an app with a window that walks you through it. This line downloads it and opens it:</p>
+            <Cmd command={MINIMAL} label="Paste into a terminal" />
+            <ol class="steps steps-v">
+              <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
+              <li>The installer opens in its own window. From here on, no more terminal.</li>
+              <li>Connect your iPad or iPhone and follow it: it makes room, installs Minimal Linux, and adds the launcher.</li>
+            </ol>
+          </div>
+          <figure class="app-shot">
+            <Image src={installerShot} alt="The Minimal Linux installer window" widths={[480, 960]} sizes="(max-width: 900px) 90vw, 480px" loading="eager" />
+          </figure>
+        </div>
+        <div class="cli-row">
+          <Cmd small command={MINIMAL + " -s -- --cli"} label="No screen, or scripting it? Install from the terminal instead:" />
+        </div>
       </div>
 
       <div class="panel" role="tabpanel" data-panel="orchard" hidden>
@@ -107,6 +129,15 @@ const tabs = [
   .tabs a[aria-selected='true'] small { color: var(--muted); }
   .panel { background: #16161e; border: 1px solid var(--border); border-top: 0; padding: 44px 48px 40px; display: flex; flex-direction: column; gap: 22px; }
   .panel[hidden] { display: none; }
+  .app-row { display: flex; gap: 48px; align-items: center; }
+  .cli-row { border-top: 1px solid var(--border); padding-top: 22px; }
+  .cli-row :global(.cmd-label) { font-weight: 400; font-size: 14.5px; }
+  .panel .cli-row :global(.cmd) { padding: 10px 14px; font-size: 13px; }
+  .app-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .intro { color: var(--fg); font-size: 17px; margin-top: -6px; }
+  .steps.steps-v { grid-template-columns: 1fr; gap: 10px; }
+  .app-shot { width: 440px; flex: none; margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .app-shot :global(img) { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
   .panel h2 { color: var(--bright); font-size: 28px; font-weight: 600; letter-spacing: -0.3px; }
   .panel :global(.cmd) { background: var(--bg); padding: 20px 22px; }
   .steps { list-style: none; padding: 6px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; counter-reset: s; }
@@ -133,6 +164,8 @@ const tabs = [
     .steps { grid-template-columns: 1fr; gap: 12px; }
     .steps li { font-size: 15.5px; }
     .standalone { flex-direction: column; align-items: stretch; }
+    .app-row { flex-direction: column; align-items: stretch; gap: 28px; }
+    .app-shot { width: 100%; }
     .standalone .btn { width: 100%; }
   }
 </style>

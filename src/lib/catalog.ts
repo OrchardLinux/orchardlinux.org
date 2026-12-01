@@ -59,7 +59,7 @@ export interface Device {
   features: Record<string, State>;
   glance: Record<string, State>;
   testedBy: string[];
-  routes: string[];         // how it starts: the board's [boot] entries, else its boot methods' entries (methods.toml)
+  routes: string[];         // how it starts: the boot routes routes.toml gives its chip, in its order
 }
 
 export interface Catalog {
@@ -123,6 +123,8 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
   const text = (name: string) => files.get(name)!.toString('utf8');
   const labels = parse(text('features.toml')) as Record<string, string>;
   const methods = parse(text('methods.toml')) as Record<string, { boot_json: boolean; entries?: string[] }>;
+  const routesData = parse(text('routes.toml')) as any;
+  const bootRoutes = Object.entries(routesData.boot ?? {}) as [string, any][];
   const chips: Chip[] = [...files.keys()].filter((n) => n.startsWith('chips/') && n.endsWith('.toml'))
     .map((n) => parse(text(n)) as unknown as Chip);
   const byCpid = new Map(chips.map((chip) => [chip.cpid, chip]));
@@ -162,7 +164,7 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       supportLevel: Object.values(features).includes('working') ? 2 : 'kernel' in d && Object.values(features).includes('untested') ? 1 : 0,
       features, glance,
       testedBy: d.support?.tested_by ?? [],
-      routes: d.boot?.entries ?? [...new Set((d.boot?.methods ?? []).flatMap((m: string) => methods[m]?.entries ?? []))],
+      routes: bootRoutes.filter(([, route]) => !route.named && (route.fits ?? []).some((fit: any) => (fit.chips ?? []).includes(chip.soc))).map(([name]) => name),
     });
   }
   // Slugs must be unique: a clash keeps the board name.

@@ -22,7 +22,7 @@ test('a board installs only with a kernel, an implemented boot method, firmware 
   assert.equal(six.slug, 'ipad-6-wi-fi');
   assert.equal(six.model, 'iPad 6');
   assert.equal(six.variant, 'Wi-Fi');
-  assert.deepEqual(six.routes, ['palera1n', 'checkra1n']);
+  assert.deepEqual(six.routes, ['palera1n']);
   assert.equal(six.glance.touch, 'working');
   assert.equal(six.glance.wifi, 'missing');
   const cell = c.devices.find((d) => d.profile === 'j72b')!;
@@ -87,19 +87,16 @@ test('each product gets the drawing of its button layout', async () => {
   assert.equal(frameOf(['iPad8,1']), 'ipad-no-home');        // iPad Pro 11-inch
 });
 
-test("how a device starts comes from its board data and methods.toml, nothing else", async () => {
+test("how a device starts is the routes routes.toml gives its chip", async () => {
   const { build } = await import('../src/lib/catalog.ts');
   const f = (entries: Record<string, string>) => new Map(Object.entries(entries).map(([k, v]) => [k, Buffer.from(v)]));
-  const c = build(f({ 'features.toml': '', 'routes.toml': '',
-    'methods.toml': '["checkm8-pongo"]\nentries = ["palera1n", "checkra1n"]\nboot_json = false\n["custom-dfu-recovery"]\nentries = ["usbliter8"]\nboot_json = true\n',
+  const c = build(f({ 'features.toml': '', 'methods.toml': '',
+    'routes.toml': '[boot.palera1n]\nfits = [{ chips = ["t8010"] }]\n[boot.ibss]\nfits = [{ chips = ["t8010", "t8020"] }]\n[boot.autogo]\nnamed = true\nfits = [{ chips = ["t8010"] }]\n',
     'chips/t8010.toml': 'cpid = 0x8010\nname = "A10"\nsoc = "t8010"\n', 'chips/t8020.toml': 'cpid = 0x8020\nname = "A12"\nsoc = "t8020"\n',
-    'devices/n841/device.toml': '[device]\nname = "iPhone XR"\napple_products = ["iPhone11,8"]\n[match.dfu]\nchip = 0x8020\n[boot]\nmethods = ["custom-dfu-recovery"]\n',
-    'devices/j71b/device.toml': '[device]\nname = "iPad 6 (Wi-Fi)"\napple_products = ["iPad7,5"]\n[match.dfu]\nchip = 0x8010\n[boot]\nmethods = ["checkm8-pongo"]\n',
-    'devices/p105/device.toml': '[device]\nname = "iPad mini (Wi-Fi)"\napple_products = ["iPad2,5"]\n[match.dfu]\nchip = 0x8010\n[boot]\nmethods = ["checkm8-pongo"]\nentries = ["pico-checkm8", "kdfu"]\n' }));
-  const routes = (p: string) => c.devices.find((d) => d.profile === p)!.routes;
-  assert.deepEqual(routes('n841'), ['usbliter8']);
-  assert.deepEqual(routes('j71b'), ['palera1n', 'checkra1n']);
-  assert.deepEqual(routes('p105'), ['pico-checkm8', 'kdfu']);
+    'devices/n841/device.toml': '[device]\nname = "iPhone XR"\napple_products = ["iPhone11,8"]\n[match.dfu]\nchip = 0x8020\n',
+    'devices/j71b/device.toml': '[device]\nname = "iPad 6 (Wi-Fi)"\napple_products = ["iPad7,5"]\n[match.dfu]\nchip = 0x8010\n' }));
+  assert.deepEqual(c.devices.find((d) => d.profile === 'n841')!.routes, ['ibss']);
+  assert.deepEqual(c.devices.find((d) => d.profile === 'j71b')!.routes, ['palera1n', 'ibss']);
 });
 
 test('the device check puts the most complete support first', async () => {
