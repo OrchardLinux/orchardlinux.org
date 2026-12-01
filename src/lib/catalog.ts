@@ -87,14 +87,30 @@ function untar(data: Buffer): Map<string, Buffer> {
   return files;
 }
 
-async function download(): Promise<{ files: Map<string, Buffer>; commit?: string }> {
-  const pointer = await (await fetch(`${RELEASE}/catalog.json`)).json();
+async function downloadOnce(): Promise<{ files: Map<string, Buffer>; commit?: string }> {
+  const index = await fetch(`${RELEASE}/catalog.json`);
+  if (!index.ok) throw new Error(`catalog.json: HTTP ${index.status}`);
+  const pointer = await index.json();
   const response = await fetch(`${RELEASE}/${pointer.file}`);
   if (!response.ok) throw new Error(`catalog ${pointer.file}: HTTP ${response.status}`);
   const archive = Buffer.from(await response.arrayBuffer());
   const digest = createHash('sha256').update(archive).digest('hex');
   if (digest !== pointer.sha256) throw new Error(`catalog ${pointer.file}: sha256 ${digest}, expected ${pointer.sha256}`);
   return { files: untar(gunzipSync(archive)), commit: pointer.commit };
+}
+
+// orchard replaces the catalog's assets in place when it publishes a new one: a build that reads
+// them in that moment gets an error page or a pointer to a file not uploaded yet. It tries again.
+async function download(): Promise<{ files: Map<string, Buffer>; commit?: string }> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await downloadOnce();
+    } catch (error) {
+      if (attempt === 5) throw error;
+      console.warn(`catalog download, attempt ${attempt}: ${(error as Error).message}; again in ${attempt * 10} s`);
+      await new Promise((resolve) => setTimeout(resolve, attempt * 10_000));
+    }
+  }
 }
 
 function local(root: string): { files: Map<string, Buffer> } {
