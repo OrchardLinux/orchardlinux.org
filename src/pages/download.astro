@@ -7,7 +7,10 @@ import { Image } from 'astro:assets';
 import installerShot from '../assets/installer/XEVM8.png';
 
 const CLI = 'curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/main/install.sh | sh';
-const OMARCHY = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/latest/download/install.sh | sh';
+// The graphical installer comes from the distribution's rolling `installer` release; the release's own
+// install.sh is the command-line install.
+const OMARCHY = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/download/installer/install.sh | sh';
+const OMARCHY_CLI = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/latest/download/install.sh | sh';
 const MINIMAL = 'curl -fsSL https://github.com/OrchardLinux/minimal-linux/releases/latest/download/install.sh | sh';
 const tabs = [
   { id: 'omarchy-a', icon: 'monitor-smartphone', name: 'Omarchy A', sub: 'A touch desktop' },
@@ -57,29 +60,18 @@ const tabs = [
           </figure>
         </div>
         <div class="cli-row">
-          <Cmd small command={OMARCHY + " -s -- --cli"} label="No screen, or scripting it? Install from the terminal instead:" />
+          <Cmd small command={OMARCHY_CLI} label="No screen, or scripting it? Install from the terminal instead:" />
         </div>
       </div>
 
-      <div class="panel app-panel" role="tabpanel" data-panel="minimal-linux" hidden>
-        <div class="app-row">
-          <div class="app-copy">
-            <h2>Get the Minimal Linux installer</h2>
-            <p class="intro">The installer is an app with a window that walks you through it. This line downloads it and opens it:</p>
-            <Cmd command={MINIMAL} label="Paste into a terminal" />
-            <ol class="steps steps-v">
-              <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
-              <li>The installer opens in its own window. From here on, no more terminal.</li>
-              <li>Connect your iPad or iPhone and follow it: it makes room, installs Minimal Linux, and adds the launcher.</li>
-            </ol>
-          </div>
-          <figure class="app-shot">
-            <Image src={installerShot} alt="The Minimal Linux installer window" widths={[480, 960]} sizes="(max-width: 900px) 90vw, 480px" loading="eager" />
-          </figure>
-        </div>
-        <div class="cli-row">
-          <Cmd small command={MINIMAL + " -s -- --cli"} label="No screen, or scripting it? Install from the terminal instead:" />
-        </div>
+      <div class="panel" role="tabpanel" data-panel="minimal-linux" hidden>
+        <h2>Install Minimal Linux</h2>
+        <Cmd command={MINIMAL} label="Paste into a terminal" />
+        <ol class="steps">
+          <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
+          <li>Connect your iPad or iPhone and answer the questions in the terminal.</li>
+          <li>It makes room, installs Minimal Linux, and puts the orchard command on your computer.</li>
+        </ol>
       </div>
 
       <div class="panel" role="tabpanel" data-panel="orchard" hidden>
