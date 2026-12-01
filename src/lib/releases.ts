@@ -63,5 +63,23 @@ export function news(): Promise<NewsItem[]> {
   return cached;
 }
 
+/** The releases one project made on one day, newest first: what the news groups under one heading. */
+export interface NewsBlock { day: string; date: Date; project: string; releases: NewsItem[]; points: { h: string; v: string }[] }
+
+export async function newsBlocks(): Promise<NewsBlock[]> {
+  const blocks: NewsBlock[] = [];
+  for (const item of await news()) {
+    const day = item.date.toISOString().slice(0, 10);
+    let block = blocks.find((b) => b.day === day && b.project === item.project);
+    if (!block) blocks.push((block = { day, date: item.date, project: item.project, releases: [], points: [] }));
+    block.releases.push(item);
+    block.points.push(...item.highlights.map((h) => ({ h, v: item.version })));
+  }
+  return blocks;
+}
+
+/** A block's versions: "0.4.4", or "0.3.8 – 0.3.11" for several. */
+export const versionRange = (rs: NewsItem[]) => (rs.length === 1 ? rs[0].version : `${rs[rs.length - 1].version} – ${rs[0].version}`);
+
 export const shortDate = (date: Date) =>
   date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase();

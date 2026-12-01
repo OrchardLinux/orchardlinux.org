@@ -3,22 +3,19 @@
 // released that day and their points, newest first. All from the projects' GitHub releases.
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
-import { news, type NewsItem } from '../lib/releases';
+import { newsBlocks, versionRange, type NewsBlock } from '../lib/releases';
 
-const items = await news();
+const blocks = await newsBlocks();
 const PROJECTS = ['Omarchy A', 'Orchard', 'orchard CLI'];
 const COLOR: Record<string, string> = { 'Omarchy A': 'var(--green)', Orchard: 'var(--blue)', 'orchard CLI': 'var(--purple)' };
-const dayOf = (d: Date) => d.toISOString().slice(0, 10);
-const days: { day: string; date: Date; blocks: { project: string; releases: NewsItem[] }[] }[] = [];
-for (const item of items) {
-  let day = days.find((d) => d.day === dayOf(item.date));
-  if (!day) days.push((day = { day: dayOf(item.date), date: item.date, blocks: [] }));
-  let block = day.blocks.find((b) => b.project === item.project);
-  if (!block) day.blocks.push((block = { project: item.project, releases: [] }));
-  block.releases.push(item);
+const days: { day: string; date: Date; blocks: NewsBlock[] }[] = [];
+for (const block of blocks) {
+  let day = days.find((d) => d.day === block.day);
+  if (!day) days.push((day = { day: block.day, date: block.date, blocks: [] }));
+  day.blocks.push(block);
 }
+// A block shows its first points; the expander shows the rest in place.
 const MAX = 4;
-const versions = (rs: NewsItem[]) => (rs.length === 1 ? rs[0].version : `${rs[rs.length - 1].version} – ${rs[0].version}`);
 const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
 <Layout image="/og/news.png" title="News · Orchard Linux" description="Every release of Omarchy A, Orchard and the orchard command." current="news">
@@ -39,16 +36,16 @@ const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day
           <h2><time datetime={day.day}>{longDate(day.date)}</time></h2>
           <div class="blocks">
             {day.blocks.map((b) => {
-              const points = b.releases.flatMap((r) => r.highlights.map((h) => ({ h, v: r.version })));
+              const points = b.points;
               return (
                 <article class="block" data-block={b.project}>
                   <header>
                     <span class="project"><i style={`background: ${COLOR[b.project]}`}></i>{b.project}</span>
-                    <span class="ver">{versions(b.releases)}</span>
+                    <span class="ver">{versionRange(b.releases)}</span>
                   </header>
-                  <ul>{points.slice(0, MAX).map((p) => <li>{p.h}{b.releases.length > 1 && <span class="pv">{p.v}</span>}</li>)}</ul>
+                  <ul>{points.map((p, i) => <li hidden={i >= MAX}>{p.h}{b.releases.length > 1 && <span class="pv">{p.v}</span>}</li>)}</ul>
                   <footer>
-                    {points.length > MAX && <span class="more">{points.length - MAX} more in the release notes</span>}
+                    {points.length > MAX && <button type="button" class="more" data-more aria-expanded="false"><span class="swap"><span class="idle">{points.length - MAX} more</span><span class="done">Show fewer</span></span><Icon name="chevron-down" size={14} class="chev" /></button>}
                     <span class="notes">
                       {b.releases.map((r) => <a class="link" href={r.url} target="_blank" rel="noopener noreferrer">{b.releases.length > 1 ? r.version : 'Release notes'} <Icon name="arrow-up-right" size={14} /></a>)}
                     </span>
@@ -85,7 +82,14 @@ const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day
   .block li::before { content: ''; position: absolute; left: 2px; top: .7em; width: 5px; height: 5px; background: var(--comment); }
   .pv { font: 12px var(--mono); color: var(--comment); margin-left: 8px; white-space: nowrap; }
   .block footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
-  .more { color: var(--comment); font-size: 14px; }
+  .more { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: var(--muted); font: 14px var(--sans); cursor: pointer; }
+  .more:hover { color: var(--blue); }
+  .more .swap { display: inline-grid; }
+  .more .swap > * { grid-area: 1 / 1; }
+  .more .done, .more[aria-expanded='true'] .idle { visibility: hidden; }
+  .more[aria-expanded='true'] .done { visibility: visible; }
+  .more :global(.chev) { transition: transform .15s; }
+  .more[aria-expanded='true'] :global(.chev) { transform: rotate(180deg); }
   .notes { display: flex; gap: 16px; margin-left: auto; flex-wrap: wrap; }
   .notes .link { font-size: 14px; gap: 4px; }
   @media (max-width: 900px) {
@@ -100,6 +104,13 @@ const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day
 </style>
 
 <script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-more]')) {
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      button.closest('.block')!.querySelectorAll<HTMLElement>('li').forEach((li, i) => { if (i >= 4) li.hidden = !open; });
+    });
+  }
   const days = [...document.querySelectorAll<HTMLElement>('[data-day]')];
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-project]')) {
     button.addEventListener('click', () => {
