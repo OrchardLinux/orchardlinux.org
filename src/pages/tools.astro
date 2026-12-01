@@ -46,7 +46,7 @@ const small = [
               {t.visual === 'omactivity' && <><Image src={omIpad} alt="Omactivity on an iPad" widths={[380, 760]} sizes="(max-width: 900px) 60vw, 372px" /><Image src={omPhone} alt="Omactivity on an iPhone" widths={[143, 286]} sizes="143px" /></>}
             </div>
             <div class="text">
-              <div class="row"><span class="tag" style={`--t: ${tag(t.cat)[2]}`}>{tag(t.cat)[1].replace(/s$/, '')}</span><a class="link" href={t.docs}>Docs <Icon name="arrow-right" size={14} /></a></div>
+              <div class="row"><span class="tag" style={`--t: ${tag(t.cat)[2]}`}>{tag(t.cat)[1].replace(/s$/, '')}</span><a class="link" href={t.docs} target="_blank" rel="noopener noreferrer">Docs <Icon name="arrow-right" size={14} /></a></div>
               <h2>{t.name}</h2>
               <p>{t.text}</p>
             </div>
@@ -55,7 +55,7 @@ const small = [
         {small.map((t) => (
           <li class="card small" data-c={t.cat}>
             <div class="text">
-              <div class="row"><span class="tag" style={`--t: ${tag(t.cat)[2]}`}>{tag(t.cat)[1].replace(/s$/, '')}</span><a class="link" href={t.docs}>Docs <Icon name="arrow-right" size={14} /></a></div>
+              <div class="row"><span class="tag" style={`--t: ${tag(t.cat)[2]}`}>{tag(t.cat)[1].replace(/s$/, '')}</span><a class="link" href={t.docs} target="_blank" rel="noopener noreferrer">Docs <Icon name="arrow-right" size={14} /></a></div>
               <h2>{t.name}</h2>
               <p>{t.text}</p>
             </div>

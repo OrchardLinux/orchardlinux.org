@@ -14,7 +14,7 @@ const items = (await news()).filter((n) => !project || n.project === project).sl
     <ul class="list">
       {items.map((n) => (
         <li>
-          <a href={n.url}>
+          <a href={n.url} target="_blank" rel="noopener noreferrer">
             <span class="meta"><span>{shortDate(n.date)}</span><b>{n.project} {n.version}</b></span>
             <span class="body">{n.highlights.slice(0, 2).map((h, i) => (i === 0 ? <strong>{h}</strong> : <p>{h}</p>))}</span>
             <Icon name="arrow-right" size={18} class="arrow" />

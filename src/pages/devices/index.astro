@@ -55,7 +55,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
               <span class={look(d.installState)} data-tip={tip('Installs', d.installState)} aria-label={tip('Installs', d.installState)}><Icon name="download" size={17} /></span>
               {GLANCE.map((g) => <span class={look(d.glance[g.key])} data-tip={tip(g.label, d.glance[g.key])} aria-label={tip(g.label, d.glance[g.key])}><Icon name={g.icon} size={17} /></span>)}
             </span>
-            <span class="c-by"><span class="who">{d.testedBy.length > 0 && <a class="person" href={`https://github.com/${d.testedBy[0]}`}>{d.testedBy[0]}</a>}{d.testedBy.length > 1 && <span class="more">+{d.testedBy.length - 1}</span>}</span><Icon name="chevron-right" size={16} /></span>
+            <span class="c-by"><span class="who">{d.testedBy.length > 0 && <a class="person" href={`https://github.com/${d.testedBy[0]}`} target="_blank" rel="noopener noreferrer">{d.testedBy[0]}</a>}{d.testedBy.length > 1 && <span class="more">+{d.testedBy.length - 1}</span>}</span><Icon name="chevron-right" size={16} /></span>
           </div>
         ))}
       </div>

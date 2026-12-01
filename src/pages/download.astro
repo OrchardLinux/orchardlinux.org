@@ -6,11 +6,10 @@ import Cmd from '../components/Cmd.astro';
 import { Image } from 'astro:assets';
 import installerShot from '../assets/installer/XEVM8.png';
 
-const CLI = 'curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/main/install.sh | sh';
-// The graphical installer comes from the distribution's rolling `installer` release; the release's own
-// install.sh is the command-line install.
-const OMARCHY = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/download/installer/install.sh | sh';
-const OMARCHY_CLI = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/latest/download/install.sh | sh';
+const CLI = 'curl -fsSL https://github.com/OrchardLinux/tools/releases/latest/download/install.sh | sh';
+// One script per distribution: it opens the graphical installer, or uses the terminal without a screen
+// or with --cli.
+const OMARCHY = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/latest/download/install.sh | sh';
 const MINIMAL = 'curl -fsSL https://github.com/OrchardLinux/minimal-linux/releases/latest/download/install.sh | sh';
 const tabs = [
   { id: 'omarchy-a', icon: 'monitor-smartphone', name: 'Omarchy A', sub: 'A touch desktop' },
@@ -47,7 +46,7 @@ const tabs = [
         <div class="app-row">
           <div class="app-copy">
             <h2>Get the Omarchy A installer</h2>
-            <p class="intro">The installer is an app with a window that walks you through it. This line downloads it and opens it:</p>
+            <p class="intro">The installer is an app with a window that walks you through it. This line downloads it and opens it; on a computer without a screen it uses the terminal.</p>
             <Cmd command={OMARCHY} label="Paste into a terminal" />
             <ol class="steps steps-v">
               <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
@@ -60,18 +59,22 @@ const tabs = [
           </figure>
         </div>
         <div class="cli-row">
-          <Cmd small command={OMARCHY_CLI} label="No screen, or scripting it? Install from the terminal instead:" />
+          <Cmd small command={OMARCHY + " -s -- --cli"} label="In a terminal or a script, without the window:" />
         </div>
       </div>
 
       <div class="panel" role="tabpanel" data-panel="minimal-linux" hidden>
-        <h2>Install Minimal Linux</h2>
+        <h2>Get the Minimal Linux installer</h2>
+        <p class="intro">The installer is an app with a window that walks you through it. This line downloads it and opens it; on a computer without a screen it uses the terminal.</p>
         <Cmd command={MINIMAL} label="Paste into a terminal" />
-        <ol class="steps">
+        <ol class="steps steps-v">
           <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
-          <li>Connect your iPad or iPhone and answer the questions in the terminal.</li>
-          <li>It makes room, installs Minimal Linux, and puts the orchard command on your computer.</li>
+          <li>The installer opens in its own window. From here on, no more terminal.</li>
+          <li>Connect your iPad or iPhone and follow it: it makes room, installs Minimal Linux, and adds the launcher.</li>
         </ol>
+        <div class="cli-row">
+          <Cmd small command={MINIMAL + " -s -- --cli"} label="In a terminal or a script, without the window:" />
+        </div>
       </div>
 
       <div class="panel" role="tabpanel" data-panel="orchard" hidden>
@@ -80,9 +83,9 @@ const tabs = [
         <ol class="steps">
           <li>It goes into ~/.local/bin, checked against its checksums.</li>
           <li>orchard install, orchard launch, orchard run and orchard doctor are then on your PATH.</li>
-          <li>orchard update replaces it with a newer one later.</li>
+          <li>It installs the latest release; add -s -- --nightly for main. orchard update replaces it later.</li>
         </ol>
-        <p class="alt"><a class="link" href="https://github.com/OrchardLinux/tools/blob/main/docs/README.md">Every command <Icon name="arrow-right" size={15} /></a></p>
+        <p class="alt"><a class="link" href="https://github.com/OrchardLinux/tools/blob/main/docs/README.md" target="_blank" rel="noopener noreferrer">Every command <Icon name="arrow-right" size={15} /></a></p>
       </div>
 
       <div class="panel" role="tabpanel" data-panel="resize-apfs" hidden>
@@ -96,7 +99,7 @@ const tabs = [
         </ol>
         <div class="standalone">
           <div><strong>Or the standalone app</strong><p>Unzip the release and run <code>./resize-apfs boot</code>. Without DFU mode on the A8 to A13: <code>./resize-apfs boot --dopamine</code>.</p></div>
-          <a class="btn ghost" href="https://github.com/OrchardLinux/resize-apfs/releases/latest">Download the release <Icon name="arrow-right" size={15} /></a>
+          <a class="btn ghost" href="https://github.com/OrchardLinux/resize-apfs/releases/latest" target="_blank" rel="noopener noreferrer">Download the release <Icon name="arrow-right" size={15} /></a>
         </div>
       </div>
     </div>

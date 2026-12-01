@@ -50,7 +50,7 @@ const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day
                   <footer>
                     {points.length > MAX && <span class="more">{points.length - MAX} more in the release notes</span>}
                     <span class="notes">
-                      {b.releases.map((r) => <a class="link" href={r.url}>{b.releases.length > 1 ? r.version : 'Release notes'} <Icon name="arrow-up-right" size={14} /></a>)}
+                      {b.releases.map((r) => <a class="link" href={r.url} target="_blank" rel="noopener noreferrer">{b.releases.length > 1 ? r.version : 'Release notes'} <Icon name="arrow-up-right" size={14} /></a>)}
                     </span>
                   </footer>
                 </article>
