@@ -89,7 +89,7 @@ const CLI = 'curl -fsSL https://github.com/OrchardLinux/tools/releases/latest/do
 
   <section class="section">
     <div class="wrap use">
-      <div class="title narrow"><p class="eyebrow">Use it</p><h2 class="h2">One command for all of it.</h2><p class="lead">The same steps the installer and the launcher take, on a terminal and in scripts.</p></div>
+      <div class="title narrow"><p class="eyebrow">Use it</p><h2 class="h2">One command for all of it.</h2><p class="lead">The same steps the installer and the launcher take, on a terminal and in scripts.</p><a class="btn primary get-cli" href="/download#orchard">Get the orchard CLI <Icon name="arrow-right" size={16} /></a></div>
       <div class="term">
         <div class="bar"><i></i><i></i><i></i></div>
         <ul>{commands.map(([c, d]) => <li><span class="prompt">$</span><code>{c}</code><span class="cmt"># {d}</span></li>)}</ul>
@@ -140,6 +140,7 @@ const CLI = 'curl -fsSL https://github.com/OrchardLinux/tools/releases/latest/do
 
   .use { display: flex; gap: 80px; align-items: flex-start; }
   .narrow { width: 400px; flex: none; }
+  .get-cli { margin-top: 32px; align-self: flex-start; }
   .term { flex: 1; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .bar { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
   .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
@@ -175,6 +176,7 @@ const CLI = 'curl -fsSL https://github.com/OrchardLinux/tools/releases/latest/do
     .flow code { font-size: 14px; }
     .use { flex-direction: column; gap: 28px; }
     .narrow { width: auto; }
+    .get-cli { width: 100%; margin-top: 24px; align-self: stretch; }
     .term { width: 100%; }
     .term li { flex-direction: column; gap: 3px; padding: 7px 16px; font-size: 13px; }
     .term li .cmt { order: -1; font-size: 12px; }
