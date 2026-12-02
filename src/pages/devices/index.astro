@@ -50,7 +50,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
         </div>
         {all.map((d) => (
           <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
-            <span class="c-dev"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
+            <span class="c-dev"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}<code class="chip-inline">{d.chip.name}</code></a></span>
             <span class="c-chip">{d.chip.name}</span>
             <span class="c-feat feat">
               <span class={look(d.installState)} data-tip={tip('Installs', d.installState)} aria-label={tip('Installs', d.installState)}><Icon name="download" size={17} /></span>
@@ -106,6 +106,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .c-dev strong { color: var(--bright); font-size: 16.5px; white-space: nowrap; }
   .c-dev small { color: var(--comment); font-size: 14.5px; }
   .c-chip { font: 13.5px var(--mono); color: var(--fg); }
+  .chip-inline { display: none; font: 12.5px var(--mono); color: var(--comment); }
   .c-by { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 14.5px; }
   .c-by .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .c-by :global(.icon) { flex: none; }
@@ -131,20 +132,21 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
      each device takes two, the features under its name. */
   @media (max-width: 1300px) {
     .thead { display: none; }
-    /* Name and chip on the first line, the features and who tested it on the second; the chevron
-       sits between both lines. */
-    .tr { grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-areas: 'dev chip go' 'feat by go'; row-gap: 10px; column-gap: 16px; }
+    /* Name, variant and chip on the first line, the features on the second; who tested it and the
+       chevron sit between both lines. */
+    .tr { grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-areas: 'dev by go' 'feat by go'; row-gap: 10px; column-gap: 16px; }
     .c-dev { grid-area: dev; }
-    .c-chip { grid-area: chip; justify-self: end; font-size: 12.5px; }
+    .c-chip { display: none; }
+    .chip-inline { display: inline; }
     .c-feat { grid-area: feat; display: flex; justify-content: flex-start; gap: 22px; padding-left: 32px; min-width: 0; }
     .c-by { display: contents; }
-    .c-by .who { grid-area: by; justify-self: end; font-size: 14px; }
+    .c-by .who { grid-area: by; justify-self: end; align-self: center; font-size: 14px; }
     .c-by :global(.icon) { grid-area: go; align-self: center; }
   }
   /* Small phones: the icons share the line, but never spread wider than they read as one row. */
   @media (max-width: 560px) {
     /* The features take the whole second line; who tested it is on the device's page. */
-    .tr { grid-template-areas: 'dev chip go' 'feat feat go'; }
+    .tr { grid-template-areas: 'dev dev go' 'feat feat go'; }
     .c-feat { justify-content: space-between; gap: 0; max-width: 432px; }
     .c-by .who { display: none; }
   }
