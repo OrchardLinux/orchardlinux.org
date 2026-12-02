@@ -102,11 +102,11 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .c-dev { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .c-dev :global(.icon) { color: var(--muted); width: 20px; flex: none; }
   /* A long variant (12.9-inch, Cellular, 1TB Model) goes under the name instead of widening the column. */
-  .c-dev .row-link { flex-wrap: wrap; column-gap: 10px; row-gap: 0; min-width: 0; }
+  .c-dev .row-link { flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 0; min-width: 0; }
   .c-dev strong { color: var(--bright); font-size: 16.5px; white-space: nowrap; }
   .c-dev small { color: var(--comment); font-size: 14.5px; }
   .c-chip { font: 13.5px var(--mono); color: var(--fg); }
-  .chip-inline { display: none; font: 12.5px var(--mono); color: var(--comment); }
+  .chip-inline { display: none; font: 12.5px var(--mono); color: var(--fg); }
   .c-by { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 14.5px; }
   .c-by .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .c-by :global(.icon) { flex: none; }
