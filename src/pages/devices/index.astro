@@ -134,7 +134,8 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
     .c-feat > span { width: auto; }
     .c-by { width: auto; margin-left: 10px; }
   }
-  @media (max-width: 900px) { .c-feat { justify-content: space-between; gap: 0; } }
+  /* Small phones: the icons share the line, but never spread wider than they read as one row. */
+  @media (max-width: 560px) { .c-feat { justify-content: space-between; gap: 0; max-width: 432px; } }
 </style>
 
 <script>
