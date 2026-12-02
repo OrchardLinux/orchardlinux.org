@@ -120,14 +120,21 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
     .search { width: 100%; }
     .seg { overflow-x: auto; max-width: 100%; }
     .chips { margin-left: 0; }
+    .tr { padding: 14px 16px; }
+    .c-by { font-size: 0; }
+  }
+  /* Too narrow for the device, its chip, eleven feature columns and who tested it on one line:
+     each device takes two, the features under its name. */
+  @media (max-width: 1400px) {
     .thead { display: none; }
-    .tr { flex-wrap: wrap; padding: 14px 16px; row-gap: 10px; }
+    .tr { flex-wrap: wrap; row-gap: 10px; }
     .c-dev { width: auto; flex: 1; }
     .c-chip { width: auto; font-size: 12.5px; }
-    .c-feat { order: 3; flex-basis: 100%; justify-content: space-between; padding-left: 32px; }
+    .c-feat { order: 3; flex-basis: 100%; justify-content: flex-start; gap: 22px; padding-left: 32px; }
     .c-feat > span { width: auto; }
-    .c-by { width: auto; margin-left: 10px; font-size: 0; }
+    .c-by { width: auto; margin-left: 10px; }
   }
+  @media (max-width: 900px) { .c-feat { justify-content: space-between; gap: 0; } }
 </style>
 
 <script>

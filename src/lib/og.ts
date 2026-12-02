@@ -55,12 +55,11 @@ export function deviceCardPath(d: Device): string {
 }
 
 export function deviceCard(d: Device): Promise<Buffer> {
-  const order = ['touch', 'gpu', 'wifi', 'bluetooth', 'sound', 'charging', 'sleep', 'rotation'];
-  const cells = order.map((key) => GLANCE.find((g) => g.key === key)!).map((g) => {
+  const cells = GLANCE.map((g) => {
     const state = d.glance[g.key];
-    return h('div', { width: 165, alignItems: 'center', gap: 10 }, [
-      h('img', {}, undefined, { src: icon(g.icon, STATE_COLOR[state]), width: 26, height: 26 }),
-      text(g.label, { color: state === 'working' ? C.fg : C.comment, fontSize: 20 }),
+    return h('div', { width: 136, alignItems: 'center', gap: 8 }, [
+      h('img', {}, undefined, { src: icon(g.icon, STATE_COLOR[state]), width: 22, height: 22 }),
+      text(g.label, { color: state === 'working' ? C.fg : C.comment, fontSize: 17 }),
     ]);
   });
   const install = d.installState === 'working' ? ['Installs', C.blue] : d.installState === 'untested' ? ['Should install, untested', C.maybe] : ['Not installable yet', C.off];
@@ -69,7 +68,7 @@ export function deviceCard(d: Device): Promise<Buffer> {
     h('div', { position: 'absolute', left: 480, top: 140, width: 680, flexDirection: 'column' }, [
       text(d.model, { color: C.bright, fontSize: d.model.length > 14 ? 60 : 76, fontWeight: 600, letterSpacing: -2, lineHeight: 1 }),
       text([d.variant, chipLabel(d.chip), `board ${boardLabel(d.profile)}`].filter(Boolean).join(' · '), { color: C.muted, fontSize: 26, marginTop: 8 }),
-      h('div', { flexWrap: 'wrap', rowGap: 14, marginTop: 44, width: 660 }, cells),
+      h('div', { flexWrap: 'wrap', rowGap: 14, marginTop: 40, width: 680 }, cells),
       h('div', { alignItems: 'center', gap: 10, marginTop: 40 }, [
         h('div', { width: 12, height: 12, background: install[1] }), text(install[0], { color: C.bright, fontSize: 24, fontWeight: 600 }),
       ]),
