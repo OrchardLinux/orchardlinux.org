@@ -26,6 +26,8 @@ export const GLANCE: { key: string; label: string; icon: string; features: strin
   { key: 'wifi', label: 'Wi-Fi', icon: 'wifi', features: ['wifi'] },
   { key: 'bluetooth', label: 'Bluetooth', icon: 'bluetooth', features: ['bluetooth_input'] },
   { key: 'sound', label: 'Sound', icon: 'volume-2', features: ['audio_output'] },
+  { key: 'microphone', label: 'Microphone', icon: 'mic', features: ['audio_input'] },
+  { key: 'camera', label: 'Camera', icon: 'camera', features: ['camera'] },
   { key: 'charging', label: 'Charging', icon: 'battery-charging', features: ['charging'] },
   { key: 'sleep', label: 'Sleep', icon: 'moon', features: ['suspend', 'resume'] },
   { key: 'rotation', label: 'Rotation', icon: 'rotate-cw', features: ['accelerometer'] },
