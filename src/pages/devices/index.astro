@@ -83,8 +83,10 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .body .wrap { container-type: inline-size; }
   /* The header and the rows share one set of columns (subgrid): each feature column is as wide as
      its name in the header, the device column takes the rest. */
-  .table { border: 1px solid var(--border); background: var(--bg-dark); display: grid; grid-template-columns: minmax(180px, 1fr) 60px repeat(11, minmax(36px, auto)) minmax(120px, 190px); column-gap: 10px; }
-  .thead, .tr { grid-column: 1 / -1; }
+  .table { border: 1px solid var(--border); background: var(--bg-dark); display: grid; grid-template-columns: 14px minmax(180px, 1fr) 60px repeat(11, minmax(36px, auto)) minmax(120px, 190px) 14px; column-gap: 10px; }
+  /* The first and last columns are the rows' inner margin, so a row's hover and border still span the table. */
+  .thead, .tr { grid-column: 1 / -1; padding-left: 0 !important; padding-right: 0 !important; }
+  .thead > .c-dev, .tr > .c-dev { grid-column-start: 2; }
   .thead, .tr { display: flex; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); }
   .tr:last-child { border-bottom: 0; }
   .tr { position: relative; cursor: pointer; }
@@ -135,21 +137,32 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   /* Not enough room for who tested it: that column goes (it is on each device's page), the rest
      stays on one line. The layout follows the table's own width, not the window's. */
   @container (max-width: 1080px) {
-    .table { grid-template-columns: minmax(180px, 1fr) 56px repeat(11, minmax(36px, auto)) 16px; }
+    .table { grid-template-columns: 14px minmax(180px, 1fr) 56px repeat(11, minmax(36px, auto)) 16px 14px; }
     .thead .c-by { visibility: hidden; overflow: hidden; white-space: nowrap; }
     .c-by .who { display: none; }
   }
-  /* Too narrow even for that: name, variant and chip on the first line, the features on the second,
-     the chevron between both. */
+  /* No room for the column names: the header goes and each row packs its icons close, still on
+     one line. */
   @container (max-width: 914px) {
     .table { display: block; }
     .thead { display: none; }
-    .tr { grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-areas: 'dev chip go' 'feat feat go'; row-gap: 10px; column-gap: 16px; }
-    .c-dev { grid-area: dev; }
+    .tr { grid-template-columns: minmax(170px, 1fr) auto auto 16px; grid-template-areas: 'dev chip feat go'; column-gap: 20px; padding-left: 20px !important; padding-right: 20px !important; }
+    .tr > .c-dev { grid-column-start: auto; grid-area: dev; }
     .c-chip { grid-area: chip; justify-self: end; font-size: 12.5px; }
-    .c-feat { grid-area: feat; display: flex; justify-content: space-between; gap: 0; padding-left: 32px; min-width: 0; max-width: 520px; }
+    .c-feat { grid-area: feat; display: flex; gap: 10px; }
     .c-by { display: contents; }
+    .c-by .who { display: none; }
     .c-by :global(.icon) { grid-area: go; align-self: center; }
+  }
+  /* Too narrow even for that: name, variant and chip on the first line, the icons on the second,
+     the chevron between both. */
+  @container (max-width: 610px) {
+    .tr { grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-areas: 'dev chip go' 'feat feat go'; row-gap: 10px; column-gap: 16px; }
+    .c-feat { gap: 18px; padding-left: 32px; min-width: 0; }
+  }
+  /* Phones: the icons share out what width there is. */
+  @container (max-width: 470px) {
+    .c-feat { justify-content: space-between; gap: 0; }
   }
 </style>
 
