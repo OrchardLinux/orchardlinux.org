@@ -45,7 +45,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
       <div class="table" role="table">
         <div class="thead" role="row">
           <span class="c-dev">Device</span><span class="c-chip">Chip</span>
-          <span class="c-feat">{columns.map((c) => <span data-tip={c.label} aria-label={c.label}><Icon name={c.icon} size={16} /></span>)}</span>
+          <span class="c-feat">{columns.map((c) => <span>{c.label}</span>)}</span>
           <span class="c-by">Tested by</span>
         </div>
         {all.map((d) => (
@@ -80,7 +80,11 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .seg button { background: none; border: 0; padding: 8px 13px; color: var(--muted); font: 14.5px var(--sans); cursor: pointer; white-space: nowrap; }
   .seg button.on { background: var(--surface); color: var(--bright); font-weight: 600; }
   .chips { margin-left: auto; }
-  .table { border: 1px solid var(--border); background: var(--bg-dark); container-type: inline-size; }
+  .body .wrap { container-type: inline-size; }
+  /* The header and the rows share one set of columns (subgrid): each feature column is as wide as
+     its name in the header, the device column takes the rest. */
+  .table { border: 1px solid var(--border); background: var(--bg-dark); display: grid; grid-template-columns: minmax(180px, 1fr) 60px repeat(11, minmax(36px, auto)) minmax(120px, 190px); column-gap: 10px; }
+  .thead, .tr { grid-column: 1 / -1; }
   .thead, .tr { display: flex; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); }
   .tr:last-child { border-bottom: 0; }
   .tr { position: relative; cursor: pointer; }
@@ -94,13 +98,10 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .tr[hidden] { display: none; }
   /* One header style for every column. */
   .thead, .thead * { font: 600 13px var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--comment) !important; font-style: normal !important; }
-  /* One grid for the header and every row: the device column takes what the fixed columns leave,
-     the feature columns narrow a little before anything moves. The layout follows the table's own
-     width (container queries), not the window's. */
-  .thead, .tr { display: grid; grid-template-columns: minmax(220px, 1fr) 64px repeat(11, minmax(36px, 44px)) minmax(120px, 190px); column-gap: 8px; }
+  .thead, .tr { display: grid; grid-template-columns: subgrid; }
   .c-feat { display: contents; }
   .c-feat > span { display: flex; justify-content: center; }
-  .thead .c-feat > span { cursor: default; position: relative; }
+  .thead .c-feat > span { white-space: nowrap; }
   .c-dev { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .c-dev :global(.icon) { color: var(--muted); width: 20px; flex: none; }
   /* A long variant (12.9-inch, Cellular, 1TB Model) goes under the name instead of widening the column. */
@@ -132,15 +133,16 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   /* Too narrow for the device, its chip, eleven feature columns and who tested it on one line:
      each device takes two, the features under its name. */
   /* Not enough room for who tested it: that column goes (it is on each device's page), the rest
-     stays on one line. */
-  @container (max-width: 1000px) {
-    .thead, .tr { grid-template-columns: minmax(180px, 1fr) 56px repeat(11, minmax(34px, 44px)) 16px; }
+     stays on one line. The layout follows the table's own width, not the window's. */
+  @container (max-width: 1080px) {
+    .table { grid-template-columns: minmax(180px, 1fr) 56px repeat(11, minmax(36px, auto)) 16px; }
     .thead .c-by { visibility: hidden; overflow: hidden; white-space: nowrap; }
     .c-by .who { display: none; }
   }
   /* Too narrow even for that: name, variant and chip on the first line, the features on the second,
      the chevron between both. */
-  @container (max-width: 760px) {
+  @container (max-width: 914px) {
+    .table { display: block; }
     .thead { display: none; }
     .tr { grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-areas: 'dev chip go' 'feat feat go'; row-gap: 10px; column-gap: 16px; }
     .c-dev { grid-area: dev; }
