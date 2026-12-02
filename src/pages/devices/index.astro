@@ -45,7 +45,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
       <div class="table" role="table">
         <div class="thead" role="row">
           <span class="c-dev">Device</span><span class="c-chip">Chip</span>
-          <span class="c-feat">{columns.map((c) => <span><Icon name={c.icon} size={15} /><em>{c.label}</em></span>)}</span>
+          <span class="c-feat">{columns.map((c) => <span data-tip={c.label} aria-label={c.label}><Icon name={c.icon} size={16} /></span>)}</span>
           <span class="c-by">Tested by</span>
         </div>
         {all.map((d) => (
@@ -94,16 +94,21 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .tr[hidden] { display: none; }
   /* One header style for every column. */
   .thead, .thead * { font: 600 13px var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--comment) !important; font-style: normal !important; }
-  .c-dev { width: 330px; display: flex; align-items: center; gap: 12px; }
-  .c-dev :global(.icon) { color: var(--muted); width: 20px; }
-  .c-dev strong { color: var(--bright); font-size: 16.5px; }
+  /* One grid for the header and every row: the device column takes what the fixed columns leave. */
+  .thead, .tr { display: grid; grid-template-columns: minmax(220px, 1fr) 64px repeat(11, 44px) minmax(120px, 190px); column-gap: 8px; }
+  .c-feat { display: contents; }
+  .c-feat > span { display: flex; justify-content: center; }
+  .thead .c-feat > span { cursor: default; position: relative; }
+  .c-dev { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .c-dev :global(.icon) { color: var(--muted); width: 20px; flex: none; }
+  /* A long variant (12.9-inch, Cellular, 1TB Model) goes under the name instead of widening the column. */
+  .c-dev .row-link { flex-wrap: wrap; column-gap: 10px; row-gap: 0; min-width: 0; }
+  .c-dev strong { color: var(--bright); font-size: 16.5px; white-space: nowrap; }
   .c-dev small { color: var(--comment); font-size: 14.5px; }
-  .c-chip { width: 110px; font: 13.5px var(--mono); color: var(--fg); }
-  .c-feat { flex: 1; display: flex; gap: 0; }
-  .c-dev, .c-chip, .c-by { flex-shrink: 0; }
-  .c-feat > span { width: 54px; display: flex; justify-content: center; }
-  .thead .c-feat :global(.icon) { display: none; }
-  .c-by { width: 210px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14.5px; }
+  .c-chip { font: 13.5px var(--mono); color: var(--fg); }
+  .c-by { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 14.5px; }
+  .c-by .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-by :global(.icon) { flex: none; }
   .tr:hover strong { color: var(--blue); }
   .none { color: var(--muted); padding: 24px 0; }
   .key { list-style: none; padding: 0; display: flex; gap: 22px; margin: 0 0 16px; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
@@ -125,14 +130,13 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   }
   /* Too narrow for the device, its chip, eleven feature columns and who tested it on one line:
      each device takes two, the features under its name. */
-  @media (max-width: 1400px) {
+  @media (max-width: 1300px) {
     .thead { display: none; }
-    .tr { flex-wrap: wrap; row-gap: 10px; }
-    .c-dev { width: auto; flex: 1; }
-    .c-chip { width: auto; font-size: 12.5px; }
-    .c-feat { order: 3; flex-basis: 100%; justify-content: flex-start; gap: 22px; padding-left: 32px; }
-    .c-feat > span { width: auto; }
-    .c-by { width: auto; margin-left: 10px; }
+    .tr { display: flex; flex-wrap: wrap; align-items: center; row-gap: 10px; column-gap: 10px; }
+    .c-dev { flex: 1; }
+    .c-chip { font-size: 12.5px; }
+    .c-feat { display: flex; order: 3; flex-basis: 100%; justify-content: flex-start; gap: 22px; padding-left: 32px; }
+    .c-by { flex: none; max-width: 160px; }
   }
   /* Small phones: the icons share the line, but never spread wider than they read as one row. */
   @media (max-width: 560px) { .c-feat { justify-content: space-between; gap: 0; max-width: 432px; } }
