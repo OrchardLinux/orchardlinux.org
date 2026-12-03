@@ -31,7 +31,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   <section class="body" data-devices>
     <div class="wrap">
       <div class="toolbar">
-        <label class="search"><Icon name="search" size={16} /><input type="search" placeholder="Type your model" aria-label="Type your model" data-q /></label>
+        <label class="search"><Icon name="search" size={16} /><input type="search" placeholder="Type your model" aria-label="Type your model" aria-keyshortcuts="/" data-q /><kbd class="kbd" aria-hidden="true">/</kbd></label>
         <div class="seg" data-group="fam">
           <button type="button" class="on" data-v=""><span class="bw" data-text="All">All</span></button>
           {['iPad', 'iPhone', 'iPod touch'].map((f) => <button type="button" data-v={f}><span class="bw" data-text={f}>{f}</span></button>)}
@@ -75,7 +75,11 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .body { padding-bottom: 120px; }
   .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
   .search { display: flex; align-items: center; gap: 10px; width: 320px; padding: 12px 16px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--muted); }
-  .search input { flex: 1; background: none; border: 0; outline: 0; color: var(--bright); font: 15.5px var(--sans); }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bright); font: 15.5px var(--sans); }
+  /* "/" focuses the search; the hint shows only while it isn't focused or filled, and not on touch screens. */
+  .kbd { display: flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--border); color: var(--comment); font: 12.5px var(--mono); line-height: 1; }
+  .search:focus-within .kbd, .search:has(input:not(:placeholder-shown)) .kbd { display: none; }
+  @media (hover: none) { .kbd { display: none; } }
   .seg { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border); background: var(--bg-dark); }
   .seg button { background: none; border: 0; padding: 8px 13px; color: var(--muted); font: 14.5px var(--sans); cursor: pointer; white-space: nowrap; }
   .seg button.on { background: var(--surface); color: var(--bright); font-weight: 600; }
@@ -195,4 +199,17 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
       });
     }
   }
+  // "/" anywhere on the page (outside a text field) puts the cursor in the search; Escape leaves it.
+  const searchBox = document.querySelector<HTMLInputElement>('[data-q]');
+  document.addEventListener('keydown', (event) => {
+    const el = event.target as HTMLElement;
+    const typing = el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey && searchBox) {
+      event.preventDefault();
+      searchBox.focus();
+      searchBox.select();
+    } else if (event.key === 'Escape' && el === searchBox) {
+      searchBox.blur();
+    }
+  });
 </script>

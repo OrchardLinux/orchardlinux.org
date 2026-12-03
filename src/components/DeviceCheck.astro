@@ -22,7 +22,7 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
       <div class="search-col">
         <label class="search">
           <Icon name="search" size={16} />
-          <input type="search" placeholder="Type your model" data-search aria-label="Type your model" />
+          <input type="search" placeholder="Type your model" data-search aria-label="Type your model" aria-keyshortcuts="/" /><kbd class="kbd" aria-hidden="true">/</kbd>
         </label>
         <p class="hint">Not sure? Settings › General › About › Model Name</p>
       </div>
@@ -57,7 +57,11 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
   .check-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; margin-bottom: 32px; }
   .search-col { display: flex; flex-direction: column; gap: 10px; width: 380px; }
   .search { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
-  .search input { flex: 1; background: none; border: 0; outline: 0; color: var(--bright); font: 17px var(--sans); }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bright); font: 17px var(--sans); }
+  /* "/" focuses the search; the hint shows only while it isn't focused or filled, and not on touch screens. */
+  .kbd { display: flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--border); color: var(--comment); font: 12.5px var(--mono); line-height: 1; }
+  .search:focus-within .kbd, .search:has(input:not(:placeholder-shown)) .kbd { display: none; }
+  @media (hover: none) { .kbd { display: none; } }
   .search input::placeholder { color: var(--comment); }
   .hint { color: var(--comment); font-size: 13px; }
   .controls { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
@@ -144,4 +148,17 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
       });
     }
   }
+  // "/" anywhere on the page (outside a text field) puts the cursor in the device search; Escape leaves it.
+  const deviceSearch = document.querySelector<HTMLInputElement>('[data-check] [data-search]');
+  document.addEventListener('keydown', (event) => {
+    const el = event.target as HTMLElement;
+    const typing = el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey && deviceSearch) {
+      event.preventDefault();
+      deviceSearch.focus();
+      deviceSearch.select();
+    } else if (event.key === 'Escape' && el === deviceSearch) {
+      deviceSearch.blur();
+    }
+  });
 </script>
