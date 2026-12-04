@@ -31,6 +31,7 @@ export const GLANCE: { key: string; label: string; icon: string; features: strin
   { key: 'charging', label: 'Charging', icon: 'battery-charging', features: ['charging'] },
   { key: 'sleep', label: 'Sleep', icon: 'moon', features: ['suspend', 'resume'] },
   { key: 'rotation', label: 'Rotation', icon: 'rotate-cw', features: ['accelerometer'] },
+  { key: 'cellular', label: 'Cellular', icon: 'signal', features: ['cellular'] },
 ];
 
 // How the device page groups the full feature list (features.toml names).
