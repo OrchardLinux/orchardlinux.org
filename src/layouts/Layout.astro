@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 interface Props {
   title: string;
   description: string;
-  current?: 'omarchy-a' | 'devices' | 'tools' | 'news';
+  current?: 'omarchy-a' | 'devices' | 'tools' | 'icons' | 'news';
   about?: string;
   image?: string; // the share card's path, e.g. /og/home.png
 }
@@ -16,6 +16,7 @@ const links = [
   { href: '/omarchy-a', label: 'Omarchy A', key: 'omarchy-a' },
   { href: '/devices', label: 'Devices', key: 'devices' },
   { href: '/tools', label: 'Tools', key: 'tools' },
+  { href: '/icons', label: 'Icons', key: 'icons' },
   { href: '/news', label: 'News', key: 'news' },
 ];
 ---

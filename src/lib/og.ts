@@ -17,7 +17,7 @@ const FONTS = [
   { name: 'Source Sans 3', data: font('@fontsource/source-sans-3', 'source-sans-3-latin-600-normal.woff'), weight: 600 as const },
   { name: 'JetBrains Mono', data: font('@fontsource/jetbrains-mono', 'jetbrains-mono-latin-400-normal.woff'), weight: 400 as const },
 ];
-const C = { bg: '#1a1b26', bright: '#e6ebff', fg: '#c0caf5', muted: '#8088b0', comment: '#565f89', blue: '#7aa2f7', maybe: 'rgba(187,154,247,0.62)', off: '#2f3549' };
+const C = { bg: '#1a1b26', bright: '#e6ebff', fg: '#c0caf5', muted: '#8088b0', comment: '#565f89', blue: '#7aa2f7', purple: '#bb9af7', maybe: 'rgba(187,154,247,0.62)', off: '#2f3549' };
 const STATE_COLOR: Record<State, string> = { working: C.blue, untested: C.maybe, missing: C.off, none: C.off };
 
 const dataUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
@@ -83,5 +83,24 @@ export function devicesCard(stats: [string, string][]): Promise<Buffer> {
     h('div', { position: 'absolute', left: 64, top: 330, gap: 72 }, stats.map(([n, l]) => h('div', { flexDirection: 'column', gap: 2 }, [
       text(n, { color: C.bright, fontSize: 64, fontWeight: 600, letterSpacing: -1.5 }), text(l, { color: C.muted, fontSize: 22 }),
     ]))),
+  ]));
+}
+
+/** The icons page's card: a wall of Omarchy icons from both sets, in Tokyo Night. */
+export function iconsCard(papercraft: string[], arcade: string[]): Promise<Buffer> {
+  const tile = (svg: string) => h('div', { width: 120, height: 120, alignItems: 'center', justifyContent: 'center', background: '#16161e', border: '1px solid #292e42' }, [
+    h('img', {}, undefined, { src: dataUri(svg), width: 72, height: 72 }),
+  ]);
+  const rows = [papercraft.slice(0, 4), papercraft.slice(4, 8), arcade.slice(0, 4)];
+  return png(shell('/icons', [
+    text('Icons', { position: 'absolute', left: 64, top: 150, color: C.bright, fontSize: 76, fontWeight: 600, letterSpacing: -2 }),
+    text("Omarchy's app icons, drawn in the colors of any theme.", { position: 'absolute', left: 64, top: 248, width: 470, color: C.muted, fontSize: 26, lineHeight: 1.35 }),
+    h('div', { position: 'absolute', left: 64, top: 360, width: 470, boxSizing: 'border-box', flexDirection: 'column', gap: 10, padding: '20px 22px', background: '#16161e', border: '1px solid #292e42', fontFamily: 'JetBrains Mono', fontSize: 18 },
+      ['omarchy icons set papercraft', 'omarchy icons set arcade'].map((c) => h('div', { gap: 12 }, [text('$', { color: C.purple }), text(c, { color: C.fg })]))),
+    h('div', { position: 'absolute', left: 620, top: 80, flexDirection: 'column', gap: 12 }, rows.map((row) => h('div', { gap: 12 }, row.map(tile)))),
+    h('div', { position: 'absolute', left: 620, top: 500, flexDirection: 'column', gap: 4 }, [
+      text('Papercraft and Arcade', { color: C.bright, fontSize: 24, fontWeight: 600 }),
+      text('Browse, recolor and download every icon.', { color: C.muted, fontSize: 19 }),
+    ]),
   ]));
 }

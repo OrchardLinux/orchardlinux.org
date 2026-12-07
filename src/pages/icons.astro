@@ -1,0 +1,547 @@
+---
+// Omarchy's app icons in the colors of any theme: browse them, change the colors, download an icon
+// or its template, and drop an edited one back on the page to see it beside the original. The design
+// is the Pen file's "L · Icons" frames. Everything after the first view happens in the browser; your
+// icons and colors stay in its storage.
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { DEFAULT_THEME, FEATURED_THEMES, iconData } from '../lib/icons';
+import { ROLES } from '../lib/iconcolors';
+
+const { sets, themes } = await iconData();
+const set = sets[0];
+const theme = themes.find((t) => t.id === DEFAULT_THEME)!;
+const featured = FEATURED_THEMES.map((id) => themes.find((t) => t.id === id)).filter((t) => !!t);
+const others = themes.filter((t) => !FEATURED_THEMES.includes(t.id));
+// Nothing is selected at first: the panel opens on the first icon chosen.
+const first = set.icons.find((i) => i.id === 'folio') ?? set.icons[0];
+const src = (id: string) => `/icons/${set.id}/${id}.svg`;
+const swatch = (t: (typeof themes)[number]) => `--sw-bg: ${t.background}; --sw-ring: ${t.roles.icon_main}`;
+const description = "Omarchy's app icons, drawn in the colors of any theme. Download one, or tune the colors for your own theme.";
+---
+<Layout image="/og/icons.png" title="Icons · Orchard Linux" description={description} current="icons">
+  <script is:inline define:vars={{ defaultTheme: theme.id, defaultSet: set.id }}>
+    // The icons are drawn in Tokyo Night until the script has the templates; when this browser last
+    // showed another theme, set, colors or its own icons, they stay hidden until redrawn, instead of
+    // flashing the default first.
+    try {
+      const s = JSON.parse(localStorage.getItem('orchard-icons') || '{}');
+      const yours = JSON.parse(localStorage.getItem('orchard-icons-yours') || '{}');
+      if ((s.theme && s.theme !== defaultTheme) || (s.set && s.set !== defaultSet) || Object.values(s.edits || {}).some((e) => Object.keys(e).length) || Object.keys(yours).length) {
+        document.documentElement.classList.add('icons-restoring');
+        setTimeout(() => document.documentElement.classList.remove('icons-restoring'), 3000);
+      }
+    } catch {}
+  </script>
+  <section class="top">
+    <div class="wrap">
+      <h1 class="h1">Icons</h1>
+      <p class="lead">{description}</p>
+      <div class="controls">
+        <div class="pickers">
+          <div class="chips" role="group" aria-label="Icon set" data-sets>
+            {sets.map((s, i) => <button type="button" class:list={[{ on: i === 0 }]} data-set={s.id}><span class="bw" data-text={s.name}>{s.name}</span></button>)}
+          </div>
+          <span class="divider" aria-hidden="true"></span>
+          <div class="chips" role="group" aria-label="Theme" data-themes>
+            {featured.map((t) => <button type="button" class:list={[{ on: t.id === theme.id }]} data-theme={t.id}><span class="sw" style={swatch(t)}></span><span class="bw" data-text={t.name}>{t.name}</span></button>)}
+            {others.length > 0 && (
+              <div class="more">
+                <button type="button" aria-expanded="false" aria-haspopup="true" data-more><span data-more-label>{others.length} more</span><Icon name="chevron-down" size={16} /></button>
+                <div class="more-list" hidden data-more-list>
+                  {others.map((t) => <button type="button" data-theme={t.id}><span class="sw" style={swatch(t)}></span>{t.name}</button>)}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        <label class="search"><Icon name="search" size={16} /><input type="search" placeholder={`Search ${set.icons.length} icons`} name="q" aria-label="Search icons" aria-keyshortcuts="/" data-q /><kbd class="kbd" aria-hidden="true">/</kbd></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="body">
+    <div class="wrap layout none">
+      <div class="gridcol">
+        <p class="error" hidden data-error></p>
+        <ul class="grid" data-grid>
+          {set.icons.map((icon) => (
+            <li><button type="button" class="tile" aria-pressed="false" data-id={icon.id}><img src={src(icon.id)} alt="" width="64" height="64" loading="lazy" decoding="async" /><span>{icon.title}</span></button></li>
+          ))}
+        </ul>
+        <p class="foot"><span data-count>{set.icons.length} icons</span><span>Icons from <a href="https://github.com/omacom/omarchy/tree/quattro/icons" target="_blank" rel="noopener noreferrer">Omarchy</a>, MIT licence.</span></p>
+      </div>
+
+      <div class="dim" data-dim></div>
+      <aside class="panel" aria-label="Icon" data-panel>
+        <div class="preview" style={`background: ${theme.background}`} data-preview>
+          <button type="button" class="close" aria-label="Close" data-close><Icon name="x" size={22} /></button>
+          <div class="single" data-single>
+            <img class="large" src={src(first.id)} alt="" width="120" height="120" data-big />
+            <div class="sizes">{[64, 48, 32, 24].map((n) => <figure><img src={src(first.id)} alt="" width={n} height={n} data-size /><figcaption>{n}</figcaption></figure>)}</div>
+          </div>
+          <div class="compare" hidden data-compare>
+            {['Omarchy', 'Yours'].map((label) => (
+              <div class="col" data-col={label.toLowerCase()}>
+                <p>{label}</p>
+                <img class="large" src="" alt="" width="104" height="104" />
+                <div class="sizes">{[48, 32, 24].map((n) => <img src="" alt="" width={n} height={n} />)}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="info">
+          <div class="name"><h2 data-title>{first.title}</h2><code data-file>{first.file}</code></div>
+          <div class="download">
+            <div class="actions">
+              <button type="button" class="btn primary" data-dl-svg><Icon name="download" size={16} />SVG</button>
+              <button type="button" class="btn secondary" data-dl-tpl><Icon name="download" size={16} />Template</button>
+            </div>
+            <div class="yours" data-yours-empty>
+              <p>The template follows every theme. Edit it, then preview your version here.</p>
+              <label class="picker"><Icon name="upload" size={18} /><span class="wide">Drop it anywhere, or <b>choose a file</b></span><span class="narrow"><b>Choose your edited file</b></span><input type="file" accept=".svg,.tpl,image/svg+xml" multiple data-file-input /></label>
+            </div>
+            <div class="yours" hidden data-yours>
+              <div class="yourfile"><span class="fname"><Icon name="file-check" size={18} /><code data-your-name></code></span><span class="fact"><label>Replace<input type="file" accept=".svg,.tpl,image/svg+xml" data-file-input /></label><button type="button" data-remove>Remove</button></span></div>
+              <p class="kept">Kept in this browser until you remove it.</p>
+            </div>
+          </div>
+          <div class="colors">
+            <div class="colors-head"><h3>Colors</h3><button type="button" hidden data-reset>Reset to <span data-theme-name>{theme.name}</span></button></div>
+            <div class="roles">
+              {ROLES.map(([key, label]) => (
+                <label class="role" data-role={key}><span class="sw-box" style={`background: ${theme.roles[key]}`}></span><span class="role-text"><span>{label}</span><code>{theme.roles[key]}</code></span><input type="color" value={theme.roles[key]} aria-label={label} /></label>
+              ))}
+            </div>
+            <div class="snippet" hidden data-snippet>
+              <p>Keep it: add this to your theme's colors.toml.</p>
+              <div class="cmd"><code data-lines></code><button type="button" class="copy-btn" aria-label="Copy" data-copy-lines><span class="swap"><span class="idle"><Icon name="copy" size={15} /></span><span class="done"><Icon name="check" size={15} /></span></span></button></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="drop" hidden data-drop>
+    <div class="drop-zone"><Icon name="upload" size={44} /><p class="drop-title">Drop to preview your icon</p><p>An .svg or .svg.tpl, shown next to the icon of the same name.</p></div>
+  </div>
+</Layout>
+
+<style>
+  .top { position: relative; padding: 64px 0 36px; }
+  .top .lead { margin-top: 14px; font-size: 21px; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; margin-top: 30px; }
+  .pickers { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; min-width: 0; max-width: 100%; }
+  .chips { display: flex; gap: 8px; align-items: center; }
+  .chips button, .more > button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid rgba(41,46,66,.6); background: none; color: var(--muted); font: 14.5px var(--sans); cursor: pointer; white-space: nowrap; }
+  .more > button { padding-right: 10px; gap: 6px; }
+  .chips button.on, .more > button.on { background: var(--surface); border-color: var(--border); color: var(--bright); font-weight: 600; }
+  body .chips button:not(.on):hover, body .more > button:not(.on):hover { color: var(--fg); background: rgba(41, 46, 66, 0.7); border-color: var(--border); }
+  .divider { width: 1px; height: 24px; background: var(--border); flex: none; }
+  .sw { width: 12px; height: 12px; border-radius: 50%; background: var(--sw-bg); box-shadow: inset 0 0 0 2px var(--sw-ring); flex: none; }
+  .more { position: relative; }
+  .more-list { position: absolute; top: calc(100% + 6px); left: 0; z-index: 10; width: 240px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; padding: 6px; background: var(--bg-dark); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+  .more-list[hidden] { display: none; }
+  .more-list button { justify-content: flex-start; border: 0; padding: 8px 10px; }
+  .more-list button.on { background: var(--surface); }
+  .search { display: flex; align-items: center; gap: 8px; width: 240px; flex: none; padding: 8px 12px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--comment); }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bright); font: 14.5px var(--sans); }
+  .search input::placeholder { color: var(--comment); }
+  .kbd { display: flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--border); color: var(--comment); font: 12.5px var(--mono); line-height: 1; }
+  .search:focus-within .kbd, .search:has(input:not(:placeholder-shown)) .kbd { display: none; }
+  @media (hover: none) { .kbd { display: none; } }
+
+  .body { padding-bottom: 120px; }
+  /* One set of columns for the page: the panel takes the last three and the icons the rest, so
+     opening the panel never changes the size of a tile. */
+  .layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); column-gap: 12px; align-items: start; }
+  .gridcol { grid-column: 1 / -4; display: grid; grid-template-columns: subgrid; align-content: start; }
+  .layout.none .gridcol { grid-column: 1 / -1; }
+  .gridcol > * { grid-column: 1 / -1; }
+  .grid { list-style: none; padding: 0; display: grid; grid-template-columns: subgrid; row-gap: 12px; }
+  .grid li[hidden] { display: none; }
+  .tile { position: relative; width: 100%; height: 148px; display: flex; flex-direction: column; align-items: center; gap: 12px; background: var(--bg-dark); border: 1px solid var(--border); color: var(--muted); font: 14px var(--sans); cursor: pointer; padding: 26px 8px 0; }
+  .tile img { width: 64px; height: 64px; }
+  .tile img { flex: none; }
+  .tile span { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+  .tile[aria-pressed='true'] { border: 2px solid var(--blue); color: var(--bright); }
+  .tile.mine::after { content: ''; position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  body .tile:hover { border-color: #3b4261; color: var(--fg); }
+  body .tile[aria-pressed='true']:hover { border-color: var(--blue); }
+  .foot { display: flex; justify-content: space-between; gap: 20px; padding-top: 24px; color: var(--comment); font-size: 14px; }
+  .foot a { text-decoration: underline; text-underline-offset: 2px; }
+  .foot a:hover { color: var(--fg); }
+
+  @media (min-width: 901px) { .layout.none .panel { display: none; } }
+  :global(html.icons-restoring) .grid img { visibility: hidden; }
+  .panel { grid-column: -4 / -1; min-width: 0; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; background: var(--bg-dark); border: 1px solid var(--border); }
+  .preview { position: relative; display: flex; justify-content: center; padding: 24px 28px; border-bottom: 1px solid var(--border); transition: background-color .2s; }
+  .close { display: none; }
+  .single { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .single .large { width: 120px; height: 120px; }
+  .sizes { display: flex; gap: 20px; align-items: flex-end; }
+  .sizes figure { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; }
+  .sizes figcaption { font: 11px var(--mono); color: var(--comment); }
+  .compare { display: flex; width: calc(100% + 56px); margin: 16px -28px; }
+  .compare[hidden], .single[hidden] { display: none; }
+  .compare .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .compare .col + .col { border-left: 1px solid var(--border); }
+  .compare p { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .compare .col + .col p { color: var(--bright); }
+  .compare .large { width: 104px; height: 104px; }
+  .compare .sizes { gap: 14px; }
+  .info { display: flex; flex-direction: column; gap: 16px; padding: 24px 28px 28px; }
+  .name { display: flex; flex-direction: column; gap: 4px; }
+  .name h2 { color: var(--bright); font-size: 24px; font-weight: 600; line-height: 1.25; }
+  .name code { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .download { display: flex; flex-direction: column; gap: 10px; }
+  .actions { display: flex; gap: 8px; }
+  .actions .btn { flex: 1; padding: 10px 0; font-size: 15px; gap: 8px; }
+  .yours { display: flex; flex-direction: column; gap: 10px; }
+  .yours[hidden] { display: none; }
+  .yours p { font-size: 14px; line-height: 1.4; color: var(--muted); }
+  .picker { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 1px dashed var(--comment); color: var(--muted); font-size: 14.5px; cursor: pointer; }
+  .picker span { color: var(--fg); }
+  .picker b { color: var(--blue); font-weight: 600; }
+  .picker .narrow { display: none; }
+  body .picker:hover { border-color: var(--blue); }
+  body .picker:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+  input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .yourfile { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); }
+  .fname { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--green); }
+  .fname code { font-size: 13px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fact { display: flex; gap: 14px; flex: none; }
+  .fact label, .fact button { position: relative; background: none; border: 0; padding: 0; color: var(--blue); font: 14px var(--sans); cursor: pointer; }
+  body .fact label:hover, body .fact button:hover { color: #8fb1fa; }
+  .yours .kept { font-size: 13px; color: var(--comment); }
+  .error { font-size: 14.5px; color: var(--red); margin-bottom: 14px; }
+  .error[hidden] { display: none; }
+  .colors { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .colors-head { display: flex; justify-content: space-between; align-items: center; }
+  .colors-head h3 { color: var(--bright); font-size: 16px; font-weight: 600; }
+  .colors-head button { background: none; border: 0; padding: 0; color: var(--blue); font: 14px var(--sans); cursor: pointer; }
+  .colors-head button[hidden] { display: none; }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .role { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border); cursor: pointer; }
+  .role.edited { border-color: var(--orange); }
+  body .role:hover { border-color: #3b4261; }
+  body .role.edited:hover { border-color: var(--orange); }
+  body .role:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .sw-box { width: 18px; height: 18px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .role-text { display: flex; flex-direction: column; line-height: 1.3; }
+  .role-text span { font-size: 13px; color: var(--muted); }
+  .role-text code { font-size: 12px; color: var(--fg); }
+  .role input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+  .snippet { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+  .snippet[hidden] { display: none; }
+  .snippet p { font-size: 14px; line-height: 1.4; color: var(--muted); }
+  .snippet .cmd { padding: 14px 16px; font-size: 14px; background: var(--bg); align-items: center; }
+  .snippet .cmd code { white-space: pre; }
+  .dim { display: none; }
+  .panel.instant, .dim.instant { transition: none !important; }
+
+  .drop { position: fixed; inset: 0; z-index: 50; background: rgba(22, 22, 30, 0.94); padding: 24px; }
+  .drop[hidden] { display: none; }
+  .drop-zone { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 2px dashed var(--blue); background: rgba(122, 162, 247, 0.06); color: var(--blue); text-align: center; pointer-events: none; }
+  .drop-zone p { font-size: 18px; color: var(--muted); }
+  .drop-zone .drop-title { font-size: 32px; font-weight: 600; color: var(--bright); }
+
+  @media (max-width: 900px) {
+    .top { padding: 36px 0 24px; }
+    .top .lead { font-size: 16.5px; }
+    .controls { margin-top: 20px; gap: 10px; }
+    .pickers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; }
+    .search { width: 100%; }
+    .divider { display: none; }
+    .chips[data-themes] { overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
+    .more-list { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 60dvh; padding: 10px 20px 20px; border-width: 1px 0 0; }
+    .body { padding-bottom: 56px; }
+    .layout { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); column-gap: 8px; }
+    .gridcol { grid-column: 1 / -1; }
+    .grid { row-gap: 8px; }
+    .tile { height: 120px; gap: 10px; font-size: 13px; padding: 16px 4px 0; }
+    .tile img { width: 48px; height: 48px; }
+    .tile.mine::after { top: 8px; right: 8px; }
+    .foot { flex-direction: column; gap: 4px; padding-top: 12px; }
+    .dim { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(14, 14, 20, 0.72); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s linear .2s; }
+    .dim.open { opacity: 1; visibility: visible; transition: opacity .2s; }
+    .panel { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 41; width: auto; max-height: calc(100dvh - 48px); overflow-y: auto; border-width: 1px 0 0; transform: translateY(100%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+    .panel.open { transform: none; visibility: visible; transition: transform .25s ease; }
+    .preview { padding: 12px 20px 20px; flex-direction: column; align-items: center; }
+    .close { display: block; align-self: flex-end; background: none; border: 0; padding: 4px; margin: -4px -4px 4px 0; color: var(--muted); cursor: pointer; }
+    .single { flex-direction: row; align-items: flex-end; gap: 20px; }
+    .single .large { width: 112px; height: 112px; }
+    .single figcaption { display: none; }
+    .single .sizes figure:first-child { display: none; }
+    .compare { width: calc(100% + 40px); margin: 0 -20px; }
+    .info { padding: 18px 20px 20px; }
+    .name { flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; }
+    .name h2 { font-size: 22px; }
+    .name code { font-size: 12px; }
+    .picker .wide { display: none; }
+    .picker .narrow { display: inline; }
+    .snippet .cmd code { white-space: pre-wrap; }
+  }
+</style>
+
+<script>
+  import { ROLES, fill, isTemplate, svgUrl, themeLines, withEdits, iconName, type Roles } from '../lib/iconcolors';
+
+  interface Icon { id: string; title: string; file: string; svg: string }
+  interface Data { version: string | null; sets: { id: string; name: string; icons: Icon[] }[]; themes: { id: string; name: string; light: boolean; background: string; roles: Roles }[] }
+  interface Yours { name: string; svg: string }
+
+  const STATE_KEY = 'orchard-icons';
+  const YOURS_KEY = 'orchard-icons-yours';
+  const MAX_FILE = 256 * 1024;
+  const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
+  const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
+  const read = <T,>(key: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? '') ?? fallback; } catch { return fallback; } };
+
+  const saved = read<{ set?: string; theme?: string; edits?: Record<string, Roles> }>(STATE_KEY, {});
+  const state = {
+    set: saved.set ?? $<HTMLButtonElement>('[data-set].on').dataset.set!,
+    theme: saved.theme ?? $<HTMLButtonElement>('[data-theme].on').dataset.theme!,
+    selected: '', // the icon the panel shows; none at first
+    edits: saved.edits ?? {} as Record<string, Roles>,
+    query: '',
+  };
+  let yours = read<Record<string, Yours>>(YOURS_KEY, {});
+  let data: Data | undefined;
+  const loaded = fetch('/icons/data.json').then((r) => r.json() as Promise<Data>).then((d) => { data = d; return d; });
+
+  const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify({ set: state.set, theme: state.theme, edits: state.edits })); } catch {} };
+  const saveYours = () => { localStorage.setItem(YOURS_KEY, JSON.stringify(yours)); };
+
+  const theme = () => data!.themes.find((t) => t.id === state.theme) ?? data!.themes[0];
+  const set = () => data!.sets.find((s) => s.id === state.set) ?? data!.sets[0];
+  const edits = () => state.edits[theme().id] ?? {};
+  const roles = () => withEdits(theme().roles, edits(), theme().light);
+  const icon = (id = state.selected) => set().icons.find((i) => i.id === id) ?? set().icons[0];
+  const mine = (id = state.selected) => yours[`${state.set}/${id}`];
+  const draw = (svg: string, r: Roles) => svgUrl(isTemplate(svg) ? fill(svg, r) : svg);
+
+  const grid = $('[data-grid]');
+  const panel = $('[data-panel]');
+  // New tiles are copies of one the page came with, so they carry its scoped styles.
+  const proto = $('li', grid).cloneNode(true) as HTMLLIElement;
+
+  function buildGrid() {
+    const s = set();
+    if (state.selected && !s.icons.some((i) => i.id === state.selected)) state.selected = '';
+    grid.replaceChildren(...s.icons.map((i) => {
+      const li = proto.cloneNode(true) as HTMLLIElement;
+      li.hidden = false;
+      $<HTMLImageElement>('img', li).removeAttribute('loading');
+      const tile = $<HTMLButtonElement>('.tile', li);
+      tile.dataset.id = i.id;
+      $('span', li).textContent = i.title;
+      return li;
+    }));
+    $<HTMLInputElement>('[data-q]').placeholder = `Search ${s.icons.length} icons`;
+  }
+
+  function drawGrid() {
+    const r = roles();
+    for (const tile of $$<HTMLButtonElement>('.tile', grid)) {
+      const id = tile.dataset.id!;
+      const y = mine(id);
+      tile.classList.toggle('mine', !!y);
+      tile.setAttribute('aria-pressed', String(id === state.selected));
+      $<HTMLImageElement>('img', tile).src = draw(y?.svg ?? icon(id).svg, r);
+    }
+    filter();
+  }
+
+  function filter() {
+    const q = state.query.trim().toLowerCase();
+    let shown = 0;
+    for (const li of $$('li', grid)) {
+      const tile = $<HTMLButtonElement>('.tile', li);
+      const match = !q || tile.dataset.id!.toLowerCase().includes(q) || tile.textContent!.toLowerCase().includes(q);
+      li.hidden = !match;
+      if (match) shown++;
+    }
+    const total = set().icons.length;
+    $('[data-count]').textContent = shown === total ? `${total} icons` : `${shown} of ${total} icons`;
+  }
+
+  function drawPanel() {
+    $('.layout').classList.toggle('none', !state.selected);
+    if (!state.selected) return;
+    const t = theme(), r = roles(), i = icon(), y = mine();
+    $('[data-preview]').style.background = t.background;
+    $('[data-title]').textContent = i.title;
+    $('[data-file]').textContent = i.file;
+    const original = draw(i.svg, r);
+    $('[data-single]').hidden = !!y;
+    $('[data-compare]').hidden = !y;
+    for (const img of $$<HTMLImageElement>('[data-big], [data-size]')) img.src = original;
+    if (y) {
+      for (const img of $$<HTMLImageElement>('[data-col="omarchy"] img')) img.src = original;
+      const your = draw(y.svg, r);
+      for (const img of $$<HTMLImageElement>('[data-col="yours"] img')) img.src = your;
+      $('[data-your-name]').textContent = y.name;
+    }
+    $('[data-yours-empty]').hidden = !!y;
+    $('[data-yours]').hidden = !y;
+    const e = edits();
+    for (const [key] of ROLES) {
+      const cell = $(`[data-role="${key}"]`);
+      cell.classList.toggle('edited', key in e);
+      $<HTMLElement>('.sw-box', cell).style.background = r[key];
+      $('code', cell).textContent = r[key];
+      $<HTMLInputElement>('input', cell).value = r[key];
+    }
+    $('[data-theme-name]').textContent = t.name;
+    $('[data-reset]').hidden = !Object.keys(e).length;
+    const lines = themeLines(e);
+    $('[data-snippet]').hidden = !lines.length;
+    $('[data-lines]').textContent = lines.join('\n');
+  }
+
+  function drawChips() {
+    for (const b of $$<HTMLButtonElement>('[data-set]')) b.classList.toggle('on', b.dataset.set === state.set);
+    for (const b of $$<HTMLButtonElement>('[data-theme]')) b.classList.toggle('on', b.dataset.theme === state.theme);
+    const more = document.querySelector<HTMLButtonElement>('[data-more]');
+    if (more) {
+      const other = $$<HTMLButtonElement>('[data-more-list] [data-theme]').find((b) => b.dataset.theme === state.theme);
+      more.classList.toggle('on', !!other);
+      $('[data-more-label]').textContent = other ? other.textContent! : `${$$('[data-more-list] [data-theme]').length} more`;
+    }
+  }
+
+  const render = () => { drawChips(); drawGrid(); drawPanel(); save(); };
+  let frame = 0;
+  const renderSoon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(render); };
+
+  // Controls
+  for (const b of $$<HTMLButtonElement>('[data-set]')) b.addEventListener('click', async () => {
+    await loaded; state.set = b.dataset.set!; buildGrid(); render();
+  });
+  for (const b of $$<HTMLButtonElement>('[data-theme]')) b.addEventListener('click', async () => {
+    await loaded; state.theme = b.dataset.theme!; closeMore(); render();
+  });
+  const moreBtn = document.querySelector<HTMLButtonElement>('[data-more]');
+  const moreList = document.querySelector<HTMLElement>('[data-more-list]');
+  const closeMore = () => { if (moreList) moreList.hidden = true; moreBtn?.setAttribute('aria-expanded', 'false'); };
+  moreBtn?.addEventListener('click', (e) => { e.stopPropagation(); const open = moreList!.hidden; moreList!.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); });
+  document.addEventListener('click', (e) => { if (moreList && !moreList.hidden && !moreList.contains(e.target as Node)) closeMore(); });
+  $<HTMLInputElement>('[data-q]').addEventListener('input', (e) => { state.query = (e.target as HTMLInputElement).value; filter(); });
+
+  // Selecting an icon; on a phone the panel is a sheet that opens over the grid.
+  const sheet = matchMedia('(max-width: 900px)');
+  const dim = $('[data-dim]');
+  const openSheet = (open: boolean) => { panel.classList.toggle('open', open); dim.classList.toggle('open', open); };
+  // Closing the sheet puts the icon down, so a wider window doesn't bring the panel back.
+  const closeSheet = () => { openSheet(false); state.selected = ''; render(); };
+  // A window narrowed past the phone width keeps the selected icon open: its panel becomes the sheet
+  // at once, without sliding in. Widened again, the sheet is the side panel.
+  sheet.addEventListener('change', (e) => {
+    if (!e.matches) { openSheet(false); return; }
+    if (!state.selected) return;
+    for (const el of [panel, dim]) el.classList.add('instant');
+    openSheet(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const el of [panel, dim]) el.classList.remove('instant'); }));
+  });
+  grid.addEventListener('click', async (e) => {
+    const tile = (e.target as Element).closest<HTMLButtonElement>('.tile');
+    if (!tile) return;
+    await loaded;
+    // On a wide screen the selected icon is chosen again to put it down; on a phone it opens the sheet again.
+    state.selected = tile.dataset.id === state.selected && !sheet.matches ? '' : tile.dataset.id!;
+    render();
+    if (sheet.matches) openSheet(true);
+  });
+  $('[data-close]').addEventListener('click', closeSheet);
+  dim.addEventListener('click', closeSheet);
+  // "/" anywhere on the page (outside a text field) puts the cursor in the search, as on /devices;
+  // Escape leaves it.
+  const searchBox = $<HTMLInputElement>('[data-q]');
+  document.addEventListener('keydown', (e) => {
+    const el = e.target instanceof HTMLElement ? e.target : document.body;
+    const typing = el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); searchBox.focus(); searchBox.select(); return; }
+    if (e.key !== 'Escape') return;
+    if (el === searchBox) { searchBox.blur(); return; }
+    if (moreList && !moreList.hidden) closeMore();
+    else if (sheet.matches) { if (panel.classList.contains('open')) closeSheet(); }
+    else if (state.selected && !(e.target instanceof Element && e.target.closest('input'))) { state.selected = ''; render(); }
+  });
+
+  // Colors
+  for (const [key] of ROLES) {
+    $<HTMLInputElement>(`[data-role="${key}"] input`).addEventListener('input', async (e) => {
+      await loaded;
+      const t = theme().id;
+      state.edits[t] = { ...edits(), [key]: (e.target as HTMLInputElement).value.toLowerCase() };
+      if (state.edits[t][key] === theme().roles[key]) delete state.edits[t][key];
+      renderSoon();
+    });
+  }
+  $('[data-reset]').addEventListener('click', () => { delete state.edits[theme().id]; render(); });
+  $('[data-copy-lines]').addEventListener('click', async (e) => {
+    const button = e.currentTarget as HTMLButtonElement;
+    await navigator.clipboard.writeText($('[data-lines]').textContent ?? '');
+    button.classList.add('copied');
+    setTimeout(() => button.classList.remove('copied'), 1500);
+  });
+
+  // Downloads
+  const download = (name: string, text: string) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('[data-dl-svg]').addEventListener('click', async () => { await loaded; const i = icon(); download(`${i.id}.svg`, isTemplate(i.svg) ? fill(i.svg, roles()) : i.svg); });
+  $('[data-dl-tpl]').addEventListener('click', async () => { await loaded; const i = icon(); download(i.file, i.svg); });
+
+  // Your icons: a dropped or chosen file is shown beside the icon of its name, or beside the
+  // selected icon when the set has none of that name. It stays in this browser's storage.
+  const error = $('[data-error]');
+  async function take(files: FileList | File[]) {
+    await loaded;
+    error.hidden = true;
+    const ids = new Set(set().icons.map((i) => i.id));
+    let last: string | undefined;
+    for (const file of [...files]) {
+      if (!/\.svg(\.tpl)?$/i.test(file.name)) { error.textContent = `${file.name} is not an .svg or .svg.tpl.`; error.hidden = false; continue; }
+      if (file.size > MAX_FILE) { error.textContent = `${file.name} is larger than 256 KB.`; error.hidden = false; continue; }
+      const svg = await file.text();
+      if (!/<svg[\s>]/i.test(svg)) { error.textContent = `${file.name} has no SVG drawing in it.`; error.hidden = false; continue; }
+      const name = iconName(file.name);
+      const id = ids.has(name) ? name : state.selected;
+      if (!id) { error.textContent = `${set().name} has no icon named ${name}. Select the icon it redraws, then add it again.`; error.hidden = false; continue; }
+      const previous = yours[`${state.set}/${id}`];
+      yours[`${state.set}/${id}`] = { name: file.name, svg };
+      try { saveYours(); } catch {
+        if (previous) yours[`${state.set}/${id}`] = previous; else delete yours[`${state.set}/${id}`];
+        error.textContent = 'This browser has no room left to keep it. Remove one of your icons first.'; error.hidden = false; continue;
+      }
+      last = id;
+    }
+    if (last) { state.selected = last; render(); if (sheet.matches) openSheet(true); }
+  }
+  for (const input of $$<HTMLInputElement>('[data-file-input]')) input.addEventListener('change', () => { if (input.files?.length) take(input.files); input.value = ''; });
+  $('[data-remove]').addEventListener('click', () => { delete yours[`${state.set}/${state.selected}`]; saveYours(); render(); });
+
+  const drop = $('[data-drop]');
+  let depth = 0;
+  const hasFiles = (e: DragEvent) => [...(e.dataTransfer?.types ?? [])].includes('Files');
+  window.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; drop.hidden = false; });
+  window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) drop.hidden = true; });
+  window.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; drop.hidden = true; if (e.dataTransfer?.files.length) take(e.dataTransfer.files); });
+
+  // The page was drawn in Tokyo Night with the first set; bring back what this browser last showed.
+  loaded.then(() => {
+    state.theme = theme().id;
+    state.set = set().id;
+    if (state.set !== $<HTMLButtonElement>('[data-sets] [data-set]').dataset.set) buildGrid();
+    render();
+    document.documentElement.classList.remove('icons-restoring');
+  });
+</script>

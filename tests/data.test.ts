@@ -110,3 +110,34 @@ test('the device check puts the most complete support first', async () => {
   ].sort(byCompleteness).map((x) => x.shortName);
   assert.deepEqual(sorted, ['iPad 6', 'iPad Air', 'iPhone X', 'iPad 5 Cellular']);
 });
+
+test('icon colors follow the changed roles as Omarchy derives them', async () => {
+  const { fill, withEdits, themeLines } = await import('../src/lib/iconcolors.ts');
+  const tokyo = { icon_main: '#7aa2f7', icon_main_end: '#8faef6', icon_paper: '#c0caf5', icon_shadow: '#0e0e14', icon_contrast: '#0e0e14', icon_mark: '#bb9af7' };
+  assert.equal(fill('<rect fill="{{ icon_main }}" stroke="{{icon_mark}}" x="{{ other }}"/>', tokyo), '<rect fill="#7aa2f7" stroke="#bb9af7" x="{{ other }}"/>');
+  // omarchy-theme-icon-palette: the gradient's end is the main color 30% toward the paper, unless set.
+  assert.equal(withEdits(tokyo, { icon_paper: '#c0caf5' }, false).icon_main_end, '#8faef6'); // Tokyo Night's own, as Omarchy prints it
+  assert.equal(withEdits(tokyo, { icon_main: '#ff9e64' }, false).icon_main_end, '#ecab90');
+  assert.equal(withEdits(tokyo, { icon_main: '#ff9e64', icon_main_end: '#000000' }, false).icon_main_end, '#000000');
+  assert.equal(withEdits(tokyo, { icon_shadow: '#101010' }, false).icon_contrast, '#101010');
+  assert.equal(withEdits(tokyo, { icon_shadow: '#101010' }, true).icon_contrast, '#0e0e14');
+  assert.deepEqual(themeLines({ icon_mark: '#ff9e64', icon_main: '#123456' }), ['icon_main = "#123456"', 'icon_mark = "#ff9e64"']);
+});
+
+test('a dropped file redraws the icon of its name', async () => {
+  const { iconName } = await import('../src/lib/iconcolors.ts');
+  assert.equal(iconName('folio.svg.tpl'), 'folio');
+  assert.equal(iconName('com.mitchellh.ghostty.svg'), 'com.mitchellh.ghostty');
+});
+
+test('a tar entry with a long name keeps the start of its path in the ustar prefix', async () => {
+  const { untar } = await import('../src/lib/catalog.ts');
+  const header = Buffer.alloc(512);
+  header.write('icon.svg.tpl', 0);
+  header.write('00000000003\0', 124);
+  header.write('0', 156);
+  header.write('ustar\0', 257);
+  header.write('omarchy-4.6.0/icons/papercraft', 345);
+  const files = untar(Buffer.concat([header, Buffer.from('abc'.padEnd(512, '\0')), Buffer.alloc(1024)]));
+  assert.equal(files.get('omarchy-4.6.0/icons/papercraft/icon.svg.tpl')?.toString(), 'abc');
+});

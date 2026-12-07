@@ -2,10 +2,10 @@ name: Site
 
 # Builds the site from the live data and deploys it to Cloudflare Pages.
 # Every 15 minutes a check compares what the live site was built from (/build.json: the
-# device catalog's commit, the newest release of omarchy-a, orchard and tools) with the
-# sources, and rebuilds only when one changed. orchard, omarchy-a and tools send
-# `repository_dispatch: data-changed` after a run that may have published something
-# (their site.yml), which runs the same check at once.
+# device catalog's commit, the newest release of omarchy-a, orchard, tools and Omarchy, whose
+# icons /icons shows) with the sources, and rebuilds only when one changed. orchard,
+# omarchy-a and tools send `repository_dispatch: data-changed` after a run that may have
+# published something (their site.yml), which runs the same check at once.
 on:
   push:
     branches: [main]
@@ -38,7 +38,7 @@ jobs:
           live=$(curl -fsS --max-time 20 https://orchardlinux.org/build.json || echo '{}')
           catalog=$(curl -fsSL --max-time 20 https://github.com/OrchardLinux/orchard/releases/latest/download/catalog.json | jq -r .commit)
           releases='{}'
-          for repo in OrchardLinux/omarchy-a OrchardLinux/orchard OrchardLinux/tools; do
+          for repo in OrchardLinux/omarchy-a OrchardLinux/orchard OrchardLinux/tools omacom/omarchy; do
             tag=$(gh api "repos/$repo/releases?per_page=30" --jq '[.[] | select(.prerelease | not) | select(.draft | not) | select(.tag_name | test("^v?[0-9]"))][0].tag_name | ltrimstr("v")')
             releases=$(jq -c --arg r "$repo" --arg t "$tag" '. + {($r): $t}' <<<"$releases")
           done

@@ -77,14 +77,20 @@ function combined(states: State[]): State {
   return 'working';
 }
 
-function untar(data: Buffer): Map<string, Buffer> {
+// A tar archive's regular files by name. A ustar name longer than 100 bytes keeps its start in the
+// header's prefix field; pax and GNU extension entries are skipped.
+export function untar(data: Buffer): Map<string, Buffer> {
   const files = new Map<string, Buffer>();
   for (let at = 0; at + 512 <= data.length;) {
     const header = data.subarray(at, at + 512);
-    const name = header.subarray(0, 100).toString('utf8').replace(/\0.*$/s, '');
-    if (!name) break;
+    const field = (from: number, to: number) => header.subarray(from, to).toString('utf8').replace(/\0.*$/s, '');
+    const base = field(0, 100);
+    if (!base) break;
+    const prefix = field(257, 263).startsWith('ustar') ? field(345, 500) : '';
+    const name = prefix ? `${prefix}/${base}` : base;
+    const type = String.fromCharCode(header[156]);
     const size = parseInt(header.subarray(124, 136).toString('utf8').replace(/\0.*$/s, '').trim(), 8) || 0;
-    files.set(name, data.subarray(at + 512, at + 512 + size));
+    if (type === '0' || type === '\0') files.set(name, data.subarray(at + 512, at + 512 + size));
     at += 512 + Math.ceil(size / 512) * 512;
   }
   return files;
