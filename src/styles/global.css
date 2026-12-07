@@ -59,14 +59,25 @@ code, .mono { font-family: var(--mono); }
 
 /* Nav */
 .nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 64px; position: relative; z-index: 5; }
-.brand { display: flex; align-items: center; gap: 12px; color: var(--bright); font-weight: 600; font-size: 19px; }
+.brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; color: var(--bright); font-weight: 600; font-size: 19px; }
 .brand img { width: 20px; height: 30px; }
 .nav-links { display: flex; align-items: center; gap: 36px; font-size: 15px; }
 .nav-links a { color: rgba(192, 202, 245, 0.8); }
 .nav-links a:hover, .nav-links a.current { color: var(--bright); }
 .nav-links a.current { font-weight: 600; box-shadow: inset 0 -2px 0 var(--blue); padding: 7px 0 5px; }
 .nav-links .btn { padding: 9px 18px; font-size: 15px; color: #16161e; }
-.menu-btn { display: none; background: none; border: 0; color: var(--bright); padding: 0; cursor: pointer; }
+.menu-btn { display: none; background: none; border: 0; color: var(--bright); padding: 6px; margin: -6px; cursor: pointer; }
+/* Three bars that morph into a cross: the outer two meet in the middle and turn, the middle one shrinks away. */
+.menu-btn .bars { position: relative; display: block; width: 24px; height: 24px; }
+.menu-btn .bars i { position: absolute; left: 3px; width: 18px; height: 2px; border-radius: 1px; background: currentColor; transition: transform .22s ease, opacity .15s ease; }
+.menu-btn .bars i:nth-child(1) { top: 5px; }
+.menu-btn .bars i:nth-child(2) { top: 11px; }
+.menu-btn .bars i:nth-child(3) { top: 17px; }
+.nav.open .menu-btn .bars i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.nav.open .menu-btn .bars i:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav.open .menu-btn .bars i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+/* The phone menu: a panel under the header, one large row per page, then GitHub and Discord. */
+.menu-panel { display: none; }
 
 /* Command box */
 .cmd { display: flex; align-items: center; gap: 14px; background: var(--bg-dark); border: 1px solid var(--border); padding: 16px 20px; font-family: var(--mono); font-size: 15px; color: var(--fg); text-align: left; }
@@ -112,8 +123,17 @@ code, .mono { font-family: var(--mono); }
   .nav-links a:not(.btn), .nav-links .gh { display: none; }
   .nav-links .btn { padding: 7px 13px; font-size: 14px; }
   .menu-btn { display: block; }
-  .nav.open .nav-links { flex-wrap: wrap; }
-  .nav.open .nav-links a:not(.btn), .nav.open .nav-links .gh { display: block; }
+  .menu-panel { display: block; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-dark); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 6px 20px 22px; box-shadow: 0 0 0 100vmax rgba(10, 10, 16, 0.6); clip-path: inset(0 -100vmax -100vmax -100vmax);
+    visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
+  .nav.open .menu-panel { visibility: visible; opacity: 1; transform: none; transition: opacity .18s ease, transform .18s ease, visibility 0s; }
+  .menu-panel nav { display: flex; flex-direction: column; }
+  .menu-panel nav a { position: relative; padding: 15px 0; font-size: 18px; color: rgba(192, 202, 245, 0.8); border-bottom: 1px solid var(--border); }
+  /* The current page's bar sits in the left margin, so every label starts on the same line. */
+  .menu-panel nav a.current { color: var(--bright); font-weight: 600; }
+  .menu-panel nav a.current::before { content: ''; position: absolute; left: -20px; top: 0; bottom: 0; width: 3px; background: var(--blue); }
+  .menu-social { display: flex; gap: 28px; padding-top: 18px; font-size: 15px; }
+  .menu-social a { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); }
+  body .menu-panel nav a:hover, body .menu-social a:hover { color: var(--bright); }
   .cmd { align-items: flex-start; padding: 14px; font-size: 13px; }
   .cmd code { white-space: normal; overflow-wrap: anywhere; line-height: 1.55; }
   .copy-btn .label { display: none; }
@@ -125,6 +145,7 @@ code, .mono { font-family: var(--mono); }
 /* Interaction states for everything clickable: hover, pressed and keyboard focus.
    `body` raises specificity above the pages' scoped styles. */
 body a, body button { transition: color .12s, background-color .12s, border-color .12s, opacity .12s; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .menu-panel, .menu-btn .bars i { transition: none !important; } .menu-panel { transform: none !important; } }
 body :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 body .btn:active, body .copy-btn:active, body .seg button:active, body .filter button:active { transform: translateY(1px); }
 body .btn.primary:active { background: #6b93e6; }
