@@ -1,0 +1,27 @@
+---
+// The page for an address the site doesn't have. Cloudflare Pages serves dist/404.html for it,
+// with status 404.
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Page not found · Orchard Linux" description="This page doesn't exist on orchardlinux.org.">
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="missing">
+    <div class="wrap">
+      <p class="code">404</p>
+      <h1 class="h1">Page not found</h1>
+      <p class="lead">This page doesn't exist, or it has moved.</p>
+      <a class="btn primary" href="/">Go to the home page</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .missing { padding: 120px 0 160px; }
+  .code { font: 15px var(--mono); color: var(--blue); letter-spacing: 2px; margin-bottom: 18px; }
+  .missing .lead { margin-top: 14px; font-size: 21px; }
+  .missing .btn { margin-top: 36px; }
+  @media (max-width: 900px) {
+    .missing { padding: 64px 0 96px; }
+    .missing .lead { font-size: 16.5px; }
+  }
+</style>
