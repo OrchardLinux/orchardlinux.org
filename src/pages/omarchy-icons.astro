@@ -15,11 +15,11 @@ const featured = FEATURED_THEMES.map((id) => themes.find((t) => t.id === id)).fi
 const others = themes.filter((t) => !FEATURED_THEMES.includes(t.id));
 // Nothing is selected at first: the panel opens on the first icon chosen.
 const first = set.icons.find((i) => i.id === 'folio') ?? set.icons[0];
-const src = (id: string) => `/icons/${set.id}/${id}.svg`;
+const src = (id: string) => `/omarchy-icons/${set.id}/${id}.svg`;
 const swatch = (t: (typeof themes)[number]) => `--sw-bg: ${t.background}; --sw-ring: ${t.roles.icon_main}`;
 const description = "Omarchy's app icons, drawn in the colors of any theme. Download one, or tune the colors for your own theme.";
 ---
-<Layout image="/og/icons.png" title="Icons · Orchard Linux" description={description} current="icons">
+<Layout image="/og/omarchy-icons.png" title="Omarchy Icons · Orchard Linux" description={description} current="icons">
   <script is:inline define:vars={{ defaultTheme: theme.id, defaultSet: set.id }}>
     // The icons are drawn in Tokyo Night until the script has the templates; when this browser last
     // showed another theme, set, colors or its own icons, they stay hidden until redrawn, instead of
@@ -35,7 +35,7 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
   </script>
   <section class="top">
     <div class="wrap">
-      <h1 class="h1">Icons</h1>
+      <h1 class="h1">Omarchy Icons</h1>
       <p class="lead">{description}</p>
       <div class="controls">
         <div class="pickers">
@@ -309,7 +309,7 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
   };
   let yours = read<Record<string, Yours>>(YOURS_KEY, {});
   let data: Data | undefined;
-  const loaded = fetch('/icons/data.json').then((r) => r.json() as Promise<Data>).then((d) => { data = d; return d; });
+  const loaded = fetch('/omarchy-icons/data.json').then((r) => r.json() as Promise<Data>).then((d) => { data = d; return d; });
 
   const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify({ set: state.set, theme: state.theme, edits: state.edits })); } catch {} };
   const saveYours = () => { localStorage.setItem(YOURS_KEY, JSON.stringify(yours)); };

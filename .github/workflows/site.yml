@@ -3,7 +3,7 @@ name: Site
 # Builds the site from the live data and deploys it to Cloudflare Pages.
 # Every 15 minutes a check compares what the live site was built from (/build.json: the
 # device catalog's commit, the newest release of omarchy-a, orchard, tools and Omarchy, whose
-# icons /icons shows) with the sources, and rebuilds only when one changed. orchard,
+# icons /omarchy-icons shows) with the sources, and rebuilds only when one changed. orchard,
 # omarchy-a and tools send `repository_dispatch: data-changed` after a run that may have
 # published something (their site.yml), which runs the same check at once.
 on:

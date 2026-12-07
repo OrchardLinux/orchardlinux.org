@@ -92,8 +92,8 @@ export function iconsCard(papercraft: string[], arcade: string[]): Promise<Buffe
     h('img', {}, undefined, { src: dataUri(svg), width: 72, height: 72 }),
   ]);
   const rows = [papercraft.slice(0, 4), papercraft.slice(4, 8), arcade.slice(0, 4)];
-  return png(shell('/icons', [
-    text('Icons', { position: 'absolute', left: 64, top: 150, color: C.bright, fontSize: 76, fontWeight: 600, letterSpacing: -2 }),
+  return png(shell('/omarchy-icons', [
+    text('Omarchy Icons', { position: 'absolute', left: 64, top: 150, color: C.bright, fontSize: 76, fontWeight: 600, letterSpacing: -2 }),
     text("Omarchy's app icons, drawn in the colors of any theme.", { position: 'absolute', left: 64, top: 248, width: 470, color: C.muted, fontSize: 26, lineHeight: 1.35 }),
     h('div', { position: 'absolute', left: 64, top: 360, width: 470, boxSizing: 'border-box', flexDirection: 'column', gap: 10, padding: '20px 22px', background: '#16161e', border: '1px solid #292e42', fontFamily: 'JetBrains Mono', fontSize: 18 },
       ['omarchy icons set papercraft', 'omarchy icons set arcade'].map((c) => h('div', { gap: 12 }, [text('$', { color: C.purple }), text(c, { color: C.fg })]))),

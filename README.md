@@ -9,7 +9,7 @@ Nothing on it about devices or releases is written by hand:
   checked against its SHA-256). The device list, the device check and one page
   per device are generated from it.
 - **News** comes from the GitHub releases of omarchy-a, orchard and tools.
-- **Icons** (`/icons`) come from Omarchy's newest release (omacom/omarchy): its
+- **Omarchy Icons** (`/omarchy-icons`) come from Omarchy's newest release (omacom/omarchy): its
   icon sets and themes, with each theme's icon colors worked out by that
   release's own `omarchy-theme-color` and `omarchy-theme-icon-palette`. The
   build runs them with bash, which must be version 4 or newer.

@@ -1,1 +1,4 @@
 /omarchy /omarchy-a 301
+/icons /omarchy-icons 301
+/icons/* /omarchy-icons/:splat 301
+/og/icons.png /og/omarchy-icons.png 301
