@@ -124,7 +124,7 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
   </section>
 
   <div class="drop" hidden data-drop>
-    <div class="drop-zone"><Icon name="upload" size={44} /><p class="drop-title">Drop to preview your icon</p><p>An .svg or .svg.tpl, shown next to the icon of the same name.</p></div>
+    <div class="drop-zone"><Icon name="upload" size={44} /><p class="drop-title">Drop to preview your icon</p><p>An .svg or .svg.tpl: it redraws the icon of the same name, or adds a new one.</p></div>
   </div>
 </Layout>
 
@@ -318,8 +318,14 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
   const set = () => data!.sets.find((s) => s.id === state.set) ?? data!.sets[0];
   const edits = () => state.edits[theme().id] ?? {};
   const roles = () => withEdits(theme().roles, edits(), theme().light);
-  const icon = (id = state.selected) => set().icons.find((i) => i.id === id) ?? set().icons[0];
   const mine = (id = state.selected) => yours[`${state.set}/${id}`];
+  const inSet = (id: string) => set().icons.some((i) => i.id === id);
+  // Your icons for apps the set doesn't draw: a file named after no icon of the set adds one.
+  const added = (): Icon[] => Object.entries(yours)
+    .filter(([key]) => key.startsWith(`${state.set}/`) && !inSet(key.slice(state.set.length + 1)))
+    .map(([key, y]) => { const id = key.slice(state.set.length + 1); return { id, title: y.svg.match(/<title>([^<]*)<\/title>/)?.[1].trim() || id, file: y.name, svg: y.svg }; })
+    .sort((a, b) => a.title.localeCompare(b.title));
+  const icon = (id = state.selected) => set().icons.find((i) => i.id === id) ?? added().find((i) => i.id === id) ?? set().icons[0];
   const draw = (svg: string, r: Roles) => svgUrl(isTemplate(svg) ? fill(svg, r) : svg);
 
   const grid = $('[data-grid]');
@@ -329,8 +335,9 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
 
   function buildGrid() {
     const s = set();
-    if (state.selected && !s.icons.some((i) => i.id === state.selected)) state.selected = '';
-    grid.replaceChildren(...s.icons.map((i) => {
+    const extra = added();
+    if (state.selected && !s.icons.some((i) => i.id === state.selected) && !extra.some((i) => i.id === state.selected)) state.selected = '';
+    grid.replaceChildren(...[...extra, ...s.icons].map((i) => {
       const li = proto.cloneNode(true) as HTMLLIElement;
       li.hidden = false;
       $<HTMLImageElement>('img', li).removeAttribute('loading');
@@ -363,7 +370,7 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
       li.hidden = !match;
       if (match) shown++;
     }
-    const total = set().icons.length;
+    const total = $$('li', grid).length;
     $('[data-count]').textContent = shown === total ? `${total} icons` : `${shown} of ${total} icons`;
   }
 
@@ -371,19 +378,21 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
     $('.layout').classList.toggle('none', !state.selected);
     if (!state.selected) return;
     const t = theme(), r = roles(), i = icon(), y = mine();
+    // An icon of your own for an app the set doesn't draw has no original to stand beside.
+    const compare = !!y && inSet(i.id);
     $('[data-preview]').style.background = t.background;
     $('[data-title]').textContent = i.title;
     $('[data-file]').textContent = i.file;
     const original = draw(i.svg, r);
-    $('[data-single]').hidden = !!y;
-    $('[data-compare]').hidden = !y;
+    $('[data-single]').hidden = compare;
+    $('[data-compare]').hidden = !compare;
     for (const img of $$<HTMLImageElement>('[data-big], [data-size]')) img.src = original;
-    if (y) {
+    if (compare) {
       for (const img of $$<HTMLImageElement>('[data-col="omarchy"] img')) img.src = original;
-      const your = draw(y.svg, r);
+      const your = draw(y!.svg, r);
       for (const img of $$<HTMLImageElement>('[data-col="yours"] img')) img.src = your;
-      $('[data-your-name]').textContent = y.name;
     }
+    if (y) $('[data-your-name]').textContent = y.name;
     $('[data-yours-empty]').hidden = !!y;
     $('[data-yours]').hidden = !y;
     const e = edits();
@@ -499,22 +508,20 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
   $('[data-dl-svg]').addEventListener('click', async () => { await loaded; const i = icon(); download(`${i.id}.svg`, isTemplate(i.svg) ? fill(i.svg, roles()) : i.svg); });
   $('[data-dl-tpl]').addEventListener('click', async () => { await loaded; const i = icon(); download(i.file, i.svg); });
 
-  // Your icons: a dropped or chosen file is shown beside the icon of its name, or beside the
-  // selected icon when the set has none of that name. It stays in this browser's storage.
+  // Your icons: a file dropped on the page redraws the icon of its name, or adds a new one when the
+  // set has none of that name. One chosen in the panel redraws the icon the panel shows, whatever
+  // its name. They stay in this browser's storage.
   const error = $('[data-error]');
-  async function take(files: FileList | File[]) {
+  async function take(files: FileList | File[], target?: string) {
     await loaded;
     error.hidden = true;
-    const ids = new Set(set().icons.map((i) => i.id));
     let last: string | undefined;
     for (const file of [...files]) {
       if (!/\.svg(\.tpl)?$/i.test(file.name)) { error.textContent = `${file.name} is not an .svg or .svg.tpl.`; error.hidden = false; continue; }
       if (file.size > MAX_FILE) { error.textContent = `${file.name} is larger than 256 KB.`; error.hidden = false; continue; }
       const svg = await file.text();
       if (!/<svg[\s>]/i.test(svg)) { error.textContent = `${file.name} has no SVG drawing in it.`; error.hidden = false; continue; }
-      const name = iconName(file.name);
-      const id = ids.has(name) ? name : state.selected;
-      if (!id) { error.textContent = `${set().name} has no icon named ${name}. Select the icon it redraws, then add it again.`; error.hidden = false; continue; }
+      const id = target || iconName(file.name);
       const previous = yours[`${state.set}/${id}`];
       yours[`${state.set}/${id}`] = { name: file.name, svg };
       try { saveYours(); } catch {
@@ -523,10 +530,18 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
       }
       last = id;
     }
-    if (last) { state.selected = last; render(); if (sheet.matches) openSheet(true); }
+    if (last) { state.selected = last; buildGrid(); render(); if (sheet.matches) openSheet(true); }
   }
-  for (const input of $$<HTMLInputElement>('[data-file-input]')) input.addEventListener('change', () => { if (input.files?.length) take(input.files); input.value = ''; });
-  $('[data-remove]').addEventListener('click', () => { delete yours[`${state.set}/${state.selected}`]; saveYours(); render(); });
+  // The list is copied first: clearing the input (so the same file can be chosen again) empties its FileList.
+  for (const input of $$<HTMLInputElement>('[data-file-input]')) input.addEventListener('change', () => { const files = [...(input.files ?? [])]; input.value = ''; if (files.length) take(files, state.selected); });
+  $('[data-remove]').addEventListener('click', () => {
+    const wasAdded = !inSet(state.selected);
+    delete yours[`${state.set}/${state.selected}`];
+    saveYours();
+    if (wasAdded) { state.selected = ''; if (sheet.matches) openSheet(false); }
+    buildGrid();
+    render();
+  });
 
   const drop = $('[data-drop]');
   let depth = 0;
@@ -534,13 +549,13 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
   window.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; drop.hidden = false; });
   window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
   window.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) drop.hidden = true; });
-  window.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; drop.hidden = true; if (e.dataTransfer?.files.length) take(e.dataTransfer.files); });
+  window.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; drop.hidden = true; if (e.dataTransfer?.files.length) take([...e.dataTransfer.files]); });
 
   // The page was drawn in Tokyo Night with the first set; bring back what this browser last showed.
   loaded.then(() => {
     state.theme = theme().id;
     state.set = set().id;
-    if (state.set !== $<HTMLButtonElement>('[data-sets] [data-set]').dataset.set) buildGrid();
+    if (state.set !== $<HTMLButtonElement>('[data-sets] [data-set]').dataset.set || added().length) buildGrid();
     render();
     document.documentElement.classList.remove('icons-restoring');
   });
