@@ -101,6 +101,10 @@ const tabs = [
           <div><strong>Or the standalone app</strong><p>Unzip the release and run <code>./resize-apfs boot</code>. Without DFU mode on the A8 to A13: <code>./resize-apfs boot --dopamine</code>.</p></div>
           <a class="btn ghost" href="https://github.com/OrchardLinux/resize-apfs/releases/latest" target="_blank" rel="noopener noreferrer">Download the release <Icon name="arrow-right" size={15} /></a>
         </div>
+        <div class="standalone">
+          <div><strong>Or from Cydia, Sileo or Zebra</strong><p>On a device that is already jailbroken, add the source <code>https://github.com/OrchardLinux/<wbr />packages/<wbr />releases/<wbr />download/<wbr />repo-ios/</code> and install Resize APFS. Then skip Make room when you install Omarchy A.</p></div>
+          <a class="btn ghost" href="https://github.com/OrchardLinux/resize-apfs#already-jailbroken" target="_blank" rel="noopener noreferrer">How it works <Icon name="arrow-right" size={15} /></a>
+        </div>
       </div>
     </div>
   </section>
@@ -143,6 +147,7 @@ const tabs = [
   .standalone { display: flex; justify-content: space-between; align-items: center; gap: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
   .standalone strong { color: var(--bright); font-size: 16px; }
   .standalone p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .standalone .btn { flex-shrink: 0; white-space: nowrap; }
   @media (max-width: 900px) {
     .top { padding: 36px 0 28px; }
     .top .lead { font-size: 17px; }
