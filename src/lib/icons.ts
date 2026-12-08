@@ -4,7 +4,11 @@
 // each theme's color roles come from running the release's own omarchy-theme-color and
 // omarchy-theme-icon-palette on it, so the page draws every icon as Omarchy does.
 //
-// OMARCHY_DATA=/path/to/omarchy reads the same files from a checkout instead (offline work).
+// Omarchy A's own icons (desktop/icons/<set>/ of its newest nightly) join each set as alternatives:
+// they never replace an Omarchy icon, even one of the same name, and carry `from: 'omarchy-a'`.
+//
+// OMARCHY_DATA=/path/to/omarchy and OMARCHY_A_DATA=/path/to/omarchy-a read the same files from
+// checkouts instead (offline work).
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,25 +18,33 @@ import { untar } from './catalog';
 import type { Roles } from './iconcolors';
 
 const REPO = 'omacom/omarchy';
+const A_REPO = 'OrchardLinux/omarchy-a';
+/** Id prefix of Omarchy A's icons, so one never shares an id (and an image address) with Omarchy's. */
+export const A_PREFIX = 'omarchy-a.';
 /** The sets the page shows first; any other set in the release follows. `original` draws nothing. */
 const SET_ORDER = ['papercraft', 'arcade'];
 /** The themes the page offers as chips; the rest sit behind "more". */
 export const FEATURED_THEMES = ['tokyo-night', 'gruvbox', 'catppuccin-latte', 'rose-pine'];
 export const DEFAULT_THEME = 'tokyo-night';
 
-export interface Icon { id: string; title: string; file: string; svg: string }
+export interface Icon { id: string; title: string; file: string; svg: string; from?: 'omarchy-a' }
 export interface IconSet { id: string; name: string; icons: Icon[] }
 export interface IconTheme { id: string; name: string; light: boolean; background: string; roles: Roles }
-export interface IconData { version: string | null; sets: IconSet[]; themes: IconTheme[] }
+export interface IconData { version: string | null; nightly: string | null; sets: IconSet[]; themes: IconTheme[] }
 
 /** A directory name as Omarchy shows it: tokyo-night is Tokyo Night (omarchy-icons-current). */
 export const titleOf = (id: string) => id.replace(/(^|-)([a-z])/g, (_, dash, c) => (dash ? ' ' : '') + c.toUpperCase());
 
 const titleIn = (svg: string) => svg.match(/<title>([^<]*)<\/title>/)?.[1].trim();
 
-async function latestRelease(): Promise<string> {
+const apiHeaders = () => {
   const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  return headers;
+};
+
+async function latestRelease(): Promise<string> {
+  const headers = apiHeaders();
   const response = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, { headers });
   if (!response.ok) throw new Error(`${REPO} releases: HTTP ${response.status}`);
   const release = (await response.json()).find((r: any) => !r.prerelease && !r.draft && /^v?\d/.test(r.tag_name));
@@ -51,6 +63,31 @@ async function download(): Promise<{ files: Map<string, Buffer>; version: string
     if (/^(icons|themes)\//.test(path) || /^bin\/omarchy-theme-(color|icon-palette)$/.test(path)) files.set(path, data);
   }
   return { files, version: tag.replace(/^v/, '') };
+}
+
+/** Omarchy A's icon templates from its newest nightly (the `nightly` tag), by path below desktop/icons/. */
+async function downloadA(): Promise<{ files: Map<string, Buffer>; commit: string }> {
+  const meta = await fetch(`https://api.github.com/repos/${A_REPO}/commits/nightly`, { headers: apiHeaders() });
+  if (!meta.ok) throw new Error(`${A_REPO} nightly: HTTP ${meta.status}`);
+  const commit: string = (await meta.json()).sha;
+  const response = await fetch(`https://codeload.github.com/${A_REPO}/tar.gz/${commit}`);
+  if (!response.ok) throw new Error(`${A_REPO} ${commit}: HTTP ${response.status}`);
+  const files = new Map<string, Buffer>();
+  for (const [name, data] of untar(gunzipSync(Buffer.from(await response.arrayBuffer())))) {
+    const path = name.slice(name.indexOf('/') + 1);
+    if (path.startsWith('desktop/icons/')) files.set(path.slice('desktop/'.length), data);
+  }
+  return { files, commit };
+}
+
+function localA(root: string): { files: Map<string, Buffer>; commit: null } {
+  const files = new Map<string, Buffer>();
+  const top = join(root, 'desktop', 'icons');
+  for (const dir of readdirSync(top)) {
+    if (dir.startsWith('.') || !statSync(join(top, dir)).isDirectory()) continue;
+    for (const name of readdirSync(join(top, dir))) if (/\.svg(\.tpl)?$/.test(name)) files.set(`icons/${dir}/${name}`, readFileSync(join(top, dir, name)));
+  }
+  return { files, commit: null };
 }
 
 function local(root: string): { files: Map<string, Buffer>; version: null } {
@@ -113,9 +150,10 @@ function themes(files: Map<string, Buffer>): IconTheme[] {
   }
 }
 
-function sets(files: Map<string, Buffer>): IconSet[] {
+function sets(files: Map<string, Buffer>, aFiles: Map<string, Buffer>): IconSet[] {
   const bySet = new Map<string, Icon[]>();
-  for (const [path, data] of files) {
+  const all: [string, Buffer, boolean][] = [...[...files].map(([p, d]): [string, Buffer, boolean] => [p, d, false]), ...[...aFiles].map(([p, d]): [string, Buffer, boolean] => [p, d, true])];
+  for (const [path, data, fromA] of all) {
     const m = path.match(/^icons\/([^/]+)\/([^/]+)\.svg(\.tpl)?$/);
     if (!m) continue;
     const svg = data.toString('utf8');
@@ -123,19 +161,26 @@ function sets(files: Map<string, Buffer>): IconSet[] {
     // An app's titlebar logo (`<icon>-logo`, X-Omarchy-Titlebar-Icon) carries the app's own title.
     let title = titleIn(svg) || m[2];
     if (m[2].endsWith('-logo') && !/logo$/i.test(title)) title += ' logo';
-    icons.push({ id: m[2], title, file: `${m[2]}.svg${m[3] ?? ''}`, svg });
+    const file = `${m[2]}.svg${m[3] ?? ''}`;
+    icons.push(fromA ? { id: A_PREFIX + m[2], title, file, svg, from: 'omarchy-a' } : { id: m[2], title, file, svg });
     bySet.set(m[1], icons);
   }
   const rank = (id: string) => (SET_ORDER.indexOf(id) + 1 || SET_ORDER.length + 1);
   return [...bySet].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
-    .map(([id, icons]) => ({ id, name: titleOf(id), icons: icons.sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id)) }));
+    .map(([id, icons]) => ({ id, name: titleOf(id), icons: icons.sort((a, b) => a.title.localeCompare(b.title) || Number(!!a.from) - Number(!!b.from) || a.id.localeCompare(b.id)) }));
 }
 
 let cached: Promise<IconData> | undefined;
 export function iconData(): Promise<IconData> {
   cached ??= (async () => {
-    const source = process.env.OMARCHY_DATA ? local(process.env.OMARCHY_DATA) : await download();
-    const data = { version: source.version, sets: sets(source.files), themes: themes(source.files) };
+    const [source, a] = await Promise.all([
+      process.env.OMARCHY_DATA ? local(process.env.OMARCHY_DATA) : download(),
+      process.env.OMARCHY_A_DATA ? localA(process.env.OMARCHY_A_DATA) : downloadA(),
+    ]);
+    // Omarchy A's icons for a set Omarchy doesn't have would stand alone; they wait for the set.
+    const known = new Set([...source.files.keys()].map((p) => p.match(/^icons\/([^/]+)\//)?.[1]).filter(Boolean));
+    const aFiles = new Map([...a.files].filter(([p]) => known.has(p.split('/')[1])));
+    const data = { version: source.version, nightly: a.commit, sets: sets(source.files, aFiles), themes: themes(source.files) };
     if (!data.sets.length || !data.themes.some((t) => t.id === DEFAULT_THEME)) throw new Error('Omarchy release: no icon sets or no Tokyo Night theme');
     return data;
   })();

@@ -3,7 +3,7 @@ name: Site
 # Builds the site from the live data and deploys it to Cloudflare Pages.
 # Every 15 minutes a check compares what the live site was built from (/build.json: the
 # device catalog's commit, the newest release of omarchy-a, orchard, tools and Omarchy, whose
-# icons /omarchy-icons shows) with the sources, and rebuilds only when one changed. orchard,
+# icons /omarchy-icons shows, and the Omarchy A nightly whose own icons it adds) with the sources, and rebuilds only when one changed. orchard,
 # omarchy-a and tools send `repository_dispatch: data-changed` after a run that may have
 # published something (their site.yml), which runs the same check at once.
 on:
@@ -42,8 +42,9 @@ jobs:
             tag=$(gh api "repos/$repo/releases?per_page=30" --jq '[.[] | select(.prerelease | not) | select(.draft | not) | select(.tag_name | test("^v?[0-9]"))][0].tag_name | ltrimstr("v")')
             releases=$(jq -c --arg r "$repo" --arg t "$tag" '. + {($r): $t}' <<<"$releases")
           done
-          now=$(jq -cS -n --arg c "$catalog" --argjson r "$releases" '{catalog: $c, releases: $r}')
-          was=$(jq -cS '{catalog, releases}' <<<"$live" 2>/dev/null || echo '{}')
+          nightly=$(gh api repos/OrchardLinux/omarchy-a/commits/nightly --jq .sha)
+          now=$(jq -cS -n --arg c "$catalog" --argjson r "$releases" --arg n "$nightly" '{catalog: $c, releases: $r, nightly: {"OrchardLinux/omarchy-a": $n}}')
+          was=$(jq -cS '{catalog, releases, nightly}' <<<"$live" 2>/dev/null || echo '{}')
           echo "live: $was"; echo "now:  $now"
           if [ "$now" = "$was" ]; then echo rebuild=false >> "$GITHUB_OUTPUT"; else echo rebuild=true >> "$GITHUB_OUTPUT"; fi
 
