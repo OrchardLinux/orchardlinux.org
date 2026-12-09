@@ -3,7 +3,7 @@
 const PROJECTS: { repo: string; name: string }[] = [
   { repo: 'OrchardLinux/omarchy-a', name: 'Omarchy A' },
   { repo: 'OrchardLinux/orchard', name: 'Orchard' },
-  { repo: 'OrchardLinux/tools', name: 'orchard CLI' },
+  { repo: 'OrchardLinux/tools', name: 'App/CLI' },
 ];
 
 export interface NewsItem {

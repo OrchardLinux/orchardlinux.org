@@ -8,17 +8,19 @@ import r2 from '../assets/tools/02-adjust-size.png';
 import r3 from '../assets/tools/03-shrinking-apfs.png';
 import omIpad from '../assets/tools/ipad6-landscape-memory-inspect.png';
 import omPhone from '../assets/tools/iphone6-cpu.png';
+import owIpad from '../assets/tools/omaweb-site-ipad-landscape.png';
+import owPhone from '../assets/tools/omaweb-site-iphone-xr.png';
 
 const CATEGORIES = [['cli', 'Command line', 'var(--purple)'], ['desktop', 'Desktop apps', 'var(--blue)'], ['ios', 'iOS apps', 'var(--orange)'], ['omarchy', 'Omarchy A', 'var(--green)']];
 const tag = (c: string) => CATEGORIES.find(([k]) => k === c)!;
 const big = [
-  { name: 'orchard', cat: 'cli', text: 'Builds, boots, installs and launches systems on iPad and iPhone, from Linux or Mac.', docs: 'https://github.com/OrchardLinux/tools/blob/main/docs/README.md', visual: 'term' },
-  { name: 'The installer', cat: 'desktop', text: 'Splits the storage and installs a system, in a window on Linux and Mac.', docs: 'https://github.com/OrchardLinux/tools#readme', visual: 'installer' },
+  { name: 'Orchard CLI', cat: 'cli', text: 'Builds, boots, installs and launches systems on iPad and iPhone, from Linux or Mac.', docs: 'https://github.com/OrchardLinux/tools/blob/main/docs/README.md', visual: 'term' },
+  { name: 'Orchard app', cat: 'desktop', text: 'Installs systems and starts them, in a window on Linux and Mac.', docs: 'https://github.com/OrchardLinux/tools#readme', visual: 'installer' },
   { name: 'Resize APFS', cat: 'ios', text: 'Shrinks iOS to make room for Linux, and grows it back. orchard resize puts it on the device.', docs: 'https://github.com/OrchardLinux/resize-apfs#readme', visual: 'resize' },
-  { name: 'Omactivity', cat: 'omarchy', text: 'A touch-first task manager: find a process, see its tree, inspect it, quit it.', docs: 'https://github.com/OrchardLinux/omactivity#readme', visual: 'omactivity' },
+  { name: 'Omaweb', cat: 'omarchy', text: 'A light, touch-first web browser for low-spec devices: one page per window, drawn by the GPU.', docs: 'https://github.com/OrchardLinux/omaweb#readme', visual: 'omaweb' },
+  { name: 'Omactivity', cat: 'omarchy', text: 'A touch-first task manager: find a process, see its tree, inspect it, quit it.', docs: 'https://github.com/OrchardLinux/omactivity#readme', visual: 'omactivity', tall: true },
 ];
 const small = [
-  { name: 'The launcher', cat: 'desktop', text: 'Starts what is installed on the device, and lets you pick a system.', docs: 'https://github.com/OrchardLinux/tools/blob/main/docs/launch.md' },
   { name: 'Control and notification center', cat: 'omarchy', text: 'Quick settings and notifications, pulled in from the edges.', docs: 'https://github.com/OrchardLinux/omarchy-a#readme' },
   { name: 'Settings', cat: 'omarchy', text: 'Every setting in one place, laid out for touch.', docs: 'https://github.com/OrchardLinux/omarchy-a#readme' },
 ];
@@ -38,11 +40,12 @@ const small = [
     <div class="wrap">
       <ul class="grid">
         {big.map((t) => (
-          <li class="card" data-c={t.cat}>
+          <li class:list={['card', { tall: t.tall }]} data-c={t.cat}>
             <div class:list={['visual', t.visual]}>
               {t.visual === 'term' && <div class="term">{['orchard install omarchy-a', 'orchard launch', 'orchard run', 'orchard resize', 'orchard doctor'].map((c) => <code><span>$</span> {c}</code>)}</div>}
-              {t.visual === 'installer' && <Image src={installer} alt="The installer splitting the storage" widths={[400, 920]} sizes="(max-width: 900px) 90vw, 460px" />}
+              {t.visual === 'installer' && <Image src={installer} alt="The Orchard app splitting the storage" widths={[400, 920]} sizes="(max-width: 900px) 90vw, 460px" />}
               {t.visual === 'resize' && [r1, r2, r3].map((s) => <Image src={s} alt="" widths={[140, 280]} sizes="140px" />)}
+              {t.visual === 'omaweb' && <><Image src={owIpad} alt="Omaweb on an iPad" widths={[380, 760]} sizes="(max-width: 900px) 60vw, 372px" /><Image src={owPhone} alt="Omaweb on an iPhone" widths={[143, 286]} sizes="143px" /></>}
               {t.visual === 'omactivity' && <><Image src={omIpad} alt="Omactivity on an iPad" widths={[380, 760]} sizes="(max-width: 900px) 60vw, 372px" /><Image src={omPhone} alt="Omactivity on an iPhone" widths={[143, 286]} sizes="143px" /></>}
             </div>
             <div class="text">
@@ -75,7 +78,9 @@ const small = [
   .grid-wrap { padding-bottom: 120px; }
   .grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
   .card { grid-column: span 3; background: var(--bg-dark); border: 1px solid var(--border); display: flex; flex-direction: column; }
-  .card.small { grid-column: span 2; }
+  /* The last large card spans two rows, with the two small ones stacked beside it. */
+  .card.tall { grid-row: span 2; }
+  .card.small { grid-column: span 3; }
   .card[hidden] { display: none; }
   .visual { height: 352px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 18px; overflow: hidden; padding: 24px; }
   .visual :global(img) { height: auto; }
@@ -83,6 +88,8 @@ const small = [
   .resize :global(img) { width: 139px; border-radius: 16px; border: 1px solid var(--border); }
   .omactivity :global(img:first-child) { width: 372px; }
   .omactivity :global(img:last-child) { width: 143px; }
+  .omaweb :global(img:first-child) { width: 372px; }
+  .omaweb :global(img:last-child) { width: 143px; }
   .term { width: 100%; align-self: flex-start; background: #16161e; border: 1px solid var(--border); border-radius: 8px; padding: 24px 26px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: var(--fg); }
   .term span { color: var(--purple); margin-right: 8px; }
   .text { padding: 24px 28px 26px; display: flex; flex-direction: column; gap: 8px; }
@@ -100,10 +107,13 @@ const small = [
     .grid-wrap { padding-bottom: 56px; }
     .grid { grid-template-columns: 1fr; gap: 14px; }
     .card, .card.small { grid-column: auto; }
+    .card.tall { grid-row: auto; }
     .visual { height: auto; min-height: 220px; padding: 18px; gap: 10px; }
     .resize :global(img) { width: 30%; }
     .omactivity :global(img:first-child) { width: 68%; }
     .omactivity :global(img:last-child) { width: 26%; }
+    .omaweb :global(img:first-child) { width: 68%; }
+    .omaweb :global(img:last-child) { width: 26%; }
     .term { font-size: 13px; padding: 16px; }
     .text { padding: 18px 18px 20px; }
     .card h2 { font-size: 21px; }

@@ -6,8 +6,8 @@ import Icon from '../components/Icon.astro';
 import { newsBlocks, versionRange, type NewsBlock } from '../lib/releases';
 
 const blocks = await newsBlocks();
-const PROJECTS = ['Omarchy A', 'Orchard', 'orchard CLI'];
-const COLOR: Record<string, string> = { 'Omarchy A': 'var(--green)', Orchard: 'var(--blue)', 'orchard CLI': 'var(--purple)' };
+const PROJECTS = ['Omarchy A', 'Orchard', 'App/CLI'];
+const COLOR: Record<string, string> = { 'Omarchy A': 'var(--green)', Orchard: 'var(--blue)', 'App/CLI': 'var(--purple)' };
 const days: { day: string; date: Date; blocks: NewsBlock[] }[] = [];
 for (const block of blocks) {
   let day = days.find((d) => d.day === block.day);
@@ -18,11 +18,11 @@ for (const block of blocks) {
 const MAX = 4;
 const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
-<Layout image="/og/news.png" title="News · Orchard Linux" description="Every release of Omarchy A, Orchard and the orchard command." current="news">
+<Layout image="/og/news.png" title="News · Orchard Linux" description="Every release of Omarchy A, Orchard and the Orchard app and CLI." current="news">
   <section class="top">
     <div class="wrap">
       <h1 class="h1">News</h1>
-      <p class="lead">Every release of Omarchy A, Orchard and the orchard command.</p>
+      <p class="lead">Every release of Omarchy A, Orchard and the Orchard app and CLI.</p>
       <div class="filter" role="group" aria-label="Project">
         <button type="button" class="on" data-project=""><span class="bw" data-text="All">All</span></button>
         {PROJECTS.map((p) => <button type="button" data-project={p}><i style={`background: ${COLOR[p]}`}></i><span class="bw" data-text={p}>{p}</span></button>)}

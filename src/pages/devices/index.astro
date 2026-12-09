@@ -91,12 +91,13 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .body .wrap { container-type: inline-size; }
   /* The header and the rows share one set of columns (subgrid): each feature column is as wide as
      its name in the header, the device column takes the rest. */
-  .table { border: 1px solid var(--border); background: var(--bg-dark); display: grid; grid-template-columns: 14px minmax(180px, 1fr) 60px repeat(11, minmax(36px, auto)) minmax(120px, 190px) 14px; column-gap: 10px; }
+  /* Each row draws the line above it, and the table has no top line of its own: whatever row a filter
+     leaves first or last, no line is ever drawn twice. */
+  .table { border: 1px solid var(--border); border-top: 0; background: var(--bg-dark); display: grid; grid-template-columns: 14px minmax(180px, 1fr) 60px repeat(11, minmax(36px, auto)) minmax(120px, 190px) 14px; column-gap: 10px; }
   /* The first and last columns are the rows' inner margin, so a row's hover and border still span the table. */
   .thead, .tr { grid-column: 1 / -1; padding-left: 0 !important; padding-right: 0 !important; }
   .thead > .c-dev, .tr > .c-dev { grid-column-start: 2; }
-  .thead, .tr { display: flex; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); }
-  .tr:last-child { border-bottom: 0; }
+  .thead, .tr { display: flex; align-items: center; padding: 14px 24px; border-top: 1px solid var(--border); }
   .tr { position: relative; cursor: pointer; }
   .row-link { display: flex; align-items: center; gap: 12px; }
   .row-link::after { content: ''; position: absolute; inset: 0; }
