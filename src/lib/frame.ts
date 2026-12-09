@@ -13,6 +13,13 @@ const PEAR = pearSvg.replace(/^<svg[^>]*>|<\/svg>\s*$/g, '').replace(/fill="#fff
 const rect = (x: number, y: number, w: number, h: number, r: number, fill: string, stroke?: string) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"${stroke ? ` stroke="${stroke}"` : ''}/>`;
 const circle = (cx: number, cy: number, r: number, attrs: string) => `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
+// A rectangle with one radius for its top corners and another for its bottom ones.
+const box = (x: number, y: number, w: number, h: number, top: number, bottom: number, fill: string, stroke: string) => {
+  const r = x + w, b = y + h;
+  return `<path d="M${x + top} ${y}H${r - top}A${top} ${top} 0 0 1 ${r} ${y + top}V${b - bottom}A${bottom} ${bottom} 0 0 1 ${r - bottom} ${b}H${x + bottom}A${bottom} ${bottom} 0 0 1 ${x} ${b - bottom}V${y + top}A${top} ${top} 0 0 1 ${x + top} ${y}Z" fill="${fill}" stroke="${stroke}"/>`;
+};
+const SEAM = '#2f334d';
+const button = (cx: number, cy: number) => circle(cx, cy, 9.75, `fill="none" stroke="${LINE}" stroke-width="1.5"`);
 
 const SHAPES = {
   'ipad-home': [
@@ -32,12 +39,22 @@ const SHAPES = {
     rect(235.5, 113, 3, 30, 1.5, LINE), rect(51.5, 93, 3, 13, 1.5, LINE), rect(51.5, 134, 3, 24, 1.5, LINE), rect(51.5, 169, 3, 24, 1.5, LINE),
     rect(55, 16.5, 180, 366, 30, BODY, LINE), `<path transform="translate(64.5 26)" d="${NOTCH}" fill="${SCREEN}" stroke="${SCREEN_LINE}"/>`,
   ],
+  // The installer's "Device · Apple TV (box and Siri Remote)": a box with no screen, its front seam
+  // and status light, beside the remote with its touch surface and buttons.
+  'apple-tv': [
+    box(12.5, 159, 185, 158.5, 15.5, 7.5, BODY, LINE), rect(13, 251.5, 184, 1, 0, SEAM), circle(174, 284.5, 2, `fill="${LINE}"`),
+    rect(212.5, 82.5, 71, 235, 9.5, BODY, LINE), `<path d="M213 169.5H283" stroke="${SEAM}"/>`,
+    button(230, 192), button(266, 192), button(230, 224), button(230, 256),
+    `<rect x="256.25" y="214.25" width="19.5" height="51.5" rx="9.75" fill="none" stroke="${LINE}" stroke-width="1.5"/>`,
+  ],
 } as const;
 
 /** The drawing's inner shapes, for an <svg viewBox="0 0 290 400">; none for a device without a drawing. */
 export function frameShapes(device: Device): string {
   const frame = frameOf(device.products);
   if (!frame) return '';
+  // An Apple TV has no screen to carry the pear.
+  if (frame === 'apple-tv') return SHAPES[frame].join('');
   return SHAPES[frame].join('')
     + `<svg x="131" y="178.5" width="28" height="42" viewBox="0 0 20 30">${PEAR}</svg>`;
 }

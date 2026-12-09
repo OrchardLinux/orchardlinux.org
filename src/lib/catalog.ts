@@ -266,11 +266,11 @@ export function catalog(): Promise<Catalog> {
 // Which of the installer's four device drawings a product is, by its button layout. The rule of
 // OrchardLinux/tools runtime layout(), with every model without a Home button: the iPhone X and
 // iPhone 11 and later except the SE models, the 2018 and later iPad Pros (iPad8,x) and iPad13,x on.
-// Apple TVs have no drawing yet (one is being designed): they get none.
-export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home';
+// Apple TVs get the installer's box and Siri Remote.
+export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home' | 'apple-tv';
 export function frameOf(products: string[]): Frame | null {
   const product = products[0] ?? '';
-  if (product.startsWith('AppleTV')) return null;
+  if (product.startsWith('AppleTV')) return 'apple-tv';
   const [, family, generation] = product.match(/^(iPhone|iPad|iPod)(\d+),/) ?? [];
   const g = Number(generation);
   if (family === 'iPhone') {
