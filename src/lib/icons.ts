@@ -4,7 +4,7 @@
 // each theme's color roles come from running the release's own omarchy-theme-color and
 // omarchy-theme-icon-palette on it, so the page draws every icon as Omarchy does.
 //
-// Omarchy A's own icons (desktop/icons/<set>/ of its newest nightly) join each set as alternatives:
+// Omarchy A's own icons (desktop/icons/<set>/ of its newest dev build) join each set as alternatives:
 // they never replace an Omarchy icon, even one of the same name, and carry `from: 'omarchy-a'`.
 //
 // OMARCHY_DATA=/path/to/omarchy and OMARCHY_A_DATA=/path/to/omarchy-a read the same files from
@@ -30,7 +30,7 @@ export const DEFAULT_THEME = 'tokyo-night';
 export interface Icon { id: string; title: string; file: string; svg: string; from?: 'omarchy-a' }
 export interface IconSet { id: string; name: string; icons: Icon[] }
 export interface IconTheme { id: string; name: string; light: boolean; background: string; roles: Roles }
-export interface IconData { version: string | null; nightly: string | null; sets: IconSet[]; themes: IconTheme[] }
+export interface IconData { version: string | null; dev: string | null; sets: IconSet[]; themes: IconTheme[] }
 
 /** A directory name as Omarchy shows it: tokyo-night is Tokyo Night (omarchy-icons-current). */
 export const titleOf = (id: string) => id.replace(/(^|-)([a-z])/g, (_, dash, c) => (dash ? ' ' : '') + c.toUpperCase());
@@ -65,10 +65,10 @@ async function download(): Promise<{ files: Map<string, Buffer>; version: string
   return { files, version: tag.replace(/^v/, '') };
 }
 
-/** Omarchy A's icon templates from its newest nightly (the `nightly` tag), by path below desktop/icons/. */
+/** Omarchy A's icon templates from its newest dev build (the `dev` tag), by path below desktop/icons/. */
 async function downloadA(): Promise<{ files: Map<string, Buffer>; commit: string }> {
-  const meta = await fetch(`https://api.github.com/repos/${A_REPO}/commits/nightly`, { headers: apiHeaders() });
-  if (!meta.ok) throw new Error(`${A_REPO} nightly: HTTP ${meta.status}`);
+  const meta = await fetch(`https://api.github.com/repos/${A_REPO}/commits/dev`, { headers: apiHeaders() });
+  if (!meta.ok) throw new Error(`${A_REPO} dev: HTTP ${meta.status}`);
   const commit: string = (await meta.json()).sha;
   const response = await fetch(`https://codeload.github.com/${A_REPO}/tar.gz/${commit}`);
   if (!response.ok) throw new Error(`${A_REPO} ${commit}: HTTP ${response.status}`);
@@ -180,7 +180,7 @@ export function iconData(): Promise<IconData> {
     // Omarchy A's icons for a set Omarchy doesn't have would stand alone; they wait for the set.
     const known = new Set([...source.files.keys()].map((p) => p.match(/^icons\/([^/]+)\//)?.[1]).filter(Boolean));
     const aFiles = new Map([...a.files].filter(([p]) => known.has(p.split('/')[1])));
-    const data = { version: source.version, nightly: a.commit, sets: sets(source.files, aFiles), themes: themes(source.files) };
+    const data = { version: source.version, dev: a.commit, sets: sets(source.files, aFiles), themes: themes(source.files) };
     if (!data.sets.length || !data.themes.some((t) => t.id === DEFAULT_THEME)) throw new Error('Omarchy release: no icon sets or no Tokyo Night theme');
     return data;
   })();

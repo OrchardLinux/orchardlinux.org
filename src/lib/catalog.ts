@@ -13,9 +13,9 @@ import { parse } from 'smol-toml';
 
 const RELEASES = 'https://github.com/OrchardLinux/orchard/releases/download';
 
-// The newest dev build's release: orchard's `nightly` release holds latest.json, which names it.
+// The newest dev build's release: orchard's `dev` release holds latest.json, which names it.
 async function newestBuild(): Promise<string> {
-  const response = await fetch(`${RELEASES}/nightly/latest.json`);
+  const response = await fetch(`${RELEASES}/dev/latest.json`);
   if (!response.ok) throw new Error(`latest.json: HTTP ${response.status}`);
   const { name } = await response.json();
   if (typeof name !== 'string' || !/^dev-\d{8}\.\d{4}$/.test(name)) throw new Error(`latest.json names no dev build: ${name}`);

@@ -3,6 +3,6 @@ import type { APIRoute } from 'astro';
 import { iconData } from '../../lib/icons';
 
 export const GET: APIRoute = async () => {
-  const { version, nightly, sets, themes } = await iconData();
-  return new Response(JSON.stringify({ version, nightly, sets, themes }), { headers: { 'Content-Type': 'application/json' } });
+  const { version, dev, sets, themes } = await iconData();
+  return new Response(JSON.stringify({ version, dev, sets, themes }), { headers: { 'Content-Type': 'application/json' } });
 };
