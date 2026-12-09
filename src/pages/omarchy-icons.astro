@@ -425,7 +425,12 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
     }
   }
 
-  const render = () => { drawChips(); drawGrid(); drawPanel(); save(); };
+  // The open icon is in the address, #set/icon (#papercraft/google-chrome), so it can be linked.
+  const syncHash = () => {
+    const hash = state.selected ? `#${state.set}/${state.selected}` : '';
+    if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
+  };
+  const render = () => { drawChips(); drawGrid(); drawPanel(); save(); syncHash(); };
   let frame = 0;
   const renderSoon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(render); };
 
@@ -558,11 +563,28 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
   window.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; drop.hidden = true; if (e.dataTransfer?.files.length) take([...e.dataTransfer.files]); });
 
   // The page was drawn in Tokyo Night with the first set; bring back what this browser last showed.
+  // A linked icon opens with its set; a link to an icon the set doesn't have opens the set alone.
+  const openLinked = () => {
+    const [linkedSet, linkedIcon] = decodeURIComponent(location.hash.slice(1)).split('/');
+    if (!linkedSet || !data!.sets.some((s) => s.id === linkedSet)) return false;
+    state.set = linkedSet;
+    state.selected = linkedIcon ?? '';
+    buildGrid();
+    render();
+    if (state.selected) {
+      grid.querySelector<HTMLElement>(`.tile[data-id="${CSS.escape(state.selected)}"]`)?.scrollIntoView({ block: 'center' });
+      if (sheet.matches) openSheet(true);
+    }
+    return true;
+  };
+  window.addEventListener('hashchange', () => { if (data) openLinked(); });
   loaded.then(() => {
     state.theme = theme().id;
     state.set = set().id;
-    if (state.set !== $<HTMLButtonElement>('[data-sets] [data-set]').dataset.set || added().length) buildGrid();
-    render();
+    if (!openLinked()) {
+      if (state.set !== $<HTMLButtonElement>('[data-sets] [data-set]').dataset.set || added().length) buildGrid();
+      render();
+    }
     document.documentElement.classList.remove('icons-restoring');
   });
 </script>
