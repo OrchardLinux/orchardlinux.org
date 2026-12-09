@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, GROUPS, boardLabel, chipLabel, describe, tip, type Device } from '../../lib/catalog';
+import { catalog, frameOf, GROUPS, boardLabel, chipLabel, describe, tip, type Device } from '../../lib/catalog';
 import { deviceCardPath } from '../../lib/og';
 import DeviceFrame from '../../components/DeviceFrame.astro';
 
@@ -22,7 +22,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
 <Layout image={deviceCardPath(d)} title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={describe(d)} current="devices">
   <section class="top">
     <div class="wrap dev-head">
-      <div class="shot"><DeviceFrame device={d} /></div>
+      {frameOf(d.products) && <div class="shot"><DeviceFrame device={d} /></div>}
       <div class="info">
         <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
         <h1>{d.model}</h1>
@@ -31,6 +31,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
           <div><dt>Chip</dt><dd>{chipLabel(d.chip)} <span>{d.chip.soc.toUpperCase()}</span></dd></div>
           <div><dt>Board</dt><dd>{boardLabel(d.profile)}</dd></div>
           <div><dt>Model</dt><dd>{d.products.join(', ')}</dd></div>
+          {d.modelNumbers.length > 0 && <div><dt>Model numbers</dt><dd>{d.modelNumbers.join(', ')}</dd></div>}
           {d.testedBy.length > 0 && <div><dt>Tested by</dt><dd>{d.testedBy.map((h, i) => <>{i > 0 && ', '}<a class="person" href={`https://github.com/${h}`} target="_blank" rel="noopener noreferrer">{h}</a></>)}</dd></div>}
         </dl>
         {d.installState === 'untested' && <p class="install-note"><span></span>Should work, untested: everything it needs to install is in place, and nobody has tried it on this model yet.</p>}
@@ -80,7 +81,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
   .info { flex: 1; min-width: 0; }
   .specs { margin-top: 32px; width: 100%; max-width: 460px; border-top: 1px solid var(--border); }
   .specs div { display: flex; gap: 24px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15.5px; }
-  .specs dt { width: 92px; flex: none; color: var(--comment); }
+  .specs dt { width: 116px; flex: none; color: var(--comment); white-space: nowrap; }
   .specs dd { margin: 0; color: var(--fg); }
   .specs dd span { color: var(--comment); margin-left: 6px; }
   .act { margin-top: 32px; display: flex; gap: 14px; flex-wrap: wrap; }

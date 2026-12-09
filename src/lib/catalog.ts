@@ -61,8 +61,9 @@ export interface Device {
   shortName: string;        // the name orchard's table sorts by: short_name, else name
   model: string;            // iPad 6
   variant: string;          // Wi-Fi
-  family: 'iPad' | 'iPhone' | 'iPod touch';
+  family: Family;
   products: string[];       // iPad7,5
+  modelNumbers: string[];   // Apple's model numbers: A1893, A1954
   chip: Chip;
   inBuild: boolean;         // orchard builds a kernel for it
   installs: boolean;        // every install requirement is met and storage writes work
@@ -147,10 +148,18 @@ function local(root: string): { files: Map<string, Buffer> } {
 
 const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-function familyOf(products: string[]): Device['family'] {
+/** The families, in the order the filters list them. */
+export const FAMILIES = ['iPad', 'iPhone', 'iPod touch', 'Apple TV'] as const;
+export type Family = (typeof FAMILIES)[number];
+
+/** A family's glyph in the device lists. */
+export const glyphOf = (family: Family) => family === 'iPad' ? { name: 'tablet', size: 19 } : family === 'Apple TV' ? { name: 'tv', size: 19 } : { name: 'smartphone', size: 16 };
+
+function familyOf(products: string[]): Family {
   const product = products[0] ?? '';
   if (product.startsWith('iPod')) return 'iPod touch';
   if (product.startsWith('iPhone')) return 'iPhone';
+  if (product.startsWith('AppleTV')) return 'Apple TV';
   return 'iPad';
 }
 
@@ -192,6 +201,7 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       name: fullName, shortName: short, model, variant,
       family: familyOf(d.device.apple_products ?? []),
       products: d.device.apple_products ?? [],
+      modelNumbers: d.device.model_numbers ?? [],
       chip,
       inBuild: 'kernel' in d,
       installs: canInstall && features.storage_write === 'working',
@@ -256,9 +266,11 @@ export function catalog(): Promise<Catalog> {
 // Which of the installer's four device drawings a product is, by its button layout. The rule of
 // OrchardLinux/tools runtime layout(), with every model without a Home button: the iPhone X and
 // iPhone 11 and later except the SE models, the 2018 and later iPad Pros (iPad8,x) and iPad13,x on.
+// Apple TVs have no drawing yet (one is being designed): they get none.
 export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home';
-export function frameOf(products: string[]): Frame {
+export function frameOf(products: string[]): Frame | null {
   const product = products[0] ?? '';
+  if (product.startsWith('AppleTV')) return null;
   const [, family, generation] = product.match(/^(iPhone|iPad|iPod)(\d+),/) ?? [];
   const g = Number(generation);
   if (family === 'iPhone') {

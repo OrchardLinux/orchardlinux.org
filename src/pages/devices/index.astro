@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, bySupportThenChip, GLANCE, look, tip } from '../../lib/catalog';
+import { catalog, bySupportThenChip, FAMILIES, GLANCE, glyphOf, look, tip } from '../../lib/catalog';
 import { searchNames, searchTags } from '../../lib/search';
 
 const { devices, chips } = await catalog();
@@ -31,14 +31,16 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   <section class="body" data-devices>
     <div class="wrap">
       <div class="toolbar">
-        <label class="search"><Icon name="search" size={16} /><input type="search" placeholder="Type your model" aria-label="Type your model" aria-keyshortcuts="/" data-q /><kbd class="kbd" aria-hidden="true">/</kbd></label>
-        <div class="seg" data-group="fam">
-          <button type="button" class="on" data-v=""><span class="bw" data-text="All">All</span></button>
-          {['iPad', 'iPhone', 'iPod touch'].map((f) => <button type="button" data-v={f}><span class="bw" data-text={f}>{f}</span></button>)}
-        </div>
-        <div class="seg chips" data-group="chip">
-          <button type="button" class="on" data-v=""><span class="bw" data-text="All chips">All chips</span></button>
-          {chipNames.map((c) => <button type="button" data-v={c}><span class="bw" data-text={c}>{c}</span></button>)}
+        <label class="search"><Icon name="search" size={16} /><input type="search" placeholder="Model name or number" aria-label="Model name or number" aria-keyshortcuts="/" data-q /><kbd class="kbd" aria-hidden="true">/</kbd></label>
+        <div class="filters">
+          <div class="seg" data-group="fam">
+            <button type="button" class="on" data-v=""><span class="bw" data-text="All">All</span></button>
+            {FAMILIES.filter((f) => devices.some((d) => d.family === f)).map((f) => <button type="button" data-v={f}><span class="bw" data-text={f}>{f}</span></button>)}
+          </div>
+          <div class="seg chips" data-group="chip">
+            <button type="button" class="on" data-v=""><span class="bw" data-text="All">All</span></button>
+            {chipNames.map((c) => <button type="button" data-v={c}><span class="bw" data-text={c}>{c}</span></button>)}
+          </div>
         </div>
       </div>
       <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, untested</li><li><i class="off"></i>Not yet</li></ul>
@@ -50,7 +52,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
         </div>
         {all.map((d) => (
           <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
-            <span class="c-dev"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
+            <span class="c-dev"><Icon name={glyphOf(d.family).name} size={glyphOf(d.family).size} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
             <span class="c-chip">{d.chip.name}</span>
             <span class="c-feat feat">
               <span class={look(d.installState)} data-tip={tip('Installs', d.installState)} aria-label={tip('Installs', d.installState)}><Icon name="download" size={17} /></span>
@@ -74,8 +76,11 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .stats dd { color: var(--muted); font-size: 15px; margin: 0; }
   .body { padding-bottom: 120px; }
   .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
-  .search { display: flex; align-items: center; gap: 10px; width: 320px; padding: 12px 16px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--muted); }
-  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bright); font: 15.5px var(--sans); }
+  /* Search and both filters share one height. The search takes the room the filters leave (220 to
+     480 px); below 220 the two filters move to the next line together, and only part on a narrow screen. */
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; flex: none; max-width: 100%; }
+  .search { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; min-width: 220px; max-width: 480px; height: 47px; padding: 0 24px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--muted); }
+  .search input { flex: 1; width: 0; min-width: 0; background: none; border: 0; outline: 0; color: var(--bright); font: 15.5px var(--sans); }
   /* "/" focuses the search; the hint shows only while it isn't focused or filled, and not on touch screens. */
   .kbd { display: flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--border); color: var(--comment); font: 12.5px var(--mono); line-height: 1; }
   .search:focus-within .kbd, .search:has(input:not(:placeholder-shown)) .kbd { display: none; }
@@ -119,7 +124,8 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .c-by :global(.icon) { flex: none; }
   .tr:hover strong { color: var(--blue); }
   .none { color: var(--muted); padding: 24px 0; }
-  .key { list-style: none; padding: 0; display: flex; gap: 22px; margin: 0 0 16px; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
+  /* The key sits a little in from the edge. */
+  .key { list-style: none; padding: 0 12px; display: flex; gap: 22px; margin: 0 0 16px; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
   .key li { display: flex; align-items: center; gap: 8px; }
   .key i { width: 10px; height: 10px; }
   .key .on { background: var(--blue); } .key .maybe { background: var(--maybe); } .key .off { background: var(--off); }
@@ -130,8 +136,10 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
     .stats { gap: 32px; }
     .stats dt { font-size: 28px; }
     .body { padding-bottom: 56px; }
-    .search { width: 100%; }
-    .seg { overflow-x: auto; max-width: 100%; }
+    .search { width: 100%; padding: 0 20px; }
+    .key { padding: 0 10px; }
+    .seg { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+    .seg::-webkit-scrollbar { display: none; }
     .tr { padding: 14px 16px; }
   }
   /* Too narrow for the device, its chip, eleven feature columns and who tested it on one line:

@@ -34,9 +34,11 @@ const SHAPES = {
   ],
 } as const;
 
-/** The drawing's inner shapes, for an <svg viewBox="0 0 290 400">. */
+/** The drawing's inner shapes, for an <svg viewBox="0 0 290 400">; none for a device without a drawing. */
 export function frameShapes(device: Device): string {
-  return SHAPES[frameOf(device.products)].join('')
+  const frame = frameOf(device.products);
+  if (!frame) return '';
+  return SHAPES[frame].join('')
     + `<svg x="131" y="178.5" width="28" height="42" viewBox="0 0 20 30">${PEAR}</svg>`;
 }
 

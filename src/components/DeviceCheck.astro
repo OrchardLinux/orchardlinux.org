@@ -1,7 +1,7 @@
 ---
 // "Does my device work?": every board that installs, from the catalog. Same component on / and /omarchy-a.
 import Icon from './Icon.astro';
-import { catalog, byCompleteness, GLANCE, look, tip } from '../lib/catalog';
+import { catalog, byCompleteness, FAMILIES, GLANCE, glyphOf, look, tip } from '../lib/catalog';
 import { searchNames, searchTags } from '../lib/search';
 interface Props { title?: string; tone?: 'dark' | 'light'; id?: string }
 const { title = 'Does my device work?', tone = 'dark', id = 'devices' } = Astro.props;
@@ -10,7 +10,7 @@ const { devices } = await catalog();
 const shown = devices.filter((d) => d.installState !== 'missing').sort(byCompleteness);
 // The list starts collapsed to its first rows; a search or the expander shows the rest.
 const FIRST = 16;
-const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d) => d.family === f).length] as const).filter(([, n]) => n);
+const families = FAMILIES.map((f) => [f, shown.filter((d) => d.family === f).length] as const).filter(([, n]) => n);
 ---
 <section class:list={['section', 'check', { dark: tone === 'dark' }]} id={id} data-check>
   <div class="wrap">
@@ -22,7 +22,7 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
       <div class="search-col">
         <label class="search">
           <Icon name="search" size={16} />
-          <input type="search" placeholder="Type your model" data-search aria-label="Type your model" aria-keyshortcuts="/" /><kbd class="kbd" aria-hidden="true">/</kbd>
+          <input type="search" placeholder="Model name or number" data-search aria-label="Model name or number" aria-keyshortcuts="/" /><kbd class="kbd" aria-hidden="true">/</kbd>
         </label>
         <p class="hint">Not sure? Settings › General › About › Model Name</p>
       </div>
@@ -41,7 +41,7 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
       {shown.map((d, i) => (
         <li hidden={i >= FIRST} data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family}>
           <a href={`/devices/${d.slug}`}>
-            <span class="glyph"><Icon name={d.family === 'iPad' ? 'tablet' : 'smartphone'} size={d.family === 'iPad' ? 19 : 16} /></span>
+            <span class="glyph"><Icon name={glyphOf(d.family).name} size={glyphOf(d.family).size} /></span>
             <span class="name"><strong>{d.model}</strong>{d.variant && <em>{d.variant}</em>}<small>{d.chip.name}</small></span>
             <span class="feat">{GLANCE.map((g) => <span class={look(d.glance[g.key])} data-tip={tip(g.label, d.glance[g.key])} aria-label={tip(g.label, d.glance[g.key])}><Icon name={g.icon} size={17} /></span>)}</span>
           </a>
@@ -62,7 +62,6 @@ const families = ['iPad', 'iPhone', 'iPod touch'].map((f) => [f, shown.filter((d
   .kbd { display: flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--border); color: var(--comment); font: 12.5px var(--mono); line-height: 1; }
   .search:focus-within .kbd, .search:has(input:not(:placeholder-shown)) .kbd { display: none; }
   @media (hover: none) { .kbd { display: none; } }
-  .search input::placeholder { color: var(--comment); }
   .hint { color: var(--comment); font-size: 13px; }
   .controls { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
   .seg { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border); }

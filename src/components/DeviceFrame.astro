@@ -5,7 +5,7 @@ import { frameShapes } from '../lib/frame';
 interface Props { device: Device; class?: string }
 const { device, class: className = '' } = Astro.props;
 ---
-<svg class={`frame ${className}`} viewBox="0 0 290 400" role="img" aria-label={device.name} data-model={frameOf(device.products)} set:html={frameShapes(device)} />
+{frameOf(device.products) && <svg class={`frame ${className}`} viewBox="0 0 290 400" role="img" aria-label={device.name} data-model={frameOf(device.products)} set:html={frameShapes(device)} />}
 
 <style>
   .frame { display: block; width: 100%; height: auto; overflow: visible; }
