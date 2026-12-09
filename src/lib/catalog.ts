@@ -1,8 +1,8 @@
-// The device catalog of orchard's latest release: the release carries catalog.json, a pointer
-// naming one tar.gz of the raw board data
+// The device catalog of orchard's newest dev build (a build of main, published on every merge):
+// the build carries catalog.json, a pointer naming one tar.gz of the raw board data
 // (devices/*/device.toml, boot.json, chips/*.toml, features.toml, methods.toml, routes.toml).
 // Nothing here is maintained by hand: every page that shows a device reads it from this. The site
-// shows what the released orchard supports, not what main has since.
+// shows what orchard's main supports, as every installer gets it.
 //
 // ORCHARD_DATA=/path/to/orchard reads the same files from a checkout instead (offline work).
 import { createHash } from 'node:crypto';
@@ -11,7 +11,16 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'smol-toml';
 
-const RELEASE = 'https://github.com/OrchardLinux/orchard/releases/latest/download';
+const RELEASES = 'https://github.com/OrchardLinux/orchard/releases/download';
+
+// The newest dev build's release: orchard's `nightly` release holds latest.json, which names it.
+async function newestBuild(): Promise<string> {
+  const response = await fetch(`${RELEASES}/nightly/latest.json`);
+  if (!response.ok) throw new Error(`latest.json: HTTP ${response.status}`);
+  const { name } = await response.json();
+  if (typeof name !== 'string' || !/^dev-\d{8}\.\d{4}$/.test(name)) throw new Error(`latest.json names no dev build: ${name}`);
+  return `${RELEASES}/${name}`;
+}
 
 // The boot methods the orchard CLI implements; a board installs only through one of them.
 // Same set as tools/catalog/generate IMPLEMENTED_METHODS in OrchardLinux/orchard.
@@ -97,6 +106,7 @@ export function untar(data: Buffer): Map<string, Buffer> {
 }
 
 async function downloadOnce(): Promise<{ files: Map<string, Buffer>; commit?: string }> {
+  const RELEASE = await newestBuild();
   const index = await fetch(`${RELEASE}/catalog.json`);
   if (!index.ok) throw new Error(`catalog.json: HTTP ${index.status}`);
   const pointer = await index.json();
