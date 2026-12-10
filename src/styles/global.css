@@ -100,6 +100,7 @@ code, .mono { font-family: var(--mono); }
 .feat .on { color: var(--blue); }
 .feat .off { color: var(--off); }
 .feat .maybe { color: var(--maybe); }
+.feat .na { color: var(--off); opacity: 0.25; }
 
 /* Footer */
 .footer { background: var(--bg-dark); border-top: 1px solid var(--border); padding: 36px 64px; display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; font-size: 13px; }
