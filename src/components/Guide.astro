@@ -1,0 +1,32 @@
+---
+// The numbered install steps of a guide page (lib/guide.ts); step 2 carries the install line.
+import Cmd from './Cmd.astro';
+import { OMARCHY } from '../lib/guide';
+interface Props { title: string; steps: [string, string][] }
+const { title, steps } = Astro.props;
+---
+<section class="guide" id="install">
+  <div class="wrap">
+    <h2>{title}</h2>
+    <ol class="how">
+      {steps.map(([name, text], i) => <li><span class="n">{i + 1}</span><div><h3>{name}</h3><p>{text}</p>{i === 1 && <Cmd command={OMARCHY} />}</div></li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .guide { padding: 80px 0 90px; }
+  h2 { color: var(--bright); font-size: 36px; font-weight: 600; letter-spacing: -0.6px; margin-bottom: 36px; }
+  .how { list-style: none; padding: 0; max-width: 760px; border-top: 1px solid var(--border); }
+  .how li { display: flex; gap: 22px; padding: 22px 0; border-bottom: 1px solid var(--border); }
+  .n { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); font: 13px var(--mono); color: var(--blue); }
+  .how div { flex: 1; min-width: 0; }
+  h3 { color: var(--bright); font-size: 17px; font-weight: 600; }
+  p { color: var(--muted); margin-top: 4px; }
+  .how :global(.cmd-wrap) { margin-top: 14px; }
+  @media (max-width: 900px) {
+    .guide { padding: 48px 0 56px; }
+    h2 { font-size: 28px; margin-bottom: 24px; }
+    .how li { gap: 14px; }
+  }
+</style>

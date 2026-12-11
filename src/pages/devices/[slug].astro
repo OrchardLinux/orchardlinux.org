@@ -2,6 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import { catalog, frameOf, GROUPS, boardLabel, chipLabel, describe, tip, type Device } from '../../lib/catalog';
+import { answer, summary, steps, faq, structured, systemOf, SITE } from '../../lib/guide';
+import Guide from '../../components/Guide.astro';
+import Faq from '../../components/Faq.astro';
 import { deviceCardPath } from '../../lib/og';
 import DeviceFrame from '../../components/DeviceFrame.astro';
 
@@ -17,9 +20,19 @@ const SHORT: Record<string, string> = { screen_off: 'Screen off', touch: 'Touch'
   camera: 'Camera', video_decode_hevc: 'HEVC video decode' };
 const label = (key: string) => SHORT[key] ?? labels[key] ?? key;
 const groups = GROUPS.map(([title, keys]) => [title, keys.filter((k) => d.features[k] && d.features[k] !== 'none')] as const).filter(([, keys]) => keys.length);
+// The page doubles as this model's install guide (lib/guide.ts).
+const os = systemOf(d.family);
+const canInstall = d.installState !== 'missing';
+const what = `the ${d.model}`;
+const said = answer(d), works = summary(d);
+const howto = steps(what, os);
+const questions = faq([`Can I run Linux on the ${d.name}?`, said + (works ? ' ' + works : '')], what, os);
+const title = canInstall ? `Linux on the ${d.name}: install guide · Orchard Linux` : `Linux on the ${d.name} · Orchard Linux`;
+const ld = structured(new URL(`/devices/${d.slug}`, SITE).href, `Install Linux on the ${d.name}`, canInstall ? howto : null, canInstall ? questions : questions.slice(0, 1));
 const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.inBuild ? 'in the build' : 'described';
 ---
-<Layout image={deviceCardPath(d)} title={`${d.model}${d.variant ? ` (${d.variant})` : ''} · Orchard Linux`} description={describe(d)} current="devices">
+<Layout image={deviceCardPath(d)} title={title} description={describe(d)} current="devices">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
   <section class="top">
     <div class="wrap dev-head">
       {frameOf(d.products) && <div class="shot"><DeviceFrame device={d} /></div>}
@@ -27,6 +40,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
         <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
         <h1>{d.model}</h1>
         {d.variant && <p class="variant">{d.variant}</p>}
+        <p class="answer">{said}</p>
         <dl class="specs">
           <div><dt>Chip</dt><dd>{chipLabel(d.chip)} <span>{d.chip.soc.toUpperCase()}</span></dd></div>
           <div><dt>Board</dt><dd>{boardLabel(d.profile)}</dd></div>
@@ -37,17 +51,18 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
         {d.installState === 'untested' && <p class="install-note"><span></span>Should work, untested: everything it needs to install is in place, and nobody has tried it on this model yet.</p>}
         <div class="act">
           {d.installState !== 'missing'
-            ? <a class="btn primary" href="/download"><Icon name="download" size={17} />Install a system</a>
+            ? <a class="btn primary" href="#install"><Icon name="download" size={17} />Install a system</a>
             : <a class="btn ghost" href="https://github.com/OrchardLinux/orchard" target="_blank" rel="noopener noreferrer">Bring it up in Orchard <Icon name="arrow-right" size={15} /></a>}
           {d.installState === 'untested' && <a class="btn ghost" href={`https://github.com/OrchardLinux/orchard/issues/new?title=${encodeURIComponent(`${d.name}: test report`)}`} target="_blank" rel="noopener noreferrer">Report how it went <Icon name="arrow-right" size={15} /></a>}
         </div>
       </div>
     </div>
   </section>
+  {canInstall && <Guide title={`Install Linux on the ${d.model}`} steps={howto} />}
   <section class="parts">
     <div class="wrap">
       <div class="parts-head">
-        <h2>What works</h2>
+        <div><h2>What works</h2>{works && <p class="summary">{works}</p>}</div>
         <ul class="key"><li><Icon name="check" size={15} class="w" />Works</li><li><Icon name="circle-dashed" size={15} class="u" />Should work, untested</li><li><Icon name="minus" size={15} class="x" />Not yet</li></ul>
       </div>
       {groups.length === 0
@@ -67,6 +82,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
       <p class="status">Status: {status}.</p>
     </div>
   </section>
+  {canInstall && <Faq questions={questions} />}
 </Layout>
 
 <style>
@@ -79,6 +95,8 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
   h1 { color: var(--bright); font-size: 64px; font-weight: 600; letter-spacing: -1.6px; line-height: 1; }
   .variant { color: var(--muted); font-size: 22px; margin-top: 10px; }
   .info { flex: 1; min-width: 0; }
+  .answer { margin-top: 18px; max-width: 460px; color: var(--fg); font-size: 17px; }
+  .summary { margin-top: 10px; color: var(--muted); max-width: 720px; }
   .specs { margin-top: 32px; width: 100%; max-width: 460px; border-top: 1px solid var(--border); }
   .specs div { display: flex; gap: 24px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15.5px; }
   .specs dt { width: 116px; flex: none; color: var(--comment); white-space: nowrap; }
@@ -121,7 +139,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
     .act { margin-top: 24px; }
     .act .btn { width: 100%; }
     .parts { padding: 48px 0 56px; }
-    .parts-head h2 { font-size: 28px; }
+        .parts-head h2 { font-size: 28px; }
     .groups { grid-template-columns: 1fr; gap: 14px; }
     .group ul { padding: 6px 16px; } .group h3 { padding: 13px 16px; }
   }

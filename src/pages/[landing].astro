@@ -1,0 +1,91 @@
+---
+// One page per family for the broad searches ("ipad linux", "linux on iphone"): the answer, the
+// install steps, every model with what works on it, and the questions. Families where nothing
+// installs yet get no page. Everything comes from the catalog (lib/guide.ts).
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Guide from '../components/Guide.astro';
+import Faq from '../components/Faq.astro';
+import { catalog, bySupportThenChip, FAMILIES, glyphOf, look, type Device, type Family } from '../lib/catalog';
+import { answer, summary, steps, faq, structured, systemOf, familySlug, list, SITE } from '../lib/guide';
+
+export async function getStaticPaths() {
+  // Installs first, then should install, then the rest.
+  const RANK: Record<string, number> = { working: 0, untested: 1, missing: 2, none: 2 };
+  const { devices } = await catalog();
+  return FAMILIES.filter((f) => devices.some((d) => d.family === f && d.installState !== 'missing'))
+    .map((family) => ({ params: { landing: familySlug(family) }, props: { family, devices: devices.filter((d) => d.family === family).sort((a, b) => RANK[a.installState] - RANK[b.installState] || bySupportThenChip(a, b)) } }));
+}
+interface Props { family: Family; devices: Device[] }
+const { family, devices } = Astro.props;
+const os = systemOf(family);
+const models = (state: string) => [...new Set(devices.filter((d) => d.installState === state).map((d) => d.model))];
+const installs = models('working'), should = models('untested').filter((m) => !installs.includes(m));
+const lead = [
+  installs.length ? `Linux installs on the ${list(installs)} with Orchard, next to ${os}.` : '',
+  should.length ? `It should install on the ${list(should)} too.` : '',
+].filter(Boolean).join(' ');
+const what = `your ${family}`;
+const howto = steps(what, os);
+const questions = faq([`Can I run Linux on ${/^[aeiou]/i.test(family) ? 'an' : 'a'} ${family}?`, lead], what, os);
+const url = new URL(`/${familySlug(family)}`, SITE).href;
+const ld = structured(url, `Install Linux on ${family}`, howto, questions);
+const state = (d: Device) => d.installState === 'working' ? 'Installs' : d.installState === 'untested' ? 'Should install' : 'Not yet';
+---
+<Layout image="/og/devices.png" title={`Linux on ${family}: install guide and models · Orchard Linux`} description={`Install Linux on ${family} with Orchard, next to ${os}: the steps, and what works on each model.`} current="devices">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <section class="top">
+    <div class="wrap">
+      <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{family}</span></nav>
+      <h1 class="h1">Linux on {family}</h1>
+      <p class="lead">{lead}</p>
+      <div class="act"><a class="btn primary" href="#install"><Icon name="download" size={17} />Install a system</a></div>
+    </div>
+  </section>
+  <Guide title={`Install Linux on ${what}`} steps={howto} />
+  <section class="models">
+    <div class="wrap">
+      <h2>Every {family}</h2>
+      <ul>
+        {devices.map((d) => (
+          <li>
+            <a href={`/devices/${d.slug}`}>
+              <span class="name"><Icon name={glyphOf(d.family).name} size={glyphOf(d.family).size} />{d.model}{d.variant && <small>{d.variant}</small>}</span>
+              <span class="chip">{d.chip.name}</span>
+              <span class={`state ${look(d.installState)}`}>{state(d)}</span>
+              <span class="works">{summary(d) || answer(d)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <Faq questions={questions} />
+</Layout>
+
+<style>
+  .top { padding: 40px 0 24px; }
+  .crumbs { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  .crumbs a:hover { color: var(--bright); }
+  .crumbs span { color: var(--fg); }
+  .lead { margin-top: 18px; max-width: 760px; }
+  .act { margin-top: 28px; }
+  .act .btn { padding: 13px 22px; font-size: 16px; }
+  .models { background: var(--bg-dark); padding: 80px 0 90px; }
+  h2 { color: var(--bright); font-size: 36px; font-weight: 600; letter-spacing: -0.6px; margin-bottom: 36px; }
+  ul { list-style: none; padding: 0; border-top: 1px solid var(--border); }
+  li a { display: grid; grid-template-columns: minmax(220px, 300px) 60px 130px 1fr; gap: 20px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 15.5px; }
+  li a:hover .name { color: var(--blue); }
+  .name { display: flex; align-items: center; gap: 10px; color: var(--bright); font-weight: 600; }
+  .name :global(.icon) { color: var(--comment); flex: none; align-self: center; }
+  .name small { color: var(--comment); font-weight: 400; font-size: 14px; }
+  .chip { font-family: var(--mono); font-size: 14px; color: var(--fg); }
+  .state.on { color: var(--blue); } .state.maybe { color: var(--maybe); } .state.off { color: var(--comment); }
+  @media (max-width: 900px) {
+    .models { padding: 48px 0 56px; }
+    h2 { font-size: 28px; margin-bottom: 24px; }
+    li a { grid-template-columns: 1fr auto; gap: 4px 14px; }
+    .chip { display: none; }
+    .works { grid-column: 1 / -1; }
+  }
+</style>
