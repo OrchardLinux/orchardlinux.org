@@ -36,7 +36,7 @@ const families = FAMILIES.map((f) => [f, shown.filter((d) => d.family === f).len
         {GLANCE.map((g) => <li><Icon name={g.icon} size={15} />{g.label}</li>)}
       </ul>
     </div>
-    <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, untested</li><li><i class="off"></i>Not yet</li></ul>
+    <ul class="key"><li><i class="on"></i>Works</li><li><i class="maybe"></i>Should work, untested</li><li><i class="off"></i>Not yet</li><li><i class="na"></i>Not on this device</li></ul>
     <ul class="rows">
       {shown.map((d, i) => (
         <li hidden={i >= FIRST} data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family}>
@@ -73,7 +73,7 @@ const families = FAMILIES.map((f) => [f, shown.filter((d) => d.family === f).len
   .key { list-style: none; padding: 0; display: flex; gap: 22px; margin: -12px 0 20px; color: var(--muted); font-size: 13.5px; flex-wrap: wrap; }
   .key li { display: flex; align-items: center; gap: 8px; }
   .key i { width: 10px; height: 10px; }
-  .key .on { background: var(--blue); } .key .maybe { background: var(--maybe); } .key .off { background: var(--off); }
+  .key .on { background: var(--blue); } .key .maybe { background: var(--maybe); } .key .off { background: var(--off); } .key .na { background: var(--off); opacity: 0.25; }
   /* Two columns, filled row by row in the sorted order. */
   .rows { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; border-top: 1px solid var(--border); }
   .rows li { border-bottom: 1px solid var(--border); }

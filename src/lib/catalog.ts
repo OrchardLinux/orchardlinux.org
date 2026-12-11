@@ -40,6 +40,7 @@ export const GLANCE: { key: string; label: string; icon: string; features: strin
   { key: 'charging', label: 'Charging', icon: 'battery-charging', features: ['charging'] },
   { key: 'sleep', label: 'Sleep', icon: 'moon', features: ['suspend', 'resume'] },
   { key: 'rotation', label: 'Rotation', icon: 'rotate-cw', features: ['accelerometer'] },
+  { key: 'cellular', label: 'Cellular', icon: 'signal', features: ['cellular'] },
 ];
 
 // How the device page groups the full feature list (features.toml names).
@@ -227,11 +228,13 @@ const chipOrder = (chip: Chip): [number, string] => {
 };
 // Devices where something works or should work first, then those Orchard only describes; each group in
 // chip order.
-// A state as the lists show it: works, should work (a driver exists, nobody has tried it), not yet.
-export const look = (state: State) => (state === 'working' ? 'on' : state === 'untested' ? 'maybe' : 'off');
-export const LOOK_LABEL: Record<string, string> = { on: 'works', maybe: 'should work, untested', off: 'not yet' };
+// A state as the lists show it: works, should work (a driver exists, nobody has tried it), not yet, or
+// not there at all (the device lacks the hardware: a Wi-Fi-only iPad's modem).
+export const look = (state: State) =>
+  state === 'working' ? 'on' : state === 'untested' ? 'maybe' : state === 'none' ? 'na' : 'off';
+export const LOOK_LABEL: Record<string, string> = { on: 'works', maybe: 'should work, untested', off: 'not yet', na: 'not on this device' };
 // The tooltip of a feature icon: "Sound: should work".
-const TIP_STATE: Record<string, string> = { on: 'works', maybe: 'should work', off: 'not yet' };
+const TIP_STATE: Record<string, string> = { on: 'works', maybe: 'should work', off: 'not yet', na: 'not on this device' };
 export const tip = (label: string, state: State) => `${label}: ${TIP_STATE[look(state)]}`;
 // Most complete support first: tested installs, then how many of the glance features work, then how
 // many should work; chip order breaks ties.
