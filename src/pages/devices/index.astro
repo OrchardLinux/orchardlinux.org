@@ -110,6 +110,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   /* One header style for every column. */
   .thead, .thead * { font: 600 13px var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--comment) !important; font-style: normal !important; }
   .thead, .tr { display: grid; grid-template-columns: subgrid; }
+  .thead { position: sticky; top: var(--nav-h); z-index: 4; background: var(--bg-dark); box-shadow: 0 1px 0 var(--border); }
   .c-feat { display: contents; }
   .c-feat > span { display: flex; justify-content: center; }
   .thead .c-feat > span { white-space: nowrap; }

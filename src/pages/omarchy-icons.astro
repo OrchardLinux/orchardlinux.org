@@ -177,7 +177,7 @@ const description = "Omarchy's app icons, drawn in the colors of any theme. Down
 
   @media (min-width: 901px) { .layout.none .panel { display: none; } }
   :global(html.icons-restoring) .grid img { visibility: hidden; }
-  .panel { grid-column: -4 / -1; min-width: 0; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; background: var(--bg-dark); border: 1px solid var(--border); }
+  .panel { grid-column: -4 / -1; min-width: 0; position: sticky; top: calc(var(--nav-h) + 24px); max-height: calc(100vh - var(--nav-h) - 48px); overflow-y: auto; scrollbar-width: thin; background: var(--bg-dark); border: 1px solid var(--border); }
   .preview { position: relative; display: flex; justify-content: center; padding: 24px 28px; border-bottom: 1px solid var(--border); transition: background-color .2s; }
   .close { display: none; }
   .single { display: flex; flex-direction: column; align-items: center; gap: 20px; }

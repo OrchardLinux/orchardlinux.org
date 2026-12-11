@@ -24,7 +24,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 24px; }
+html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 24px); }
+:root { --nav-h: 87px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 /* Hidden tooltips near the right edge must not widen the page. */
 body { overflow-x: clip; position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -58,7 +59,8 @@ code, .mono { font-family: var(--mono); }
 .link:hover { color: #8fb1fa; }
 
 /* Nav */
-.nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 64px; position: relative; z-index: 5; }
+.nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 64px; position: sticky; top: 0; z-index: 20; background: rgba(26, 27, 38, 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 transparent; transition: box-shadow .2s ease; }
+.nav.scrolled { box-shadow: 0 1px 0 var(--border); }
 .brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; color: var(--bright); font-weight: 600; font-size: 19px; }
 .brand img { width: 20px; height: 30px; }
 .nav-links { display: flex; align-items: center; gap: 36px; font-size: 15px; }
@@ -117,6 +119,7 @@ code, .mono { font-family: var(--mono); }
   .h2 { font-size: 32px; letter-spacing: -0.6px; line-height: 1.12; }
   .lead { font-size: 16.5px; }
   .head { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+  :root { --nav-h: 69px; }
   .nav { padding: 16px 20px; }
   .brand { font-size: 17px; }
   .nav-links { gap: 16px; }

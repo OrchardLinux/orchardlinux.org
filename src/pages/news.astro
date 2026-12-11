@@ -70,7 +70,7 @@ const longDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day
   .days { padding-bottom: 120px; }
   .day { display: grid; grid-template-columns: 200px 1fr; gap: 40px; padding: 28px 0; border-top: 1px solid var(--border); }
   .day[hidden] { display: none; }
-  .day h2 { color: var(--bright); font-size: 17px; font-weight: 600; position: sticky; top: 24px; align-self: start; }
+  .day h2 { color: var(--bright); font-size: 17px; font-weight: 600; position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; }
   .blocks { display: flex; flex-direction: column; gap: 16px; }
   .block { background: var(--bg-dark); border: 1px solid var(--border); padding: 20px 24px; }
   .block[hidden] { display: none; }
