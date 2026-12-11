@@ -38,8 +38,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
       {frameOf(d.products) && <div class="shot"><DeviceFrame device={d} /></div>}
       <div class="info">
         <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
-        <h1>{d.model}</h1>
-        {d.variant && <p class="variant">{d.variant}</p>}
+        <h1><span class="lin">Linux on the</span> {d.model}{d.variant && <span class="variant"><span class="tx"> (</span>{d.variant}<span class="tx">)</span></span>}</h1>
         <p class="answer">{said}</p>
         <dl class="specs">
           <div><dt>Chip</dt><dd>{chipLabel(d.chip)} <span>{d.chip.soc.toUpperCase()}</span></dd></div>
@@ -58,7 +57,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
       </div>
     </div>
   </section>
-  {canInstall && <Guide title={`Install Linux on the ${d.model}`} steps={howto} />}
+  {canInstall && <Guide title={`Install Linux on the ${d.name}`} steps={howto} />}
   <section class="parts">
     <div class="wrap">
       <div class="parts-head">
@@ -93,7 +92,10 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
   .crumbs a:hover { color: var(--bright); }
   .crumbs span { color: var(--fg); }
   h1 { color: var(--bright); font-size: 64px; font-weight: 600; letter-spacing: -1.6px; line-height: 1; }
-  .variant { color: var(--muted); font-size: 22px; margin-top: 10px; }
+  /* Read as one name, "Linux on the iPad mini 4 (Wi-Fi)"; the brackets are only for text readers. */
+  .tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lin { display: block; color: var(--muted); font-size: 22px; font-weight: 400; letter-spacing: 0; margin-bottom: 12px; }
+  .variant { display: block; color: var(--muted); font-size: 22px; font-weight: 400; letter-spacing: 0; margin-top: 10px; }
   .info { flex: 1; min-width: 0; }
   .answer { margin-top: 18px; max-width: 460px; color: var(--fg); font-size: 17px; }
   .summary { margin-top: 10px; color: var(--muted); max-width: 720px; }
@@ -134,7 +136,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
     .shot { width: min(240px, 62vw); margin: 4px auto 32px; }
     .crumbs { order: -1; }
     h1 { font-size: 38px; }
-    .variant { font-size: 16px; margin-top: 6px; }
+    .variant, .lin { font-size: 16px; } .variant { margin-top: 6px; } .lin { margin-bottom: 8px; }
     .specs { clear: both; margin-top: 24px; max-width: none; }
     .act { margin-top: 24px; }
     .act .btn { width: 100%; }
