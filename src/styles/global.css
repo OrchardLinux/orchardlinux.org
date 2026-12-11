@@ -59,7 +59,7 @@ code, .mono { font-family: var(--mono); }
 .link:hover { color: #8fb1fa; }
 
 /* Nav */
-.nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 64px; position: sticky; top: 0; z-index: 20; background: rgba(26, 27, 38, 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 transparent; transition: box-shadow .2s ease; }
+.nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 64px; position: sticky; top: 0; z-index: 20; background: var(--bg); box-shadow: 0 1px 0 transparent; transition: box-shadow .2s ease; }
 .nav.scrolled { box-shadow: 0 1px 0 var(--border); }
 .brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; color: var(--bright); font-weight: 600; font-size: 19px; }
 .brand img { width: 20px; height: 30px; }
