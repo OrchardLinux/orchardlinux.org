@@ -104,6 +104,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .person { position: relative; z-index: 1; color: var(--muted); }
   /* Feature icons sit above the row's link so their tooltips show; a click on one still opens the device. */
   .tr .c-feat > span { position: relative; z-index: 1; cursor: pointer; }
+  .tr .c-feat > span:hover, .tr .c-feat > span:focus-visible { z-index: 30; }
   .person:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .more { color: var(--comment); margin-left: 6px; }
   .tr[hidden] { display: none; }

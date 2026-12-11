@@ -179,6 +179,8 @@ body .search input:focus-visible { outline: none; }
 
 /* Tooltip: any element with data-tip shows it above itself (data-tip-below: under it) on hover or focus. */
 [data-tip] { position: relative; }
+/* A shown tooltip sits above the sticky headers, also from a dimmed (opacity) icon, which paints as its own layer. */
+[data-tip]:hover, [data-tip]:focus-visible { z-index: 30; }
 [data-tip]::after, [data-tip]::before { position: absolute; left: 50%; pointer-events: none; opacity: 0; transition: opacity .1s, transform .1s; z-index: 50; }
 [data-tip]::after {
   content: attr(data-tip); bottom: calc(100% + 9px); transform: translate(-50%, 3px);
