@@ -187,11 +187,11 @@ body .search input:focus-visible { outline: none; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
 }
 [data-tip]::before {
-  content: ''; bottom: calc(100% + 4px); width: 8px; height: 8px; background: var(--surface);
+  content: ''; bottom: calc(100% + 4.5px); width: 10px; height: 10px; background: var(--surface); z-index: 51;
   border-right: 1px solid #3b4261; border-bottom: 1px solid #3b4261; transform: translate(-50%, 3px) rotate(45deg);
 }
 [data-tip-below]::after { bottom: auto; top: calc(100% + 9px); transform: translate(-50%, -3px); }
-[data-tip-below]::before { bottom: auto; top: calc(100% + 4px); transform: translate(-50%, -3px) rotate(225deg); }
+[data-tip-below]::before { bottom: auto; top: calc(100% + 4.5px); transform: translate(-50%, -3px) rotate(225deg); }
 [data-tip]:hover::after, [data-tip]:hover::before, [data-tip]:focus-visible::after, [data-tip]:focus-visible::before { opacity: 1; transform: translate(-50%, 0); }
 [data-tip]:hover::before, [data-tip]:focus-visible::before { transform: translate(-50%, 0) rotate(45deg); }
 [data-tip-below]:hover::before, [data-tip-below]:focus-visible::before { transform: translate(-50%, 0) rotate(225deg); }
