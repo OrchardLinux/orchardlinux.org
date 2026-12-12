@@ -219,5 +219,3 @@ input[type='search']::-webkit-search-cancel-button {
 }
 input[type='search']::-webkit-search-cancel-button:hover { background: var(--bright); }
 body .search:has(input[type='search']:not(:placeholder-shown)) { padding-right: 2px; }
-.nav .coffee-link { color: var(--yellow); }
-.nav .coffee-link:hover { color: #ebc086; }

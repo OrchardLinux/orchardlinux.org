@@ -20,6 +20,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
       <div>
         <h1 class="h1">Devices</h1>
         <p class="lead">Every iPad and iPhone Orchard knows, and what works on each.</p>
+        <p class="coffee"><Icon name="coffee" size={16} />The orchard doesn't grow itself: AI, test devices and domains add up. <a href="https://buymeacoffee.com/henrikklee" target="_blank" rel="noopener noreferrer">Buy me a coffee <Icon name="arrow-right" size={14} /></a></p>
       </div>
       <dl class="stats">
         <div><dt>{devices.length}</dt><dd>described</dd></div>
@@ -71,6 +72,10 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
   .top { position: relative; padding: 64px 0 40px; }
   .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
   .top .lead { margin-top: 14px; font-size: 21px; }
+  .coffee { margin-top: 16px; color: var(--comment); font-size: 15px; }
+  .coffee > :global(.icon) { display: inline-block; color: var(--yellow); vertical-align: -2px; margin-right: 8px; }
+  .coffee a { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; color: var(--yellow); font-weight: 600; white-space: nowrap; }
+  .coffee a:hover { color: #ebc086; }
   .stats { display: flex; gap: 48px; }
   .stats dt { color: var(--bright); font-size: 36px; font-weight: 600; letter-spacing: -0.8px; line-height: 1.1; }
   .stats dd { color: var(--muted); font-size: 15px; margin: 0; }
