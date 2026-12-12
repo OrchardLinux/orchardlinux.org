@@ -3,7 +3,6 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Cmd from '../components/Cmd.astro';
-import Support from '../components/Support.astro';
 import { Image } from 'astro:assets';
 import installerShot from '../assets/installer/XEVM8.png';
 
@@ -113,7 +112,6 @@ const tabs = [
           <a class="btn ghost" href="https://github.com/OrchardLinux/resize-apfs#already-jailbroken" target="_blank" rel="noopener noreferrer">How it works <Icon name="arrow-right" size={15} /></a>
         </div>
       </div>
-      <div class="support-row"><Support /></div>
     </div>
   </section>
 </Layout>
@@ -125,7 +123,6 @@ const tabs = [
   .needs li { display: flex; align-items: center; gap: 8px; }
   .needs :global(.icon) { color: var(--blue); }
   .chooser { padding-bottom: 110px; }
-  .support-row { margin-top: 40px; }
   .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-bottom: 0; }
   .tabs a { display: flex; align-items: center; gap: 14px; padding: 22px 24px; background: var(--bg-dark); color: var(--comment); border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .tabs a:first-child { border-left: 0; }
