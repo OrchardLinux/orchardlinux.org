@@ -1,0 +1,27 @@
+---
+// The Buy Me a Coffee card: the same line as the READMEs' callout.
+import Icon from './Icon.astro';
+export const COFFEE = 'https://buymeacoffee.com/henrikklee';
+---
+<aside class="support">
+  <span class="cup"><Icon name="coffee" size={26} /></span>
+  <div class="text">
+    <strong>The orchard doesn't grow itself.</strong>
+    <p>AI, test devices and domains add up. If Orchard Linux is useful to you, buy me a coffee.</p>
+  </div>
+  <a class="btn coffee" href={COFFEE} target="_blank" rel="noopener noreferrer"><Icon name="coffee" size={18} />Buy me a coffee</a>
+</aside>
+
+<style>
+  .support { display: flex; align-items: center; gap: 22px; padding: 26px 30px; background: var(--bg-dark); border: 1px solid var(--border); border-left: 3px solid var(--yellow); }
+  .cup { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgba(224, 175, 104, 0.12); color: var(--yellow); }
+  .text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .text strong { color: var(--bright); font-size: 19px; font-weight: 600; }
+  .text p { color: var(--muted); font-size: 16px; }
+  .coffee { flex: none; background: var(--yellow); color: #16161e; padding: 13px 22px; font-size: 16px; }
+  .coffee:hover { background: #ebc086; }
+  @media (max-width: 900px) {
+    .support { flex-direction: column; align-items: flex-start; padding: 22px; gap: 16px; }
+    .coffee { width: 100%; }
+  }
+</style>
