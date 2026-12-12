@@ -1,0 +1,17 @@
+---
+// The Buy Me a Coffee banner above a page's headline (home, Omarchy A).
+import Icon from './Icon.astro';
+---
+<a class="coffee" href="https://buymeacoffee.com/henrikklee" target="_blank" rel="noopener noreferrer"><Icon name="coffee" size={17} /><span class="why">The orchard doesn't grow itself: AI, test devices and domains add up.</span><span class="go">Buy me a coffee <Icon name="arrow-right" size={14} /></span></a>
+
+<style>
+  .coffee { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px; background: rgba(22, 22, 30, 0.82); backdrop-filter: blur(8px); color: var(--muted); font-size: 15px; }
+  .coffee:hover { border-color: rgba(224, 175, 104, 0.5); }
+  .coffee > :global(.icon) { color: var(--yellow); flex: none; }
+  .go { display: inline-flex; align-items: center; gap: 4px; color: var(--yellow); font-weight: 600; white-space: nowrap; }
+  @media (max-width: 900px) {
+    .coffee { display: block; border-radius: 14px; padding: 10px 14px; font-size: 14px; line-height: 1.45; }
+    .coffee > :global(.icon) { display: inline; vertical-align: -3px; margin-right: 6px; }
+    .go { margin-left: 4px; }
+  }
+</style>

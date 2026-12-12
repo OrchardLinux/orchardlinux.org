@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
+import CoffeeBanner from '../components/CoffeeBanner.astro';
 import DeviceCheck from '../components/DeviceCheck.astro';
 import BringDevice from '../components/BringDevice.astro';
 import News from '../components/News.astro';
@@ -46,7 +47,7 @@ const commands = [
     operatingSystem: 'Linux, macOS', applicationCategory: 'DeveloperApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })} />
   <section class="hero">
     <div class="wrap hero-copy">
-      <a class="coffee" href="https://buymeacoffee.com/henrikklee" target="_blank" rel="noopener noreferrer"><Icon name="coffee" size={17} /><span class="why">The orchard doesn't grow itself: AI, test devices and domains add up.</span><span class="go">Buy me a coffee <Icon name="arrow-right" size={14} /></span></a>
+      <div class="coffee-row"><CoffeeBanner /></div>
       <h1 class="big">Linux on iPad and iPhone.</h1>
       <p class="sub">Orchard is the open platform that builds, boots and installs Linux on Apple's iPads and iPhones.</p>
       <div class="install"><a class="btn primary" href="/download#orchard"><Icon name="download" size={18} />Get the Orchard app and CLI</a></div>
@@ -103,10 +104,7 @@ const commands = [
 <style>
   .hero { position: relative; padding: 80px 0 0; }
   .hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .coffee { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 36px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-dark); color: var(--muted); font-size: 15px; }
-  .coffee:hover { border-color: rgba(224, 175, 104, 0.5); }
-  .coffee > :global(.icon) { color: var(--yellow); flex: none; }
-  .coffee .go { display: inline-flex; align-items: center; gap: 4px; color: var(--yellow); font-weight: 600; white-space: nowrap; }
+  .coffee-row { margin-bottom: 36px; }
   .big { color: var(--bright); font-size: 88px; font-weight: 600; letter-spacing: -2.4px; line-height: 1; }
   .sub { color: var(--muted); font-size: 22px; max-width: 640px; margin-top: 28px; }
   .install { margin-top: 44px; max-width: 100%; }
@@ -156,9 +154,7 @@ const commands = [
 
   @media (max-width: 900px) {
     .hero { padding-top: 36px; }
-    .coffee { display: block; align-self: flex-start; border-radius: 14px; margin-bottom: 24px; padding: 10px 14px; font-size: 14px; line-height: 1.45; }
-    .coffee > :global(.icon) { display: inline; vertical-align: -3px; margin-right: 6px; }
-    .coffee .go { display: inline-flex; margin-left: 4px; }
+    .coffee-row { align-self: stretch; margin-bottom: 24px; }
     .hero-copy { align-items: stretch; text-align: left; }
     .big { font-size: 44px; letter-spacing: -1.2px; line-height: 1.02; }
     .sub { font-size: 17px; margin-top: 18px; }
