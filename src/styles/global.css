@@ -107,7 +107,9 @@ code, .mono { font-family: var(--mono); }
 .footer { background: var(--bg-dark); border-top: 1px solid var(--border); padding: 36px 64px; display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; font-size: 13px; }
 .footer .about { display: flex; flex-direction: column; gap: 6px; }
 .footer .about p:first-child { color: var(--muted); }
-.footer .about p:last-child { color: var(--comment); }
+.footer .about p:not(:first-child) { color: var(--comment); }
+.footer .about a { text-decoration: underline; text-underline-offset: 2px; }
+.footer .about a:hover { color: var(--bright); }
 .footer nav { display: flex; gap: 26px; color: var(--muted); }
 .footer nav a:hover { color: var(--bright); }
 
