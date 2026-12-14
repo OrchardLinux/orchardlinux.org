@@ -42,9 +42,16 @@ export function highlights(body: string, count = 2): string[] {
 async function releasesOf(repo: string): Promise<any[]> {
   const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=30`, { headers });
-  if (!response.ok) throw new Error(`${repo} releases: HTTP ${response.status}`);
-  return response.json();
+  // Dev builds are releases too, dozens a day: page on until 30 real releases are in, or the list ends.
+  const all: any[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, { headers });
+    if (!response.ok) throw new Error(`${repo} releases: HTTP ${response.status}`);
+    const batch: any[] = await response.json();
+    all.push(...batch);
+    if (batch.length < 100 || all.filter((r) => !r.prerelease && !r.draft).length >= 30) break;
+  }
+  return all;
 }
 
 let cached: Promise<NewsItem[]> | undefined;

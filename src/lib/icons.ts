@@ -45,11 +45,11 @@ const apiHeaders = () => {
 
 async function latestRelease(): Promise<string> {
   const headers = apiHeaders();
-  const response = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, { headers });
-  if (!response.ok) throw new Error(`${REPO} releases: HTTP ${response.status}`);
-  const release = (await response.json()).find((r: any) => !r.prerelease && !r.draft && /^v?\d/.test(r.tag_name));
-  if (!release) throw new Error(`${REPO}: no release`);
-  return release.tag_name;
+  // GitHub's latest release: the newest that is neither a draft nor a prerelease, however many
+  // dev builds came after it.
+  const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
+  if (!response.ok) throw new Error(`${REPO} latest release: HTTP ${response.status}`);
+  return (await response.json()).tag_name;
 }
 
 /** The release's files by their path in the repository. */

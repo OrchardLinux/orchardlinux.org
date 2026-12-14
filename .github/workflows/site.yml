@@ -40,7 +40,7 @@ jobs:
           catalog=$(curl -fsSL --max-time 20 "https://github.com/OrchardLinux/orchard/releases/download/$build/catalog.json" | jq -r .commit)
           releases='{}'
           for repo in OrchardLinux/omarchy-a OrchardLinux/orchard OrchardLinux/tools omacom/omarchy; do
-            tag=$(gh api "repos/$repo/releases?per_page=30" --jq '[.[] | select(.prerelease | not) | select(.draft | not) | select(.tag_name | test("^v?[0-9]"))][0].tag_name | ltrimstr("v")')
+            tag=$(gh api "repos/$repo/releases/latest" --jq '.tag_name | ltrimstr("v")')
             releases=$(jq -c --arg r "$repo" --arg t "$tag" '. + {($r): $t}' <<<"$releases")
           done
           dev=$(gh api repos/OrchardLinux/omarchy-a/commits/dev --jq .sha)
