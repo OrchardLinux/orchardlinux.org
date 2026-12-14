@@ -180,8 +180,11 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
     if (!match) continue;
     const profile = match[1];
     const d = parse(text(name)) as any;
-    const chip = byCpid.get(d.match?.dfu?.chip);
-    if (!chip) continue;
+    const silicon = byCpid.get(d.match?.dfu?.chip);
+    if (!silicon) continue;
+    // Apple sells one chip under two names (the T8027 is the iPad Pro 3's A12X and the iPad Pro 4's A12Z):
+    // the board's chip_name says which.
+    const chip: Chip = d.device.chip_name ? { ...silicon, name: d.device.chip_name } : silicon;
     const features: Record<string, State> = d.features ?? {};
     const bootJson = files.has(`devices/${profile}/boot.json`) ? JSON.parse(text(`devices/${profile}/boot.json`)) : { methods: {} };
     const usable = (d.boot?.methods ?? []).some((method: string) => IMPLEMENTED_METHODS.has(method)

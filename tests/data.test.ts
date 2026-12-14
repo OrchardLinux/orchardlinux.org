@@ -46,6 +46,17 @@ test('a chip in the name shows as its foundry', () => {
   assert.equal(c.devices[0].family, 'iPhone');
 });
 
+test("a board's chip_name is the chip's name on it, where Apple sells one chip under two names", () => {
+  const two = { ...base, 'chips/t8027.toml': 'cpid = 0x8027\nname = "A12X"\nsoc = "t8027"\n' };
+  const pro = (name: string, extra: string) => `[device]\nname = "${name}"\napple_products = ["iPad8,9"]\n${extra}[match.dfu]\nchip = 0x8027\n`;
+  const c = build(files({ ...two, 'devices/j417/device.toml': pro('iPad Pro 4 (11-inch, Wi-Fi)', 'chip_name = "A12Z"\n'),
+    'devices/j317/device.toml': pro('iPad Pro 3 (11-inch, Wi-Fi)', '') }));
+  assert.equal(c.devices.find((d) => d.profile === 'j417')!.chip.name, 'A12Z');
+  assert.equal(c.devices.find((d) => d.profile === 'j417')!.chip.soc, 't8027');
+  assert.equal(c.devices.find((d) => d.profile === 'j317')!.chip.name, 'A12X');
+  assert.equal(c.chips.find((chip) => chip.soc === 't8027')!.name, 'A12X');
+});
+
 test('news takes the first sentence of each point, wrapped lines joined', () => {
   const body = 'Built on orchard 0.3.16.\n\n### Desktop\n\n- Rebooting shows its notice before the\n  desktop goes. More detail here.\n- About shows the `version`.\n- A third.\n';
   assert.deepEqual(highlights(body), ['Rebooting shows its notice before the desktop goes.', 'About shows the version.']);

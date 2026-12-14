@@ -9,8 +9,9 @@ const all = [...devices].sort(bySupportThenChip);
 const inBuild = devices.filter((d) => d.inBuild).length;
 // Tested installs and the ones that should install, untested: what the installer offers today.
 const installs = devices.filter((d) => d.installState !== 'missing').length;
-const chipNames = [...new Set(chips.map((c) => c.name.replace(/X$/, '')))]
-  .filter((name) => devices.some((d) => d.chip.name.replace(/X$/, '') === name))
+// One filter per generation: the A12X and A12Z under A12.
+const chipNames = [...new Set(chips.map((c) => c.name.replace(/[XZ]$/, '')))]
+  .filter((name) => devices.some((d) => d.chip.name.replace(/[XZ]$/, '') === name))
   .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
 const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GLANCE];
 ---
@@ -51,7 +52,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
           <span class="c-by">Tested by</span>
         </div>
         {all.map((d) => (
-          <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family} data-chip={d.chip.name.replace(/X$/, '')}>
+          <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family} data-chip={d.chip.name.replace(/[XZ]$/, '')}>
             <span class="c-dev"><Icon name={glyphOf(d.family).name} size={glyphOf(d.family).size} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
             <span class="c-chip">{d.chip.name}</span>
             <span class="c-feat feat">
