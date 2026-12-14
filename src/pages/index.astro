@@ -11,13 +11,22 @@ import ipadPortrait from '../assets/frames/ipad-ink-portrait.png';
 import ipadLandscape from '../assets/frames/ipad-mountain-landscape.png';
 import iphone from '../assets/frames/iphone-jade-portrait.png';
 
-const { devices } = await catalog();
+const { devices, access } = await catalog();
 const described = devices.length;
+// The tools that get our app into iOS, from routes.toml, under their own names.
+const TOOL_NAME: Record<string, string> = { amethyst: 'Amethyst', dopamine: 'Dopamine' };
+const and = (items: string[]) => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0];
+const jailbreaks = access.map((key) => TOOL_NAME[key] ?? key);
+// One GPU driver per chip where the desktop runs on the GPU on at least one device, from the catalog,
+// in chip order.
+const gpuChips = [...new Set(devices.filter((d) => d.glance.gpu === 'working').map((d) => d.chip.name))]
+  .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)) || a.length - b.length);
+const listed = gpuChips.length > 1 ? `${gpuChips.slice(0, -1).join(', ')} and ${gpuChips.at(-1)}` : gpuChips[0];
 const tiles = [
   { big: String(described), name: 'devices', text: 'Identity, boot and firmware data for each iPad and iPhone model.', repo: 'OrchardLinux/orchard' },
-  { big: '5', name: 'boot chains', text: "palera1n and checkra1n into Pongo, gaster or usbliter8 into Apple's patched iBSS, and autogo for the 32-bit devices.", repo: 'OrchardLinux/m1n1' },
-  { big: '3', name: 'jailbreaks built in', text: 'palera1n, checkra1n and Dopamine, picked by chip and iOS version.', repo: 'OrchardLinux/orchard' },
-  { big: '3', name: 'GPU drivers', text: 'For the A8, A9 and A10, in Mesa. The desktop runs on the GPU.', repo: 'OrchardLinux/mesa' },
+  { big: '5', name: 'boot chains', text: 'palera1n or checkra1n into Pongo; gaster, usbliter8 or a Pico into a patched iBSS. All end in m1n1, 32-bit too.', repo: 'OrchardLinux/m1n1' },
+  { big: String(jailbreaks.length), name: 'jailbreaks built in', text: `${and(jailbreaks)}, picked by chip and iOS version.`, repo: 'OrchardLinux/orchard' },
+  { big: String(gpuChips.length), name: 'GPU drivers', text: `For the ${listed}, in Mesa. The desktop runs on the GPU.`, repo: 'OrchardLinux/mesa' },
   { icon: 'cpu', name: 'kernel', text: 'Drivers for each chip, shared by every device that has it. 64-bit and 32-bit.', repo: 'OrchardLinux/linux' },
   { icon: 'hard-drive', name: 'storage', text: 'Resize APFS shrinks iOS to make room for Linux, and grows it back.', repo: 'OrchardLinux/resize-apfs' },
   { icon: 'terminal', name: 'orchard', text: 'One command that builds, boots, installs and launches it all.', repo: 'OrchardLinux/tools' },

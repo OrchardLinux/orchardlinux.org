@@ -79,6 +79,7 @@ export interface Catalog {
   devices: Device[];
   labels: Record<string, string>;
   chips: Chip[];
+  access: string[];          // the access routes (tools that get our app into iOS), in routes.toml's order
   commit?: string;
 }
 
@@ -216,7 +217,8 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
   const seen = new Map<string, number>();
   for (const device of devices) seen.set(device.slug, (seen.get(device.slug) ?? 0) + 1);
   for (const device of devices) if (seen.get(device.slug)! > 1) device.slug = `${device.slug}-${device.profile}`;
-  return { devices, labels, chips, commit };
+  const access = Object.keys(routesData.access ?? {});
+  return { devices, labels, chips, access, commit };
 }
 
 // The order of orchard's device table (tools/catalog/generate, render_glance): by chip
