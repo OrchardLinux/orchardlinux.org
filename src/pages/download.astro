@@ -15,12 +15,12 @@ const OMARCHY = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/l
 const MINIMAL = 'curl -fsSL https://github.com/OrchardLinux/alpine/releases/latest/download/install.sh | sh';
 const tabs = [
   { id: 'omarchy-a', icon: 'monitor-smartphone', name: 'Omarchy A', sub: 'A touch desktop' },
-  { id: 'minimal-linux', icon: 'box', name: 'Minimal Linux', sub: 'A base to build on' },
+  { id: 'minimal-linux', icon: 'box', name: 'Minimal Alpine', sub: 'A base to build on' },
   { id: 'orchard', icon: 'app-window', name: 'Orchard App/CLI', sub: 'The app for every system' },
   { id: 'resize-apfs', icon: 'hard-drive', name: 'Resize APFS', sub: 'Make room beside iOS' },
 ];
 ---
-<Layout image="/og/download.png" title="Download · Orchard Linux" description="Install Omarchy A, Minimal Linux, the Orchard app or Resize APFS with one line in a terminal.">
+<Layout image="/og/download.png" title="Download · Orchard Linux" description="Install Omarchy A, Minimal Alpine, the Orchard app or Resize APFS with one line in a terminal.">
   <section class="top">
     <div class="wrap">
       <h1 class="h1">Download</h1>
@@ -66,13 +66,13 @@ const tabs = [
       </div>
 
       <div class="panel" role="tabpanel" data-panel="minimal-linux" hidden>
-        <h2>Get Orchard for Minimal Linux</h2>
-        <p class="intro">Orchard is the app that installs your system and starts it. This line installs Orchard with Minimal Linux chosen and opens it; on a computer without a screen it uses the terminal.</p>
+        <h2>Get Orchard for Minimal Alpine</h2>
+        <p class="intro">Orchard is the app that installs your system and starts it. This line installs Orchard with Minimal Alpine chosen and opens it; on a computer without a screen it uses the terminal.</p>
         <Cmd command={MINIMAL} label="Paste into a terminal" />
         <ol class="steps steps-v">
           <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
           <li>Orchard opens in its own window. From here on, no more terminal.</li>
-          <li>Connect your iPad or iPhone and follow it: it makes room and installs Minimal Linux. Orchard starts it later, too.</li>
+          <li>Connect your iPad or iPhone and follow it: it makes room and installs Minimal Alpine. Orchard starts it later, too.</li>
         </ol>
         <div class="cli-row">
           <Cmd small command={MINIMAL + " -s -- --cli"} label="In a terminal or a script, without the window:" />

@@ -53,7 +53,7 @@ export function faq(first: [string, string], what: string, os: string): [string,
     first,
     [`Does installing Linux erase ${os}?`, `No. Orchard makes room by shrinking ${os}, and installs Linux in the space after it. ${os} keeps working.`],
     ['What do I need?', `A Linux or Mac computer, a USB cable and a backup of ${what}.`],
-    ['Which Linux does it install?', 'Omarchy A, the Omarchy desktop reworked for touch, or Minimal Linux, a base to build on.'],
+    ['Which Linux does it install?', 'Omarchy A, the Omarchy desktop reworked for touch, or Minimal Alpine, a base to build on.'],
   ];
 }
 

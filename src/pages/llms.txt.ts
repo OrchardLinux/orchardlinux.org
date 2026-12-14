@@ -17,7 +17,7 @@ export const GET: APIRoute = async () => {
     '',
     '## Guides',
     ...families.map((f) => `- [Linux on ${f}](${url('/' + familySlug(f))}): the install steps and every ${f} model with what works on it`),
-    `- [Download](${url('/download')}): the install lines for Omarchy A, Minimal Linux, the Orchard app and CLI, and Resize APFS`,
+    `- [Download](${url('/download')}): the install lines for Omarchy A, Minimal Alpine, the Orchard app and CLI, and Resize APFS`,
     `- [Devices](${url('/devices')}): every device Orchard knows and what works on each`,
     `- [Omarchy A](${url('/omarchy-a')}): the touch desktop`,
     `- [Tools](${url('/tools')}): the Orchard app and CLI, Resize APFS, Omaweb, Omactivity`,
