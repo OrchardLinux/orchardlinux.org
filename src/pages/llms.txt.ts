@@ -1,13 +1,13 @@
 // llms.txt (llmstxt.org): the site in plain text for AI assistants and their crawlers. The same
 // generated sentences as the pages, with every device and what works on it.
 import type { APIRoute } from 'astro';
-import { catalog, bySupportThenChip, FAMILIES } from '../lib/catalog';
+import { catalog, bySupportThenChip, APPLE_FAMILIES } from '../lib/catalog';
 import { answer, summary, familySlug, OMARCHY, SITE } from '../lib/guide';
 
 export const GET: APIRoute = async () => {
   const { devices } = await catalog();
   const url = (path: string) => new URL(path, SITE).href;
-  const families = FAMILIES.filter((f) => devices.some((d) => d.family === f && d.installState !== 'missing'));
+  const families = APPLE_FAMILIES.filter((f) => devices.some((d) => d.family === f && d.installState !== 'missing'));
   const lines = [
     '# Orchard Linux',
     '',

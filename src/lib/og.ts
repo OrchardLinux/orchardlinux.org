@@ -62,7 +62,7 @@ export function deviceCard(d: Device): Promise<Buffer> {
       text(g.label, { color: state === 'working' ? C.fg : C.comment, fontSize: 17 }),
     ]);
   });
-  const install = d.installState === 'working' ? ['Installs', C.blue] : d.installState === 'untested' ? ['Should install, untested', C.maybe] : ['Not installable yet', C.off];
+  const install = d.installState === 'working' ? ['Installs', C.blue] : d.installState === 'untested' ? ['Should install, untested', C.maybe] : d.supportLevel === 2 ? ['Runs Linux', C.blue] : d.inBuild ? ['In the build', C.off] : ['Identity and boot data', C.off];
   return png(shell(`/devices/${d.slug}`, [
     ...(frameOf(d.products) ? [h('img', { position: 'absolute', left: 96, top: 110 }, undefined, { src: dataUri(frameSvg(d)), width: 290, height: 400 })] : []),
     h('div', { position: 'absolute', left: 480, top: 140, width: 680, flexDirection: 'column' }, [

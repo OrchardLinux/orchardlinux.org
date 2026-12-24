@@ -1,26 +1,26 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, bySupportThenChip, FAMILIES, GLANCE, glyphOf, look, tip } from '../../lib/catalog';
+import { catalog, bySupportThenChip, chipGroup, FAMILIES, GLANCE, glyphOf, look, tip } from '../../lib/catalog';
 import { searchNames, searchTags } from '../../lib/search';
 
-const { devices, chips } = await catalog();
+const { devices } = await catalog();
 const all = [...devices].sort(bySupportThenChip);
 const inBuild = devices.filter((d) => d.inBuild).length;
 // Tested installs and the ones that should install, untested: what the installer offers today.
 const installs = devices.filter((d) => d.installState !== 'missing').length;
 // One filter per generation: the A12X and A12Z under A12.
-const chipNames = [...new Set(chips.map((c) => c.name.replace(/[XZ]$/, '')))]
-  .filter((name) => devices.some((d) => d.chip.name.replace(/[XZ]$/, '') === name))
-  .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+// Apple's chips in order, then Other for every other maker's, when there is one.
+const groups = new Set(devices.map(chipGroup));
+const chipNames = [...[...groups].filter((g) => g !== 'Other').sort((x, y) => Number(x.slice(1)) - Number(y.slice(1))), ...(groups.has('Other') ? ['Other'] : [])];
 const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GLANCE];
 ---
-<Layout image="/og/devices.png" title="Devices · Orchard Linux" description="Every iPad and iPhone Orchard knows, and what works on each." current="devices">
+<Layout image="/og/devices.png" title="Devices · Orchard Linux" description="Every device Orchard knows, and what works on each." current="devices">
   <section class="top">
     <div class="wrap head-row">
       <div>
         <h1 class="h1">Devices</h1>
-        <p class="lead">Every iPad and iPhone Orchard knows, and what works on each.</p>
+        <p class="lead">Every device Orchard knows, and what works on each.</p>
       </div>
       <dl class="stats">
         <div><dt>{devices.length}</dt><dd>described</dd></div>
@@ -52,7 +52,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
           <span class="c-by">Tested by</span>
         </div>
         {all.map((d) => (
-          <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family} data-chip={d.chip.name.replace(/[XZ]$/, '')}>
+          <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={d.family} data-chip={chipGroup(d)}>
             <span class="c-dev"><Icon name={glyphOf(d.family).name} size={glyphOf(d.family).size} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
             <span class="c-chip">{d.chip.name}</span>
             <span class="c-feat feat">

@@ -24,7 +24,7 @@ async function newestBuild(): Promise<string> {
 
 // The boot methods the orchard CLI implements; a board installs only through one of them.
 // Same set as tools/catalog/generate IMPLEMENTED_METHODS in OrchardLinux/orchard.
-const IMPLEMENTED_METHODS = new Set(['checkm8-pongo', 'custom-dfu-recovery', 'recovery-autogo']);
+const IMPLEMENTED_METHODS = new Set(['checkm8-pongo', 'custom-dfu-recovery', 'ibss-m1n1', 'mediatek-preloader']);
 
 export type State = 'working' | 'untested' | 'missing' | 'none';
 
@@ -139,7 +139,7 @@ function local(root: string): { files: Map<string, Buffer> } {
   for (const name of ['features.toml', 'methods.toml', 'routes.toml']) files.set(name, readFileSync(join(root, name)));
   for (const name of readdirSync(join(root, 'chips'))) files.set(`chips/${name}`, readFileSync(join(root, 'chips', name)));
   for (const board of readdirSync(join(root, 'devices'))) {
-    for (const name of ['device.toml', 'boot.json', 'firmware.json']) {
+    for (const name of ['device.toml', 'boot.json', 'firmware.json', 'mediatek.toml']) {
       const path = join(root, 'devices', board, name);
       if (existsSync(path)) files.set(`devices/${board}/${name}`, readFileSync(path));
     }
@@ -149,14 +149,22 @@ function local(root: string): { files: Map<string, Buffer> } {
 
 const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** The families, in the order the filters list them. */
-export const FAMILIES = ['iPad', 'iPhone', 'iPod touch', 'Apple TV'] as const;
+/** The families, in the order the filters list them. Every device another maker made is Other. */
+export const FAMILIES = ['iPad', 'iPhone', 'iPod touch', 'Apple TV', 'Other'] as const;
 export type Family = (typeof FAMILIES)[number];
+/** Apple's families: the ones with an install guide and a page of their own. */
+export const APPLE_FAMILIES = FAMILIES.filter((f) => f !== 'Other');
 
 /** A family's glyph in the device lists. */
-export const glyphOf = (family: Family) => family === 'iPad' ? { name: 'tablet', size: 19 } : family === 'Apple TV' ? { name: 'tv', size: 19 } : { name: 'smartphone', size: 16 };
+export const glyphOf = (family: Family) => family === 'iPad' ? { name: 'tablet', size: 19 } : family === 'Apple TV' ? { name: 'tv', size: 19 }
+  : family === 'Other' ? { name: 'cpu', size: 18 } : { name: 'smartphone', size: 16 };
 
-function familyOf(products: string[]): Family {
+/** The chip filter's value: Apple's chips by name (the A12X and A12Z under A12), every other maker's under Other. */
+export const chipGroup = (d: Device) => d.family === 'Other' ? 'Other' : d.chip.name.replace(/[XZ]$/, '');
+
+// A board without a maker is Apple's (device.toml names the maker of every other one).
+function familyOf(maker: string | undefined, products: string[]): Family {
+  if (maker && maker !== 'apple') return 'Other';
   const product = products[0] ?? '';
   if (product.startsWith('iPod')) return 'iPod touch';
   if (product.startsWith('iPhone')) return 'iPhone';
@@ -190,7 +198,10 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
     const usable = (d.boot?.methods ?? []).some((method: string) => IMPLEMENTED_METHODS.has(method)
       && (!methods[method]?.boot_json
         || (Array.isArray(bootJson.methods) ? bootJson.methods.includes(method) : method in (bootJson.methods ?? {}))));
-    const canInstall = 'kernel' in d && usable && 'firmware' in d && (features.storage_write ?? 'missing') !== 'missing';
+    // A firmware recipe, or on another maker's board its peripheral firmware from the maker's update
+    // ([firmware] in mediatek.toml beside it): tools/catalog/generate has_firmware.
+    const update = files.has(`devices/${profile}/mediatek.toml`) ? parse(text(`devices/${profile}/mediatek.toml`)) as any : {};
+    const canInstall = 'kernel' in d && usable && ('firmware' in d || 'firmware' in update) && (features.storage_write ?? 'missing') !== 'missing';
     const fullName: string = d.device.name;
     const short: string = d.device.short_name ?? fullName;
     // A name can carry the chip, (S8000), where Apple used two foundries: show the foundry instead.
@@ -203,7 +214,7 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       profile,
       slug: slugify(`${model} ${variant}`) || profile,
       name: fullName, shortName: short, model, variant,
-      family: familyOf(d.device.apple_products ?? []),
+      family: familyOf(d.device.maker, d.device.apple_products ?? []),
       products: d.device.apple_products ?? [],
       modelNumbers: d.device.model_numbers ?? [],
       chip,
@@ -283,6 +294,8 @@ export function frameOf(products: string[]): Frame | null {
     return homeless ? 'iphone-no-home' : 'iphone-home';
   }
   if (family === 'iPod') return 'iphone-home';
+  // No Apple product (another maker's device): no Apple frame to draw.
+  if (family !== 'iPad') return null;
   return g === 8 || g >= 13 ? 'ipad-no-home' : 'ipad-home';
 }
 
@@ -293,7 +306,7 @@ export const boardLabel = (profile: string) => profile.toUpperCase().replace(/^(
 export function describe(d: Device): string {
   const list = (items: string[]) => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0];
   const by = (state: State) => GLANCE.filter((g) => d.glance[g.key] === state).map((g) => ['GPU', 'Wi-Fi', 'Bluetooth'].includes(g.label) ? g.label : g.label.toLowerCase());
-  const install = d.installState === 'working' ? 'installs' : d.installState === 'untested' ? 'should install, untested' : 'not installable yet';
+  const install = d.installState === 'working' ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.supportLevel === 2 ? 'runs' : d.inBuild ? 'in the build' : 'identity and boot data';
   const parts = [`Linux on the ${d.name} (${d.chip.name}): ${install}`];
   const works = by('working'), should = by('untested'), not = by('missing');
   if (works.length) parts.push(`${list(works)} ${works.length > 1 ? 'work' : 'works'}`);

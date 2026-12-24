@@ -19,10 +19,14 @@ const glanceBy = (d: Device, state: State) => GLANCE.filter((g) => d.glance[g.ke
 
 /** One sentence: does Linux install on it. */
 export function answer(d: Device): string {
-  const os = systemOf(d.family);
-  return d.installState === 'working' ? `Linux installs on the ${d.name} with Orchard, next to ${os}.`
-    : d.installState === 'untested' ? `Linux should install on the ${d.name} with Orchard, next to ${os}.`
-    : `Orchard knows the ${d.name}. Linux doesn't install on it yet.`;
+  // Beside the maker's own system on Apple's devices; another maker's install is its own (its bring-up notes).
+  const beside = d.family === 'Other' ? '' : `, next to ${systemOf(d.family)}`;
+  return d.installState === 'working' ? `Linux installs on the ${d.name} with Orchard${beside}.`
+    : d.installState === 'untested' ? `Linux should install on the ${d.name} with Orchard${beside}.`
+    // Not installable yet: say what is there, never what is missing.
+    : d.supportLevel === 2 ? `Linux runs on the ${d.name} with Orchard.`
+    : d.inBuild ? `Orchard builds Linux for the ${d.name}.`
+    : `Orchard has the ${d.name}'s identity and boot data.`;
 }
 
 /** What works, as text: "Works: GPU, touch and Wi-Fi. Should work: sound." */
