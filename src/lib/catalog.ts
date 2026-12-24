@@ -73,6 +73,7 @@ export interface Device {
   glance: Record<string, State>;
   testedBy: string[];
   routes: string[];         // how it starts: the boot routes routes.toml gives its chip, in its order
+  methods: string[];        // its boot methods (methods.toml names): mediatek-preloader, checkm8-pongo …
 }
 
 export interface Catalog {
@@ -224,6 +225,7 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       supportLevel: Object.values(features).includes('working') ? 2 : 'kernel' in d && Object.values(features).includes('untested') ? 1 : 0,
       features, glance,
       testedBy: d.support?.tested_by ?? [],
+      methods: d.boot?.methods ?? [],
       routes: bootRoutes.filter(([, route]) => !route.named && (route.fits ?? []).some((fit: any) => (fit.chips ?? []).includes(chip.soc))).map(([name]) => name),
     });
   }

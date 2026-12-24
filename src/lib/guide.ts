@@ -51,6 +51,29 @@ export function steps(what: string, os: string): [string, string][] {
   ];
 }
 
+/** The install guide of a board another maker made, by how it starts; null where none is written yet.
+ *  From the board's bring-up notes in orchard (docs/bring-up/<board>.md, Boot and Install). */
+export function otherGuide(d: Device, first: [string, string]): { steps: [string, string][]; questions: [string, string][] } | null {
+  if (!d.methods.includes('mediatek-preloader')) return null;
+  const what = `the ${d.model}`;
+  return {
+    steps: [
+      ['What goes', `Omarchy A takes ${what}'s whole storage: Fire OS makes way. Before it writes anything, Orchard saves Amazon's boot partitions and keys on your computer.`],
+      ['Get Orchard', 'On a Linux or Mac computer, open a terminal and paste this line. It installs the Orchard app with Omarchy A chosen and opens it.'],
+      ['Download mode', `Open ${what}, short its test point and plug it into the computer while it is shorted: it comes up in the boot ROM's download mode. A stick whose storage no longer starts comes up in it by itself.`],
+      ['Start the installer', `Orchard finds ${what}, loads Amazon's own preloader into its memory and starts Omarchy A's install system from there, in about 15 seconds.`],
+      ['Install', `Choose a name and a password. Orchard checks ${what}'s partitions and stops with nothing written if anything is off, then writes Omarchy A. If it stops partway, ${what} comes up in download mode at its next start, ready for another go.`],
+      ['Watch TV', `Plug ${what} into the TV and its power. Omarchy A starts by itself, in 1080p over HDMI; pair a Bluetooth keyboard and mouse.`],
+    ],
+    questions: [
+      first,
+      ['Does it keep Fire OS?', `No. Omarchy A takes ${what}'s whole storage. Orchard keeps a copy of Amazon's boot partitions and keys on your computer.`],
+      ['What do I need?', 'A Linux or Mac computer, a micro-USB cable, tweezers or a wire for the test point, a TV with HDMI, and a Bluetooth keyboard and mouse.'],
+      ['What runs on it?', 'Omarchy A, the Omarchy desktop, on the stick\'s Mali-450 GPU, with Wi-Fi, Bluetooth and SSH over USB.'],
+    ],
+  };
+}
+
 /** The questions after the steps; the first one is the page's own question. */
 export function faq(first: [string, string], what: string, os: string): [string, string][] {
   return [

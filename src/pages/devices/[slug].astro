@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import { catalog, frameOf, GROUPS, boardLabel, chipLabel, describe, tip, type Device } from '../../lib/catalog';
-import { answer, summary, steps, faq, structured, systemOf, SITE } from '../../lib/guide';
+import { answer, summary, steps, faq, structured, systemOf, otherGuide, SITE } from '../../lib/guide';
 import Guide from '../../components/Guide.astro';
 import Faq from '../../components/Faq.astro';
 import { deviceCardPath } from '../../lib/og';
@@ -25,12 +25,15 @@ const os = systemOf(d.family);
 const canInstall = d.installState !== 'missing';
 // The install guide is Apple's flow (DFU mode, room next to iOS). Another maker's device installs its own
 // way, written in its bring-up notes in orchard.
-const guided = canInstall && d.family !== 'Other';
 const bringUp = `https://github.com/OrchardLinux/orchard/blob/main/docs/bring-up/${d.profile}.md`;
 const what = `the ${d.model}`;
 const said = answer(d), works = summary(d);
-const howto = steps(what, os);
-const questions = faq([`Can I run Linux on the ${d.name}?`, said + (works ? ' ' + works : '')], what, os);
+const first: [string, string] = [`Can I run Linux on the ${d.name}?`, said + (works ? ' ' + works : '')];
+// Another maker's device gets the guide written for how it starts (lib/guide.ts otherGuide).
+const own = d.family === 'Other' ? otherGuide(d, first) : null;
+const howto = own?.steps ?? steps(what, os);
+const questions = own?.questions ?? faq(first, what, os);
+const guided = canInstall && (d.family !== 'Other' || own !== null);
 const title = guided ? `Linux on the ${d.name}: install guide · Orchard Linux` : `Linux on the ${d.name} · Orchard Linux`;
 const ld = structured(new URL(`/devices/${d.slug}`, SITE).href, `Install Linux on the ${d.name}`, guided ? howto : null, guided ? questions : questions.slice(0, 1));
 const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.inBuild ? 'in the build' : 'described';
