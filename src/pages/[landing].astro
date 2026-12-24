@@ -6,31 +6,34 @@ import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Guide from '../components/Guide.astro';
 import Faq from '../components/Faq.astro';
-import { catalog, bySupportThenChip, APPLE_FAMILIES, glyphOf, look, type Device, type Family } from '../lib/catalog';
-import { answer, summary, steps, faq, structured, systemOf, familySlug, list, SITE } from '../lib/guide';
+import { catalog, bySupportThenChip, APPLE_FAMILIES, glyphFor, look, type Device, type Family } from '../lib/catalog';
+import { answer, summary, steps, faq, structured, systemOf, familySlug, list, systemsAnswer, SITE } from '../lib/guide';
+import type { System } from '../lib/catalog';
 
 export async function getStaticPaths() {
   // Installs first, then should install, then the rest.
   const RANK: Record<string, number> = { working: 0, untested: 1, missing: 2, none: 2 };
-  const { devices } = await catalog();
+  const { devices, systems } = await catalog();
   return APPLE_FAMILIES.filter((f) => devices.some((d) => d.family === f && d.installState !== 'missing'))
-    .map((family) => ({ params: { landing: familySlug(family) }, props: { family, devices: devices.filter((d) => d.family === family).sort((a, b) => RANK[a.installState] - RANK[b.installState] || bySupportThenChip(a, b)) } }));
+    .map((family) => ({ params: { landing: familySlug(family) }, props: { family, systems, devices: devices.filter((d) => d.family === family).sort((a, b) => RANK[a.installState] - RANK[b.installState] || bySupportThenChip(a, b)) } }));
 }
-interface Props { family: Family; devices: Device[] }
-const { family, devices } = Astro.props;
+interface Props { family: Family; devices: Device[]; systems: System[] }
+const { family, devices, systems } = Astro.props;
+// The systems for this family's models: those every model's architecture has, then the rest with where they run.
+const archs = [...new Set(devices.filter((d) => d.installState !== 'missing').map((d) => d.arch))];
+const everywhere = systems.filter((s) => archs.every((a) => s.architectures.includes(a)));
+const some = systems.filter((s) => !everywhere.includes(s) && archs.some((a) => s.architectures.includes(a)));
+const systemsText = systemsAnswer(`the ${family}`, everywhere, some);
 const os = systemOf(family);
-const models = (state: string) => [...new Set(devices.filter((d) => d.installState === state).map((d) => d.model))];
-const installs = models('working'), should = models('untested').filter((m) => !installs.includes(m));
-const lead = [
-  installs.length ? `Linux installs on the ${list(installs)} with Orchard, next to ${os}.` : '',
-  should.length ? `It should install on the ${list(should)} too.` : '',
-].filter(Boolean).join(' ');
+// Every model everything an install needs is in place for, tested on it or not.
+const installable = [...new Set(devices.filter((d) => d.installState === 'working' || d.installState === 'untested').map((d) => d.model))];
+const lead = `Linux installs on the ${list(installable)} with Orchard, next to ${os}.`;
 const what = `your ${family}`;
 const howto = steps(what, os);
-const questions = faq([`Can I run Linux on ${/^[aeiou]/i.test(family) ? 'an' : 'a'} ${family}?`, lead], what, os);
+const questions = faq([`Can I run Linux on ${/^[aeiou]/i.test(family) ? 'an' : 'a'} ${family}?`, lead], what, os, systemsText);
 const url = new URL(`/${familySlug(family)}`, SITE).href;
 const ld = structured(url, `Install Linux on ${family}`, howto, questions);
-const state = (d: Device) => d.installState === 'working' ? 'Installs' : d.installState === 'untested' ? 'Should install' : 'Not yet';
+const state = (d: Device) => d.installState === 'working' || d.installState === 'untested' ? 'Installs' : 'Not yet';
 ---
 <Layout image="/og/devices.png" title={`Linux on ${family}: install guide and models · Orchard Linux`} description={`Install Linux on ${family} with Orchard, next to ${os}: the steps, and what works on each model.`} current="devices">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
@@ -50,7 +53,7 @@ const state = (d: Device) => d.installState === 'working' ? 'Installs' : d.insta
         {devices.map((d) => (
           <li>
             <a href={`/devices/${d.slug}`}>
-              <span class="name"><Icon name={glyphOf(d.family).name} size={glyphOf(d.family).size} />{d.model}{d.variant && <small>{d.variant}</small>}</span>
+              <span class="name"><Icon name={glyphFor(d).name} size={glyphFor(d).size} />{d.model}{d.variant && <small>{d.variant}</small>}</span>
               <span class="chip">{d.chip.name}</span>
               <span class={`state ${look(d.installState)}`}>{state(d)}</span>
               <span class="works">{summary(d) || answer(d)}</span>

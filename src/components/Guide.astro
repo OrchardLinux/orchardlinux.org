@@ -1,15 +1,16 @@
 ---
 // The numbered install steps of a guide page (lib/guide.ts); step 2 carries the install line.
 import Cmd from './Cmd.astro';
-import { OMARCHY } from '../lib/guide';
-interface Props { title: string; steps: [string, string][] }
-const { title, steps } = Astro.props;
+import { ORCHARD } from '../lib/guide';
+// A step can carry a picture (the installer's drawing for it), keyed by the step's index.
+interface Props { title: string; steps: [string, string][]; pictures?: Record<number, { src: string; alt: string; width: number; height: number }> }
+const { title, steps, pictures = {} } = Astro.props;
 ---
 <section class="guide" id="install">
   <div class="wrap">
     <h2>{title}</h2>
     <ol class="how">
-      {steps.map(([name, text], i) => <li><span class="n">{i + 1}</span><div><h3>{name}</h3><p>{text}</p>{i === 1 && <Cmd command={OMARCHY} />}</div></li>)}
+      {steps.map(([name, text], i) => <li><span class="n">{i + 1}</span><div><h3>{name}</h3><p>{text}</p>{i === 1 && <Cmd command={ORCHARD} />}{pictures[i] && <img class="pic" src={pictures[i].src} alt={pictures[i].alt} width={pictures[i].width} height={pictures[i].height} loading="lazy" />}</div></li>)}
     </ol>
   </div>
 </section>
@@ -24,6 +25,8 @@ const { title, steps } = Astro.props;
   h3 { color: var(--bright); font-size: 17px; font-weight: 600; }
   p { color: var(--muted); margin-top: 4px; }
   .how :global(.cmd-wrap) { margin-top: 14px; }
+  /* The installer's whole drawing: the board and the magnified test point above it. */
+  .pic { display: block; width: min(100%, 520px); height: auto; margin-top: 18px; }
   @media (max-width: 900px) {
     .guide { padding: 48px 0 56px; }
     h2 { font-size: 28px; margin-bottom: 24px; }

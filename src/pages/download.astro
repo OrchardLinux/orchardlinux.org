@@ -11,8 +11,6 @@ import installerShot from '../assets/installer/XEVM8.png';
 // installs the command line alone.
 const ORCHARD = 'curl -fsSL https://github.com/OrchardLinux/tools/releases/latest/download/install.sh | sh';
 // One script per distribution: the same app, with that system chosen.
-const OMARCHY = 'curl -fsSL https://github.com/OrchardLinux/omarchy-a/releases/latest/download/install.sh | sh';
-const MINIMAL = 'curl -fsSL https://github.com/OrchardLinux/alpine/releases/latest/download/install.sh | sh';
 const tabs = [
   { id: 'omarchy-a', icon: 'monitor-smartphone', name: 'Omarchy A', sub: 'A touch desktop' },
   { id: 'minimal-linux', icon: 'box', name: 'Minimal Alpine', sub: 'A base to build on' },
@@ -48,12 +46,12 @@ const tabs = [
         <div class="app-row">
           <div class="app-copy">
             <h2>Get Orchard for Omarchy A</h2>
-            <p class="intro">Orchard is the app that installs your system and starts it. This line installs Orchard with Omarchy A chosen and opens it; on a computer without a screen it uses the terminal.</p>
-            <Cmd command={OMARCHY} label="Paste into a terminal" />
+            <p class="intro">Orchard is the app that installs your system and starts it. This line installs Orchard and opens it; on a computer without a screen it uses the terminal.</p>
+            <Cmd command={ORCHARD} label="Paste into a terminal" />
             <ol class="steps steps-v">
               <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
               <li>Orchard opens in its own window. From here on, no more terminal.</li>
-              <li>Connect your iPad or iPhone and follow it: it makes room and installs Omarchy A. Orchard starts it later, too.</li>
+              <li>Pick Omarchy A, connect your iPad or iPhone and follow it: it makes room and installs Omarchy A. Orchard starts it later, too.</li>
             </ol>
           </div>
           <figure class="app-shot">
@@ -61,21 +59,21 @@ const tabs = [
           </figure>
         </div>
         <div class="cli-row">
-          <Cmd small command={OMARCHY + " -s -- --cli"} label="In a terminal or a script, without the window:" />
+          <Cmd small command={ORCHARD + " -s -- --cli && orchard install omarchy-a"} label="In a terminal or a script, without the window:" />
         </div>
       </div>
 
       <div class="panel" role="tabpanel" data-panel="minimal-linux" hidden>
         <h2>Get Orchard for Minimal Alpine</h2>
-        <p class="intro">Orchard is the app that installs your system and starts it. This line installs Orchard with Minimal Alpine chosen and opens it; on a computer without a screen it uses the terminal.</p>
-        <Cmd command={MINIMAL} label="Paste into a terminal" />
+        <p class="intro">Orchard is the app that installs your system and starts it. This line installs Orchard and opens it; on a computer without a screen it uses the terminal.</p>
+        <Cmd command={ORCHARD} label="Paste into a terminal" />
         <ol class="steps steps-v">
           <li>Open a terminal on your Linux or Mac computer and paste the line.</li>
           <li>Orchard opens in its own window. From here on, no more terminal.</li>
-          <li>Connect your iPad or iPhone and follow it: it makes room and installs Minimal Alpine. Orchard starts it later, too.</li>
+          <li>Pick Minimal Alpine, connect your iPad or iPhone and follow it: it makes room and installs Minimal Alpine. Orchard starts it later, too.</li>
         </ol>
         <div class="cli-row">
-          <Cmd small command={MINIMAL + " -s -- --cli"} label="In a terminal or a script, without the window:" />
+          <Cmd small command={ORCHARD + " -s -- --cli && orchard install alpine"} label="In a terminal or a script, without the window:" />
         </div>
       </div>
 

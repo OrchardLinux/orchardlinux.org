@@ -67,20 +67,25 @@ export interface Device {
   chip: Chip;
   inBuild: boolean;         // orchard builds a kernel for it
   installs: boolean;        // every install requirement is met and storage writes work
-  installState: State;      // as orchard's table: storage_write's state where every other requirement is met, else missing
+  installState: State;      // as orchard's table: the install feature's state (else storage_write's) where every other requirement is met, else missing
   supportLevel: 0 | 1 | 2;  // 2: something works, 1: something should work (untested), 0: only described
   features: Record<string, State>;
   glance: Record<string, State>;
   testedBy: string[];
   routes: string[];         // how it starts: the boot routes routes.toml gives its chip, in its order
+  arch: 'aarch64' | 'armv7'; // its kernel's architecture, from its platform (mediatek-armv7, apple-armv7 …)
   methods: string[];        // its boot methods (methods.toml names): mediatek-preloader, checkm8-pongo …
 }
+
+/** A system the Orchard app installs, from orchard's distributions.toml: on both architectures unless it lists them. */
+export interface System { id: string; name: string; architectures: string[] }
 
 export interface Catalog {
   devices: Device[];
   labels: Record<string, string>;
   chips: Chip[];
   access: string[];          // the access routes (tools that get our app into iOS), in routes.toml's order
+  systems: System[];         // what the Orchard app offers to install, in its order (distributions.toml)
   commit?: string;
 }
 
@@ -118,7 +123,12 @@ async function downloadOnce(): Promise<{ files: Map<string, Buffer>; commit?: st
   const archive = Buffer.from(await response.arrayBuffer());
   const digest = createHash('sha256').update(archive).digest('hex');
   if (digest !== pointer.sha256) throw new Error(`catalog ${pointer.file}: sha256 ${digest}, expected ${pointer.sha256}`);
-  return { files: untar(gunzipSync(archive)), commit: pointer.commit };
+  const files = untar(gunzipSync(archive));
+  // The systems the app offers, published beside the catalog in the same build.
+  const systems = await fetch(`${RELEASE}/distributions.toml`);
+  if (!systems.ok) throw new Error(`distributions.toml: HTTP ${systems.status}`);
+  files.set('distributions.toml', Buffer.from(await systems.arrayBuffer()));
+  return { files, commit: pointer.commit };
 }
 
 // orchard replaces the catalog's assets in place when it publishes a new one: a build that reads
@@ -137,7 +147,7 @@ async function download(): Promise<{ files: Map<string, Buffer>; commit?: string
 
 function local(root: string): { files: Map<string, Buffer> } {
   const files = new Map<string, Buffer>();
-  for (const name of ['features.toml', 'methods.toml', 'routes.toml']) files.set(name, readFileSync(join(root, name)));
+  for (const name of ['features.toml', 'methods.toml', 'routes.toml', 'distributions.toml']) files.set(name, readFileSync(join(root, name)));
   for (const name of readdirSync(join(root, 'chips'))) files.set(`chips/${name}`, readFileSync(join(root, 'chips', name)));
   for (const board of readdirSync(join(root, 'devices'))) {
     for (const name of ['device.toml', 'boot.json', 'firmware.json', 'mediatek.toml']) {
@@ -153,6 +163,9 @@ const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 /** The families, in the order the filters list them. Every device another maker made is Other. */
 export const FAMILIES = ['iPad', 'iPhone', 'iPod touch', 'Apple TV', 'Other'] as const;
 export type Family = (typeof FAMILIES)[number];
+/** The family filters of the device lists: iPad and iPhone, and Other for the rest (iPod touch, Apple TV, other makers). */
+export const FILTERS = ['iPad', 'iPhone', 'Other'] as const;
+export const filterOf = (d: { family: Family }) => d.family === 'iPad' || d.family === 'iPhone' ? d.family : 'Other';
 /** Apple's families: the ones with an install guide and a page of their own. */
 export const APPLE_FAMILIES = FAMILIES.filter((f) => f !== 'Other');
 
@@ -202,7 +215,10 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
     // A firmware recipe, or on another maker's board its peripheral firmware from the maker's update
     // ([firmware] in mediatek.toml beside it): tools/catalog/generate has_firmware.
     const update = files.has(`devices/${profile}/mediatek.toml`) ? parse(text(`devices/${profile}/mediatek.toml`)) as any : {};
-    const canInstall = 'kernel' in d && usable && ('firmware' in d || 'firmware' in update) && (features.storage_write ?? 'missing') !== 'missing';
+    // Whether `orchard install` works on it: the install feature where the board has one (an install onto
+    // a disk, as on the Fire TV Stick), else writing its own storage; as orchard's generator reads it.
+    const install: State = features.install ?? features.storage_write ?? 'missing';
+    const canInstall = 'kernel' in d && usable && ('firmware' in d || 'firmware' in update) && install !== 'missing';
     const fullName: string = d.device.name;
     const short: string = d.device.short_name ?? fullName;
     // A name can carry the chip, (S8000), where Apple used two foundries: show the foundry instead.
@@ -220,11 +236,12 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       modelNumbers: d.device.model_numbers ?? [],
       chip,
       inBuild: 'kernel' in d,
-      installs: canInstall && features.storage_write === 'working',
-      installState: canInstall ? features.storage_write : 'missing',
+      installs: canInstall && install === 'working',
+      installState: canInstall ? install : 'missing',
       supportLevel: Object.values(features).includes('working') ? 2 : 'kernel' in d && Object.values(features).includes('untested') ? 1 : 0,
       features, glance,
       testedBy: d.support?.tested_by ?? [],
+      arch: /armv7/.test(d.kernel?.platform ?? '') ? 'armv7' : 'aarch64',
       methods: d.boot?.methods ?? [],
       routes: bootRoutes.filter(([, route]) => !route.named && (route.fits ?? []).some((fit: any) => (fit.chips ?? []).includes(chip.soc))).map(([name]) => name),
     });
@@ -234,14 +251,17 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
   for (const device of devices) seen.set(device.slug, (seen.get(device.slug) ?? 0) + 1);
   for (const device of devices) if (seen.get(device.slug)! > 1) device.slug = `${device.slug}-${device.profile}`;
   const access = Object.keys(routesData.access ?? {});
-  return { devices, labels, chips, access, commit };
+  const listed = files.has('distributions.toml') ? (parse(text('distributions.toml')) as any).distribution ?? [] : [];
+  const systems: System[] = listed.map((s: any) => ({ id: s.id, name: s.name, architectures: s.architectures ?? ['aarch64', 'armv7'] }));
+  return { devices, labels, chips, access, systems, commit };
 }
 
 // The order of orchard's device table (tools/catalog/generate, render_glance): by chip
 // generation and its suffix (A8, A8X, A9 …), then by the device's name.
 const chipOrder = (chip: Chip): [number, string] => {
-  const m = chip.name.match(/A(\d+)(.*)/);
-  return m ? [Number(m[1]), m[2]] : [0, ''];
+  const m = chip.name.match(/^A(\d+)(.*)/);
+  // Apple's A chips in their order; every other maker's chip after them, by name.
+  return m ? [Number(m[1]), m[2]] : [Infinity, chip.name];
 };
 // Devices where something works or should work first, then those Orchard only describes; each group in
 // chip order.
@@ -285,7 +305,13 @@ export function catalog(): Promise<Catalog> {
 // OrchardLinux/tools runtime layout(), with every model without a Home button: the iPhone X and
 // iPhone 11 and later except the SE models, the 2018 and later iPad Pros (iPad8,x) and iPad13,x on.
 // Apple TVs get the installer's box and Siri Remote.
-export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home' | 'apple-tv';
+export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home' | 'apple-tv' | 'fire-tv';
+// Boards of other makers that the installer draws, by board: the Fire TV Stick (Model::FireTvStick).
+const OTHER_FRAMES: Record<string, Frame> = { tank: 'fire-tv' };
+/** A device's drawing: Apple's by product, another maker's by board. */
+export const frameOfDevice = (d: { products: string[]; profile: string }): Frame | null => frameOf(d.products) ?? OTHER_FRAMES[d.profile] ?? null;
+/** A device's glyph in the lists: a TV for the ones the installer draws as a TV (Apple TV, Fire TV Stick), else its family's. */
+export const glyphFor = (d: Device) => frameOfDevice(d) === 'fire-tv' ? glyphOf('Apple TV') : glyphOf(d.family);
 export function frameOf(products: string[]): Frame | null {
   const product = products[0] ?? '';
   if (product.startsWith('AppleTV')) return 'apple-tv';
@@ -308,12 +334,10 @@ export const boardLabel = (profile: string) => profile.toUpperCase().replace(/^(
 export function describe(d: Device): string {
   const list = (items: string[]) => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0];
   const by = (state: State) => GLANCE.filter((g) => d.glance[g.key] === state).map((g) => ['GPU', 'Wi-Fi', 'Bluetooth'].includes(g.label) ? g.label : g.label.toLowerCase());
-  const install = d.installState === 'working' ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.supportLevel === 2 ? 'runs' : d.inBuild ? 'in the build' : 'identity and boot data';
+  const install = d.installState === 'working' || d.installState === 'untested' ? 'installs' : d.supportLevel === 2 ? 'runs' : d.inBuild ? 'in the build' : 'identity and boot data';
   const parts = [`Linux on the ${d.name} (${d.chip.name}): ${install}`];
-  const works = by('working'), should = by('untested'), not = by('missing');
+  const works = by('working');
   if (works.length) parts.push(`${list(works)} ${works.length > 1 ? 'work' : 'works'}`);
-  if (should.length) parts.push(`${list(should)} should work, untested`);
-  if (not.length && (works.length || should.length)) parts.push(`${list(not)} not yet`);
   return parts.join('; ') + '.';
 }
 

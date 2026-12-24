@@ -1,11 +1,11 @@
 ---
 // The installer's device drawing for a device page; the shapes come from src/lib/frame.ts.
-import { frameOf, type Device } from '../lib/catalog';
+import { frameOfDevice, type Device } from '../lib/catalog';
 import { frameShapes } from '../lib/frame';
 interface Props { device: Device; class?: string }
 const { device, class: className = '' } = Astro.props;
 ---
-{frameOf(device.products) && <svg class={`frame ${className}`} viewBox="0 0 290 400" role="img" aria-label={device.name} data-model={frameOf(device.products)} set:html={frameShapes(device)} />}
+{frameOfDevice(device) && <svg class={`frame ${className}`} viewBox="0 0 290 400" role="img" aria-label={frameOfDevice(device) === 'fire-tv' ? `Drawing of the ${device.name} with its cable and remote` : `Drawing of the ${device.name}`} data-model={frameOfDevice(device)} set:html={frameShapes(device)} />}
 
 <style>
   .frame { display: block; width: 100%; height: auto; overflow: visible; }

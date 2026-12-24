@@ -1,19 +1,20 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, frameOf, GROUPS, boardLabel, chipLabel, describe, tip, type Device } from '../../lib/catalog';
-import { answer, summary, steps, faq, structured, systemOf, otherGuide, SITE } from '../../lib/guide';
+import { catalog, frameOfDevice, GROUPS, boardLabel, chipLabel, describe, tip, type Device, type System } from '../../lib/catalog';
+import { answer, yes, summary, steps, faq, structured, systemOf, otherGuide, systemsFor, SITE } from '../../lib/guide';
 import Guide from '../../components/Guide.astro';
 import Faq from '../../components/Faq.astro';
+import firetvDownload from '../../assets/devices/firetv-download-mode.svg';
 import { deviceCardPath } from '../../lib/og';
 import DeviceFrame from '../../components/DeviceFrame.astro';
 
 export async function getStaticPaths() {
-  const { devices, labels } = await catalog();
-  return devices.map((device) => ({ params: { slug: device.slug }, props: { device, labels } }));
+  const { devices, labels, systems } = await catalog();
+  return devices.map((device) => ({ params: { slug: device.slug }, props: { device, labels, systems } }));
 }
-interface Props { device: Device; labels: Record<string, string> }
-const { device: d, labels } = Astro.props;
+interface Props { device: Device; labels: Record<string, string>; systems: System[] }
+const { device: d, labels, systems } = Astro.props;
 // Labels as the page shows them; the catalog's own where it has none here.
 const SHORT: Record<string, string> = { screen_off: 'Screen off', touch: 'Touch', storage_read: 'Storage read', storage_write: 'Storage write',
   bluetooth_input: 'Bluetooth input', battery: 'Battery', suspend: 'Sleep', resume: 'Wake', audio_output: 'Speakers', audio_input: 'Microphones',
@@ -28,21 +29,22 @@ const canInstall = d.installState !== 'missing';
 const bringUp = `https://github.com/OrchardLinux/orchard/blob/main/docs/bring-up/${d.profile}.md`;
 const what = `the ${d.model}`;
 const said = answer(d), works = summary(d);
-const first: [string, string] = [`Can I run Linux on the ${d.name}?`, said + (works ? ' ' + works : '')];
+const first: [string, string] = [`Can I run Linux on the ${d.name}?`, yes(d) + (works ? ' ' + works : '')];
 // Another maker's device gets the guide written for how it starts (lib/guide.ts otherGuide).
-const own = d.family === 'Other' ? otherGuide(d, first) : null;
+const installable = systemsFor(d, systems);
+const own = d.family === 'Other' ? otherGuide(d, first, installable) : null;
 const howto = own?.steps ?? steps(what, os);
-const questions = own?.questions ?? faq(first, what, os);
+const questions = own?.questions ?? faq(first, what, os, installable);
 const guided = canInstall && (d.family !== 'Other' || own !== null);
 const title = guided ? `Linux on the ${d.name}: install guide · Orchard Linux` : `Linux on the ${d.name} · Orchard Linux`;
 const ld = structured(new URL(`/devices/${d.slug}`, SITE).href, `Install Linux on the ${d.name}`, guided ? howto : null, guided ? questions : questions.slice(0, 1));
-const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should install, untested' : d.inBuild ? 'in the build' : 'described';
+const status = canInstall ? 'installs' : d.inBuild ? 'in the build' : 'described';
 ---
 <Layout image={deviceCardPath(d)} title={title} description={describe(d)} current="devices">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
   <section class="top">
     <div class="wrap dev-head">
-      {frameOf(d.products) && <div class="shot"><DeviceFrame device={d} /></div>}
+      {frameOfDevice(d) && <div class="shot"><DeviceFrame device={d} /></div>}
       <div class="info">
         <nav class="crumbs"><a href="/devices">Devices</a><Icon name="chevron-right" size={14} /><span>{d.model}</span></nav>
         <h1><span class="lin">Linux on the</span> {d.model}{d.variant && <span class="variant"><span class="tx"> (</span>{d.variant}<span class="tx">)</span></span>}</h1>
@@ -54,7 +56,6 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
           {d.modelNumbers.length > 0 && <div><dt>Model numbers</dt><dd>{d.modelNumbers.join(', ')}</dd></div>}
           {d.testedBy.length > 0 && <div><dt>Tested by</dt><dd>{d.testedBy.map((h, i) => <>{i > 0 && ', '}<a class="person" href={`https://github.com/${h}`} target="_blank" rel="noopener noreferrer">{h}</a></>)}</dd></div>}
         </dl>
-        {d.installState === 'untested' && <p class="install-note"><span></span>Should work, untested: everything it needs to install is in place, and nobody has tried it on this model yet.</p>}
         <div class="act">
           {guided
             ? <a class="btn primary" href="#install"><Icon name="download" size={17} />Install a system</a>
@@ -65,7 +66,7 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
       </div>
     </div>
   </section>
-  {guided && <Guide title={`Install Linux on the ${d.name}`} steps={howto} />}
+  {guided && <Guide title={`Install Linux on the ${d.name}`} steps={howto} pictures={d.profile === 'tank' ? { 2: { src: firetvDownload.src, width: firetvDownload.width, height: firetvDownload.height, alt: `The ${d.model} opened: its board with the MT8127 chip and the eMMC, and the CLK test point beside the chip bridged to GND` } } : {}} />}
   <section class="parts">
     <div class="wrap">
       <div class="parts-head">
@@ -113,8 +114,6 @@ const status = d.installs ? 'installs' : d.installState === 'untested' ? 'should
   .specs dd { margin: 0; color: var(--fg); }
   .specs dd span { color: var(--comment); margin-left: 6px; }
   .act { margin-top: 32px; display: flex; gap: 14px; flex-wrap: wrap; }
-  .install-note { display: flex; gap: 10px; align-items: baseline; margin-top: 24px; max-width: 460px; color: var(--fg); font-size: 15.5px; }
-  .install-note span { width: 10px; height: 10px; flex: none; background: var(--maybe); transform: translateY(1px); }
   .act .btn { padding: 13px 22px; font-size: 16px; }
   .person { color: var(--fg); }
   .person:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }

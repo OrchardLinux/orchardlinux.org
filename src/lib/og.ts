@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { GLANCE, boardLabel, chipLabel, frameOf, type Device, type State } from './catalog';
+import { GLANCE, boardLabel, chipLabel, frameOfDevice, type Device, type State } from './catalog';
 import { frameSvg } from './frame';
 import pearSvg from '../../public/brand/pear-mono.svg?raw';
 
@@ -62,9 +62,9 @@ export function deviceCard(d: Device): Promise<Buffer> {
       text(g.label, { color: state === 'working' ? C.fg : C.comment, fontSize: 17 }),
     ]);
   });
-  const install = d.installState === 'working' ? ['Installs', C.blue] : d.installState === 'untested' ? ['Should install, untested', C.maybe] : d.supportLevel === 2 ? ['Runs Linux', C.blue] : d.inBuild ? ['In the build', C.off] : ['Identity and boot data', C.off];
+  const install = d.installState === 'working' || d.installState === 'untested' ? ['Installs', C.blue] : d.supportLevel === 2 ? ['Runs Linux', C.blue] : d.inBuild ? ['In the build', C.off] : ['Identity and boot data', C.off];
   return png(shell(`/devices/${d.slug}`, [
-    ...(frameOf(d.products) ? [h('img', { position: 'absolute', left: 96, top: 110 }, undefined, { src: dataUri(frameSvg(d)), width: 290, height: 400 })] : []),
+    ...(frameOfDevice(d) ? [h('img', { position: 'absolute', left: 96, top: 110 }, undefined, { src: dataUri(frameSvg(d)), width: 290, height: 400 })] : []),
     h('div', { position: 'absolute', left: 480, top: 140, width: 680, flexDirection: 'column' }, [
       text(d.model, { color: C.bright, fontSize: d.model.length > 14 ? 60 : 76, fontWeight: 600, letterSpacing: -2, lineHeight: 1 }),
       text([d.variant, chipLabel(d.chip), `board ${boardLabel(d.profile)}`].filter(Boolean).join(' · '), { color: C.muted, fontSize: 26, marginTop: 8 }),

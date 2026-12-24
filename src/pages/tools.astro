@@ -44,7 +44,7 @@ const small = [
             <div class:list={['visual', t.visual]}>
               {t.visual === 'term' && <div class="term">{['orchard install omarchy-a', 'orchard launch', 'orchard run', 'orchard resize', 'orchard doctor'].map((c) => <code><span>$</span> {c}</code>)}</div>}
               {t.visual === 'installer' && <Image src={installer} alt="The Orchard app splitting the storage" widths={[400, 920]} sizes="(max-width: 900px) 90vw, 460px" />}
-              {t.visual === 'resize' && [r1, r2, r3].map((s) => <Image src={s} alt="" widths={[140, 280]} sizes="140px" />)}
+              {t.visual === 'resize' && ([[r1, 'Resize APFS showing how the storage is split'], [r2, 'Resize APFS: choosing the new size of iOS'], [r3, 'Resize APFS shrinking iOS']] as const).map(([s, alt]) => <Image src={s} alt={alt} widths={[140, 280]} sizes="140px" />)}
               {t.visual === 'omaweb' && <><Image src={owIpad} alt="Omaweb on an iPad" widths={[380, 760]} sizes="(max-width: 900px) 60vw, 372px" /><Image src={owPhone} alt="Omaweb on an iPhone" widths={[143, 286]} sizes="143px" /></>}
               {t.visual === 'omactivity' && <><Image src={omIpad} alt="Omactivity on an iPad" widths={[380, 760]} sizes="(max-width: 900px) 60vw, 372px" /><Image src={omPhone} alt="Omactivity on an iPhone" widths={[143, 286]} sizes="143px" /></>}
             </div>

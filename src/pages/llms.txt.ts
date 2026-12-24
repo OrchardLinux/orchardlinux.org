@@ -2,7 +2,7 @@
 // generated sentences as the pages, with every device and what works on it.
 import type { APIRoute } from 'astro';
 import { catalog, bySupportThenChip, APPLE_FAMILIES } from '../lib/catalog';
-import { answer, summary, familySlug, OMARCHY, SITE } from '../lib/guide';
+import { answer, summary, familySlug, ORCHARD, SITE } from '../lib/guide';
 
 export const GET: APIRoute = async () => {
   const { devices } = await catalog();
@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
     '',
     "> Orchard is the open platform that builds, boots and installs Linux on Apple's iPads and iPhones. The Orchard app installs a system next to iOS or iPadOS, over USB from a Linux or Mac computer, and starts it. Omarchy A is its touch desktop: the Omarchy desktop reworked for touch.",
     '',
-    `Install: on a Linux or Mac computer, run \`${OMARCHY}\` in a terminal, connect the device with a USB cable and follow the Orchard app. It walks through DFU mode, makes room next to iOS or iPadOS and installs Omarchy A. iOS and iPadOS keep working.`,
+    `Install: on a Linux or Mac computer, run \`${ORCHARD}\` in a terminal: it installs the Orchard app and opens it. Pick the system (Omarchy A or Minimal Alpine), connect the device with a USB cable and follow the app. It walks through DFU mode, makes room next to iOS or iPadOS and installs Omarchy A. iOS and iPadOS keep working.`,
     '',
     '## Guides',
     ...families.map((f) => `- [Linux on ${f}](${url('/' + familySlug(f))}): the install steps and every ${f} model with what works on it`),

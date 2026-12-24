@@ -1,7 +1,8 @@
 // The installer's device drawing (OrchardLinux/tools crates/app/src/device.rs): one line drawing per
 // button layout, in its 290×400 frame, the screen lit, the Orchard pear faint on it. One source for
 // the device pages and their share cards.
-import { frameOf, type Device } from './catalog';
+import { frameOfDevice, type Device } from './catalog';
+import fireCable from '../assets/devices/firetv-cable.svg?raw';
 import pearSvg from '../../public/brand/pear-mono.svg?raw';
 
 const BODY = '#1f2230', LINE = '#414868', SCREEN = '#22263a', SCREEN_LINE = 'rgba(122,162,247,0.25)';
@@ -49,10 +50,23 @@ const SHAPES = {
   ],
 } as const;
 
+// The installer's Fire TV Stick (device.rs fire_tv_parts, its 290×422 frame): the cable into the
+// stick's port, the stick, and the remote with its rings; scaled into 290×400.
+const RING = (x: number, y: number, d: number) => circle(x + d / 2, y + d / 2, d / 2 - 0.75, `fill="none" stroke="${LINE}" stroke-width="1.5"`);
+const FIRE_TV = `<g transform="translate(7.6 0) scale(${400 / 422})">`
+  + `<svg x="0" y="0" width="290" height="422" viewBox="0 0 290 422">${fireCable.replace(/^<svg[^>]*>|<\/svg>\s*$/g, '').replace(/fill="#ffffff"/g, `fill="${LINE}"`)}</svg>`
+  + rect(18.5, 188, 17, 24, 2, BODY, LINE) + rect(34.5, 175, 143, 50, 12, BODY, LINE)
+  + rect(173.5, 194, 2, 12, 1, LINE) + rect(177.5, 194, 8, 12, 2, LINE)
+  + rect(208.5, 82, 64, 236, 32, BODY, LINE)
+  + [[232.5, 102, 16], [217.5, 132, 46], [230.5, 145, 20]].map(([x, y, d]) => RING(x, y, d)).join('')
+  + [202, 228].flatMap((y) => [216.5, 233.5, 250.5].map((x) => RING(x, y, 14))).join('')
+  + '</g>';
+
 /** The drawing's inner shapes, for an <svg viewBox="0 0 290 400">; none for a device without a drawing. */
 export function frameShapes(device: Device): string {
-  const frame = frameOf(device.products);
+  const frame = frameOfDevice(device);
   if (!frame) return '';
+  if (frame === 'fire-tv') return FIRE_TV;
   // An Apple TV has no screen to carry the pear.
   if (frame === 'apple-tv') return SHAPES[frame].join('');
   return SHAPES[frame].join('')
