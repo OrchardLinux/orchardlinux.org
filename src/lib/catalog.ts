@@ -22,9 +22,9 @@ async function newestBuild(): Promise<string> {
   return `${RELEASES}/${name}`;
 }
 
-// The boot methods the orchard CLI implements; a board installs only through one of them.
-// Same set as tools/catalog/generate IMPLEMENTED_METHODS in OrchardLinux/orchard.
-const IMPLEMENTED_METHODS = new Set(['checkm8-pongo', 'custom-dfu-recovery', 'ibss-m1n1', 'mediatek-preloader']);
+// A board installs only through a boot method methods.toml marks `installs` (orchard reads the same
+// field). Older dev builds' data has no such field: there, these are the methods that install.
+const OLDER_INSTALLING_METHODS = new Set(['checkm8-pongo', 'custom-dfu-recovery', 'ibss-m1n1', 'mediatek-preloader']);
 
 export type State = 'working' | 'untested' | 'missing' | 'none';
 
@@ -189,7 +189,8 @@ function familyOf(maker: string | undefined, products: string[]): Family {
 export function build(files: Map<string, Buffer>, commit?: string): Catalog {
   const text = (name: string) => files.get(name)!.toString('utf8');
   const labels = parse(text('features.toml')) as Record<string, string>;
-  const methods = parse(text('methods.toml')) as Record<string, { boot_json: boolean; entries?: string[] }>;
+  const methods = parse(text('methods.toml')) as Record<string, { boot_json: boolean; entries?: string[]; installs?: boolean }>;
+  const installs = (method: string) => methods[method]?.installs ?? OLDER_INSTALLING_METHODS.has(method);
   const routesData = parse(text('routes.toml')) as any;
   const bootRoutes = Object.entries(routesData.boot ?? {}) as [string, any][];
   const chips: Chip[] = [...files.keys()].filter((n) => n.startsWith('chips/') && n.endsWith('.toml'))
@@ -209,7 +210,7 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
     const chip: Chip = d.device.chip_name ? { ...silicon, name: d.device.chip_name } : silicon;
     const features: Record<string, State> = d.features ?? {};
     const bootJson = files.has(`devices/${profile}/boot.json`) ? JSON.parse(text(`devices/${profile}/boot.json`)) : { methods: {} };
-    const usable = (d.boot?.methods ?? []).some((method: string) => IMPLEMENTED_METHODS.has(method)
+    const usable = (d.boot?.methods ?? []).some((method: string) => installs(method)
       && (!methods[method]?.boot_json
         || (Array.isArray(bootJson.methods) ? bootJson.methods.includes(method) : method in (bootJson.methods ?? {}))));
     // A firmware recipe, or on another maker's board its peripheral firmware from the maker's update
