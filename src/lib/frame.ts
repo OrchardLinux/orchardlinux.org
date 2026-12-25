@@ -82,19 +82,6 @@ export function frameShapes(device: Device): string {
     + `<svg x="131" y="178.5" width="28" height="42" viewBox="0 0 20 30">${PEAR}</svg>`;
 }
 
-/** The Galaxy S5 with the keys for download mode lit, as the installer lights the test points: Volume
- *  Down (the volume key's lower half), Home and Power, with their names beside them. */
-export function galaxyKeysSvg(): string {
-  const KEY = '#7aa2f7', LABEL = 'font-family="JetBrains Mono, monospace" font-size="11" fill="#7aa2f7"';
-  const lit = [
-    rect(48, 122, 3, 22, 1.5, KEY), rect(239, 116, 3, 30, 1.5, KEY),
-    `<rect x="117" y="353" width="56" height="16" rx="8" fill="none" stroke="${KEY}" stroke-width="2"/>`,
-    `<text x="42" y="137" text-anchor="end" ${LABEL}>VOL−</text>`, `<text x="248" y="135" ${LABEL}>POWER</text>`,
-    `<text x="145" y="393" text-anchor="middle" ${LABEL}>HOME</text>`,
-  ].join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 0 370 400" width="370" height="400">${SHAPES['galaxy-s5'].join('')}${lit}</svg>`;
-}
-
 /** The whole drawing as a standalone SVG document. */
 export function frameSvg(device: Device): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 400" width="290" height="400">${frameShapes(device)}</svg>`;

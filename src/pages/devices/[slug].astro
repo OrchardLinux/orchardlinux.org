@@ -6,7 +6,6 @@ import { answer, yes, summary, steps, faq, structured, systemOf, otherGuide, sys
 import Guide from '../../components/Guide.astro';
 import Faq from '../../components/Faq.astro';
 import firetvDownload from '../../assets/devices/firetv-download-mode.svg';
-import { galaxyKeysSvg } from '../../lib/frame';
 import { deviceCardPath } from '../../lib/og';
 import DeviceFrame from '../../components/DeviceFrame.astro';
 
@@ -67,8 +66,7 @@ const status = canInstall ? 'installs' : d.inBuild ? 'in the build' : 'described
       </div>
     </div>
   </section>
-  {guided && <Guide title={`Install Linux on the ${d.name}`} steps={howto} pictures={d.profile === 'tank' ? { 2: { src: firetvDownload.src, width: firetvDownload.width, height: firetvDownload.height, alt: `The ${d.model} opened: its board with the MT8127 chip and the eMMC, and the CLK test point beside the chip bridged to GND` } }
-    : d.profile === 'klte' ? { 2: { src: `data:image/svg+xml,${encodeURIComponent(galaxyKeysSvg())}`, width: 370, height: 400, alt: `The ${d.model} with Volume Down, Home and Power marked: hold the three together for download mode` } } : {}} />}
+  {guided && <Guide title={`Install Linux on the ${d.name}`} steps={howto} pictures={d.profile === 'tank' ? { 2: { src: firetvDownload.src, width: firetvDownload.width, height: firetvDownload.height, alt: `The ${d.model} opened: its board with the MT8127 chip and the eMMC, and the CLK test point beside the chip bridged to GND` } } : {}} />}
   <section class="parts">
     <div class="wrap">
       <div class="parts-head">
