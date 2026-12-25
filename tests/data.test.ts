@@ -152,3 +152,13 @@ test('a tar entry with a long name keeps the start of its path in the ustar pref
   const files = untar(Buffer.concat([header, Buffer.from('abc'.padEnd(512, '\0')), Buffer.alloc(1024)]));
   assert.equal(files.get('omarchy-4.6.0/icons/papercraft/icon.svg.tpl')?.toString(), 'abc');
 });
+
+test("orchard's published install verdict (installs.json) decides over the rule worked out here", () => {
+  const known = board('iPad 6 (Cellular)', '');
+  const c = build(files({ ...base, 'devices/j72b/device.toml': known,
+    'installs.json': JSON.stringify({ j72b: { installs: 'working', tested_by: ['henrikklee'] } }) }));
+  const cell = c.devices.find((d) => d.profile === 'j72b')!;
+  assert.equal(cell.installs, true);
+  assert.equal(cell.installState, 'working');
+  assert.deepEqual(cell.testedBy, ['henrikklee']);
+});

@@ -193,6 +193,9 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
   const installs = (method: string) => methods[method]?.installs ?? OLDER_INSTALLING_METHODS.has(method);
   const routesData = parse(text('routes.toml')) as any;
   const bootRoutes = Object.entries(routesData.boot ?? {}) as [string, any][];
+  // orchard's own verdict per board (installs.json in the catalog, the matrix's Installs column): taken
+  // as it is where present; older catalogs without it get the same rule worked out here.
+  const verdicts: Record<string, { installs: State; tested_by?: string[] }> = files.has('installs.json') ? JSON.parse(text('installs.json')) : {};
   const chips: Chip[] = [...files.keys()].filter((n) => n.startsWith('chips/') && n.endsWith('.toml'))
     .map((n) => parse(text(n)) as unknown as Chip);
   const byCpid = new Map(chips.map((chip) => [chip.cpid, chip]));
@@ -237,11 +240,11 @@ export function build(files: Map<string, Buffer>, commit?: string): Catalog {
       modelNumbers: d.device.model_numbers ?? [],
       chip,
       inBuild: 'kernel' in d,
-      installs: canInstall && install === 'working',
-      installState: canInstall ? install : 'missing',
+      installs: (verdicts[profile]?.installs ?? (canInstall ? install : 'missing')) === 'working',
+      installState: verdicts[profile]?.installs ?? (canInstall ? install : 'missing'),
       supportLevel: Object.values(features).includes('working') ? 2 : 'kernel' in d && Object.values(features).includes('untested') ? 1 : 0,
       features, glance,
-      testedBy: d.support?.tested_by ?? [],
+      testedBy: verdicts[profile]?.tested_by ?? d.support?.tested_by ?? [],
       arch: /armv7/.test(d.kernel?.platform ?? '') ? 'armv7' : 'aarch64',
       methods: d.boot?.methods ?? [],
       routes: bootRoutes.filter(([, route]) => !route.named && (route.fits ?? []).some((fit: any) => (fit.chips ?? []).includes(chip.soc))).map(([name]) => name),
