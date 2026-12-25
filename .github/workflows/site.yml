@@ -72,6 +72,25 @@ jobs:
           path: dist
           retention-days: 3
 
+  # Devices orchard counts as installable whose page lacks its install guide or drawing (/page-gaps.json,
+  # src/pages/page-gaps.json.ts). Fails while any is missing, so the gap is seen the day a board lands;
+  # the deploy does not wait for it.
+  pages:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - name: Every installable device has its install guide and drawing
+        run: |
+          jq -e 'length == 0' dist/page-gaps.json > /dev/null && exit 0
+          jq -r '.[] | "::error::\(.name) (\(.profile)): no \(.missing | join(" and ")) on its page"' dist/page-gaps.json
+          exit 1
+
   deploy:
     needs: build
     if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' }}
