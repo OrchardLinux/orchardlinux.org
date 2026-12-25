@@ -24,7 +24,7 @@ async function newestBuild(): Promise<string> {
 
 // A board installs only through a boot method methods.toml marks `installs` (orchard reads the same
 // field). Older dev builds' data has no such field: there, these are the methods that install.
-const OLDER_INSTALLING_METHODS = new Set(['checkm8-pongo', 'custom-dfu-recovery', 'ibss-m1n1', 'mediatek-preloader']);
+const OLDER_INSTALLING_METHODS = new Set(['checkm8-pongo', 'custom-dfu-recovery', 'ibss-m1n1', 'mediatek-preloader', 'lk2nd']);
 
 export type State = 'working' | 'untested' | 'missing' | 'none';
 
