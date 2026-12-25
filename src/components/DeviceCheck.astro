@@ -113,7 +113,7 @@ const families = FILTERS.map((f) => [f, shown.filter((d) => filterOf(d) === f).l
 </style>
 
 <script>
-  import { matching } from '../scripts/match';
+  import { ranked } from '../scripts/match';
   for (const section of document.querySelectorAll<HTMLElement>('[data-check]')) {
     const search = section.querySelector<HTMLInputElement>('[data-search]')!;
     const rows = [...section.querySelectorAll<HTMLElement>('.rows li')];
@@ -124,8 +124,10 @@ const families = FILTERS.map((f) => [f, shown.filter((d) => filterOf(d) === f).l
     let open = false;
     const update = () => {
       // The matches, searched or not, stay at the first rows until expanded.
-      const found = matching(rows, search.value);
-      const shown = rows.filter((row) => (!family || row.dataset.fam === family) && found.has(row));
+      // Best matches first; the rest after them, hidden, so clearing the search restores the order.
+      const found = ranked(rows, search.value);
+      [...found, ...rows.filter((row) => !found.includes(row))].forEach((row) => row.parentElement!.appendChild(row));
+      const shown = found.filter((row) => !family || row.dataset.fam === family);
       const limit = open ? Infinity : FIRST;
       rows.forEach((row) => (row.hidden = true));
       shown.slice(0, limit).forEach((row) => (row.hidden = false));

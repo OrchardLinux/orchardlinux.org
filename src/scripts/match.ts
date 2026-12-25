@@ -15,12 +15,12 @@ export function matches(row: HTMLElement, typed: string): boolean {
   return !query || byName(row, query) || byTags(row, query);
 }
 
-/** The rows a search shows. A name match wins: when the typed text is a phrase in some device's name
- *  ("s5", "mini 4"), only those show, not every device whose data words start with it (the A5 chips'
- *  codes, s5l89…, start with "s5" too). */
-export function matching(rows: HTMLElement[], typed: string): Set<HTMLElement> {
+/** The rows a search shows, best first: devices whose name has the typed text ("s5", "mini 4") ahead
+ *  of those that match only by their data words (the A5 chips' codes, s5l89…, start with "s5" too),
+ *  each group in the list's own order. No text: every row, in order. */
+export function ranked(rows: HTMLElement[], typed: string): HTMLElement[] {
   const query = normal(typed);
-  if (!query) return new Set(rows);
+  if (!query) return rows;
   const named = rows.filter((row) => byName(row, query));
-  return new Set(named.length ? named : rows.filter((row) => byTags(row, query)));
+  return [...named, ...rows.filter((row) => !named.includes(row) && byTags(row, query))];
 }

@@ -181,17 +181,20 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
 </style>
 
 <script>
-  import { matching } from '../../scripts/match';
+  import { ranked } from '../../scripts/match';
   const root = document.querySelector<HTMLElement>('[data-devices]')!;
   const rows = [...root.querySelectorAll<HTMLElement>('.tr')];
   const state: Record<string, string> = { fam: '', chip: '' };
   const q = root.querySelector<HTMLInputElement>('[data-q]')!;
   const update = () => {
     let n = 0;
-    const found = matching(rows, q.value);
-    for (const row of rows) {
+    // Best matches first; the rest hidden at the end, so clearing the search restores the list's order.
+    const found = ranked(rows, q.value);
+    const order = [...found, ...rows.filter((row) => !found.includes(row))];
+    order.forEach((row) => row.parentElement!.appendChild(row));
+    for (const row of order) {
       const show = (!state.fam || row.dataset.fam === state.fam) && (!state.chip || row.dataset.chip === state.chip)
-        && found.has(row);
+        && found.includes(row);
       row.hidden = !show; n += show ? 1 : 0;
     }
     root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
