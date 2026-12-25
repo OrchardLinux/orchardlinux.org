@@ -1,7 +1,7 @@
 ---
 // "Does my device work?": every board that installs, from the catalog. Same component on / and /omarchy-a.
 import Icon from './Icon.astro';
-import { catalog, byCompleteness, FILTERS, filterOf, GLANCE, glyphFor, look, tip } from '../lib/catalog';
+import { catalog, byCompleteness, FILTERS, filterOf, GLANCE, glyphFor, chipShown, look, tip } from '../lib/catalog';
 import { searchNames, searchTags } from '../lib/search';
 interface Props { title?: string; tone?: 'dark' | 'light'; id?: string }
 const { title = 'Does my device work?', tone = 'dark', id = 'devices' } = Astro.props;
@@ -42,7 +42,7 @@ const families = FILTERS.map((f) => [f, shown.filter((d) => filterOf(d) === f).l
         <li hidden={i >= FIRST} data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={filterOf(d)}>
           <a href={`/devices/${d.slug}`}>
             <span class="glyph"><Icon name={glyphFor(d).name} size={glyphFor(d).size} /></span>
-            <span class="name"><strong>{d.model}</strong>{d.variant && <em>{d.variant}</em>}<small>{d.chip.name}</small></span>
+            <span class="name"><strong>{d.model}</strong>{d.variant && <em>{d.variant}</em>}<small>{chipShown(d)}</small></span>
             <span class="feat">{GLANCE.map((g) => <span class={look(d.glance[g.key])} data-tip={tip(g.label, d.glance[g.key])} aria-label={tip(g.label, d.glance[g.key])}><Icon name={g.icon} size={17} /></span>)}</span>
           </a>
         </li>

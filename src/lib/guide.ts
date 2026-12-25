@@ -83,16 +83,35 @@ export const systemsFor = (d: Device, systems: System[]) => systemsAnswer(`the $
 /** The install guide of a board another maker made, by how it starts; null where none is written yet.
  *  From the board's bring-up notes in orchard (docs/bring-up/<board>.md, Boot and Install). */
 export function otherGuide(d: Device, first: [string, string], systems: string): { steps: [string, string][]; questions: [string, string][] } | null {
-  if (!d.methods.includes('mediatek-preloader')) return null;
   const what = `the ${d.model}`;
+  // A Qualcomm phone started by lk2nd (methods.toml lk2nd; docs/bring-up/<board>.md, How lk2nd gets on
+  // the phone; devices/<board>/install.toml): Samsung's download mode, lk2nd into the boot partition,
+  // the system into Android's data and cache partitions.
+  if (d.methods.includes('lk2nd')) return {
+    steps: [
+      ['Before you start', `Installing replaces Android. Linux goes into ${what}'s data and cache partitions, and a small bootloader called lk2nd goes into its boot partition. Samsung's own firmware partitions, such as the modem and EFS, are left untouched.`],
+      ['Get Orchard', 'On a Linux or Mac computer, open a terminal and paste this line. It installs the Orchard app and opens it.'],
+      ['Put it in download mode', `Turn ${what} off and connect it to the computer. Hold Volume Down, Home and Power together, and when the warning appears, press Volume Up.`],
+      ['Let Orchard prepare it', `Orchard finds ${what}, asks before it changes anything, then puts lk2nd on it and starts the installer.`],
+      ['Install', `Pick the system you want, then choose a name and a password. Orchard installs it and starts it.`],
+      ['Start Linux', `After the install, ${what} starts Linux by itself. To get to lk2nd's fastboot instead, hold Volume Down while it starts.`],
+    ],
+    questions: [
+      first,
+      ['Does it keep Android?', `No. The system takes Android's data and cache partitions, and lk2nd its boot partition. Samsung's firmware partitions stay as they are, so Samsung's own firmware brings Android back.`],
+      ['What do I need?', 'A Linux or Mac computer and a micro-USB cable.'],
+      [`Which Linux systems can I install on the ${d.name}?`, systems],
+    ],
+  };
+  if (!d.methods.includes('mediatek-preloader')) return null;
   return {
     steps: [
-      ['What goes', `The system takes ${what}'s whole storage: Fire OS makes way. Before it writes anything, Orchard saves Amazon's boot partitions and keys on your computer.`],
+      ['Before you start', `Installing replaces Fire OS: Linux takes ${what}'s whole storage. Before it writes anything, Orchard saves a copy of Amazon's boot partitions and keys on your computer.`],
       ['Get Orchard', 'On a Linux or Mac computer, open a terminal and paste this line. It installs the Orchard app and opens it.'],
-      ['Download mode', `Open ${what} and connect its CLK test point to GND with tweezers or a wire, as in the picture. Plug it into the computer while they touch: it comes up in the boot ROM's download mode.`],
-      ['Start the installer', `Orchard finds ${what}, loads Amazon's own preloader into its memory and starts the install system from there, in about 15 seconds.`],
-      ['Install', `Pick the system, then choose a name and a password. Orchard checks ${what}'s partitions and stops with nothing written if anything is off, then writes the system. If it stops partway, ${what} comes up in download mode at its next start, ready for another go.`],
-      ['Watch TV', `Plug ${what} into the TV and its power. The system starts by itself, in 1080p over HDMI; pair a Bluetooth keyboard and mouse.`],
+      ['Put it in download mode', `Open ${what} and connect its CLK test point to GND with tweezers or a wire, as in the picture. Keep them connected while you plug the stick into the computer: it starts in download mode.`],
+      ['Let Orchard prepare it', `Orchard finds ${what} and starts the installer on it, in about 15 seconds. Nothing is written yet.`],
+      ['Install', `Pick the system you want, then choose a name and a password. Orchard first checks ${what}'s partitions and stops without writing anything if something doesn't match. If the install gets interrupted, the stick starts in download mode next time, so you can simply run it again.`],
+      ['Plug it into your TV', `Plug ${what} into your TV and into power. Linux starts by itself in 1080p over HDMI. Pair a Bluetooth keyboard and mouse to use it.`],
     ],
     questions: [
       first,

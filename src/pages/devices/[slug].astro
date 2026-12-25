@@ -6,6 +6,7 @@ import { answer, yes, summary, steps, faq, structured, systemOf, otherGuide, sys
 import Guide from '../../components/Guide.astro';
 import Faq from '../../components/Faq.astro';
 import firetvDownload from '../../assets/devices/firetv-download-mode.svg';
+import { galaxyKeysSvg } from '../../lib/frame';
 import { deviceCardPath } from '../../lib/og';
 import DeviceFrame from '../../components/DeviceFrame.astro';
 
@@ -50,7 +51,7 @@ const status = canInstall ? 'installs' : d.inBuild ? 'in the build' : 'described
         <h1><span class="lin">Linux on the</span> {d.model}{d.variant && <span class="variant"><span class="tx"> (</span>{d.variant}<span class="tx">)</span></span>}</h1>
         <p class="answer">{said}</p>
         <dl class="specs">
-          <div><dt>Chip</dt><dd>{chipLabel(d.chip)}{d.chip.soc.toUpperCase() !== d.chip.name.toUpperCase() && <> <span>{d.chip.soc.toUpperCase()}</span></>}</dd></div>
+          <div><dt>Chip</dt><dd>{chipLabel(d.chip)}{d.chip.soc.toUpperCase() !== d.chip.name.replace(/\s/g, '').toUpperCase() && <> <span>{d.chip.soc.toUpperCase()}</span></>}</dd></div>
           <div><dt>Board</dt><dd>{boardLabel(d.profile)}</dd></div>
           {d.products.length > 0 && <div><dt>Model</dt><dd>{d.products.join(', ')}</dd></div>}
           {d.modelNumbers.length > 0 && <div><dt>Model numbers</dt><dd>{d.modelNumbers.join(', ')}</dd></div>}
@@ -66,7 +67,8 @@ const status = canInstall ? 'installs' : d.inBuild ? 'in the build' : 'described
       </div>
     </div>
   </section>
-  {guided && <Guide title={`Install Linux on the ${d.name}`} steps={howto} pictures={d.profile === 'tank' ? { 2: { src: firetvDownload.src, width: firetvDownload.width, height: firetvDownload.height, alt: `The ${d.model} opened: its board with the MT8127 chip and the eMMC, and the CLK test point beside the chip bridged to GND` } } : {}} />}
+  {guided && <Guide title={`Install Linux on the ${d.name}`} steps={howto} pictures={d.profile === 'tank' ? { 2: { src: firetvDownload.src, width: firetvDownload.width, height: firetvDownload.height, alt: `The ${d.model} opened: its board with the MT8127 chip and the eMMC, and the CLK test point beside the chip bridged to GND` } }
+    : d.profile === 'klte' ? { 2: { src: `data:image/svg+xml,${encodeURIComponent(galaxyKeysSvg())}`, width: 370, height: 400, alt: `The ${d.model} with Volume Down, Home and Power marked: hold the three together for download mode` } } : {}} />}
   <section class="parts">
     <div class="wrap">
       <div class="parts-head">

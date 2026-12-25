@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { catalog, bySupportThenChip, chipGroup, FILTERS, filterOf, GLANCE, glyphFor, look, tip } from '../../lib/catalog';
+import { catalog, bySupportThenChip, chipGroup, chipShown, FILTERS, filterOf, GLANCE, glyphFor, look, tip } from '../../lib/catalog';
 import { searchNames, searchTags } from '../../lib/search';
 
 const { devices } = await catalog();
@@ -54,7 +54,7 @@ const columns = [{ key: 'installs', label: 'Installs', icon: 'download' }, ...GL
         {all.map((d) => (
           <div class="tr" role="row" data-name={searchNames(d)} data-tags={searchTags(d)} data-fam={filterOf(d)} data-chip={chipGroup(d)}>
             <span class="c-dev"><Icon name={glyphFor(d).name} size={glyphFor(d).size} /><a class="row-link" href={`/devices/${d.slug}`}><strong>{d.model}</strong>{d.variant && <small>{d.variant}</small>}</a></span>
-            <span class="c-chip">{d.chip.name}</span>
+            <span class="c-chip">{chipShown(d)}</span>
             <span class="c-feat feat">
               <span class={look(d.installState)} data-tip={tip('Installs', d.installState)} aria-label={tip('Installs', d.installState)}><Icon name="download" size={17} /></span>
               {GLANCE.map((g) => <span class={look(d.glance[g.key])} data-tip={tip(g.label, d.glance[g.key])} aria-label={tip(g.label, d.glance[g.key])}><Icon name={g.icon} size={17} /></span>)}

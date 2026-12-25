@@ -40,6 +40,15 @@ const SHAPES = {
     rect(235.5, 113, 3, 30, 1.5, LINE), rect(51.5, 93, 3, 13, 1.5, LINE), rect(51.5, 134, 3, 24, 1.5, LINE), rect(51.5, 169, 3, 24, 1.5, LINE),
     rect(55, 16.5, 180, 366, 30, BODY, LINE), `<path transform="translate(64.5 26)" d="${NOTCH}" fill="${SCREEN}" stroke="${SCREEN_LINE}"/>`,
   ],
+  // The Galaxy S5 in the same line style (the installer draws none for it): 72.5 × 142 mm, a 16:9
+  // screen, the earpiece with the front camera and sensors beside it, the wide Home key below,
+  // volume on the left, power on the right.
+  'galaxy-s5': [
+    rect(48, 100, 3, 44, 1.5, LINE), rect(239, 116, 3, 30, 1.5, LINE),
+    rect(51.5, 16.5, 187, 366, 28, BODY, LINE), rect(63.5, 54.5, 163, 290, 2, SCREEN, SCREEN_LINE),
+    rect(123, 33, 44, 4, 2, LINE), circle(104, 35, 3, `fill="${LINE}"`), circle(181, 35, 2, `fill="${LINE}"`), circle(189, 35, 2, `fill="${LINE}"`),
+    `<rect x="117" y="353" width="56" height="16" rx="8" fill="none" stroke="${LINE}" stroke-width="2"/>`,
+  ],
   // The installer's "Device · Apple TV (box and Siri Remote)": a box with no screen, its front seam
   // and status light, beside the remote with its touch surface and buttons.
   'apple-tv': [
@@ -71,6 +80,19 @@ export function frameShapes(device: Device): string {
   if (frame === 'apple-tv') return SHAPES[frame].join('');
   return SHAPES[frame].join('')
     + `<svg x="131" y="178.5" width="28" height="42" viewBox="0 0 20 30">${PEAR}</svg>`;
+}
+
+/** The Galaxy S5 with the keys for download mode lit, as the installer lights the test points: Volume
+ *  Down (the volume key's lower half), Home and Power, with their names beside them. */
+export function galaxyKeysSvg(): string {
+  const KEY = '#7aa2f7', LABEL = 'font-family="JetBrains Mono, monospace" font-size="11" fill="#7aa2f7"';
+  const lit = [
+    rect(48, 122, 3, 22, 1.5, KEY), rect(239, 116, 3, 30, 1.5, KEY),
+    `<rect x="117" y="353" width="56" height="16" rx="8" fill="none" stroke="${KEY}" stroke-width="2"/>`,
+    `<text x="42" y="137" text-anchor="end" ${LABEL}>VOL−</text>`, `<text x="248" y="135" ${LABEL}>POWER</text>`,
+    `<text x="145" y="393" text-anchor="middle" ${LABEL}>HOME</text>`,
+  ].join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 0 370 400" width="370" height="400">${SHAPES['galaxy-s5'].join('')}${lit}</svg>`;
 }
 
 /** The whole drawing as a standalone SVG document. */

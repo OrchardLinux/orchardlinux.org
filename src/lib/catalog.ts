@@ -306,13 +306,17 @@ export function catalog(): Promise<Catalog> {
 // OrchardLinux/tools runtime layout(), with every model without a Home button: the iPhone X and
 // iPhone 11 and later except the SE models, the 2018 and later iPad Pros (iPad8,x) and iPad13,x on.
 // Apple TVs get the installer's box and Siri Remote.
-export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home' | 'apple-tv' | 'fire-tv';
+export type Frame = 'ipad-home' | 'ipad-no-home' | 'iphone-home' | 'iphone-no-home' | 'apple-tv' | 'fire-tv' | 'galaxy-s5';
 // Boards of other makers that the installer draws, by board: the Fire TV Stick (Model::FireTvStick).
-const OTHER_FRAMES: Record<string, Frame> = { tank: 'fire-tv' };
+const OTHER_FRAMES: Record<string, Frame> = { tank: 'fire-tv', klte: 'galaxy-s5' };
 /** A device's drawing: Apple's by product, another maker's by board. */
 export const frameOfDevice = (d: { products: string[]; profile: string }): Frame | null => frameOf(d.products) ?? OTHER_FRAMES[d.profile] ?? null;
 /** A device's glyph in the lists: a TV for the ones the installer draws as a TV (Apple TV, Fire TV Stick), else its family's. */
-export const glyphFor = (d: Device) => frameOfDevice(d) === 'fire-tv' ? glyphOf('Apple TV') : glyphOf(d.family);
+// Another maker's boards by what they are, for their glyph: the Fire TV Stick is a TV, the Galaxy S5 a phone.
+const OTHER_GLYPHS: Record<string, Family> = { tank: 'Apple TV', klte: 'iPhone' };
+export const glyphFor = (d: Device) => glyphOf(d.family === 'Other' ? OTHER_GLYPHS[d.profile] ?? 'Other' : d.family);
+/** The chip as the lists show it: Apple's by name, every other maker's as Other (its page names it). */
+export const chipShown = (d: Device) => d.family === 'Other' ? 'Other' : d.chip.name;
 export function frameOf(products: string[]): Frame | null {
   const product = products[0] ?? '';
   if (product.startsWith('AppleTV')) return 'apple-tv';
